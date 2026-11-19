@@ -2,6 +2,8 @@
 
 **A little structure for everything on your mind.**
 
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 Trellis is a lightweight, native macOS task manager that lives in the menu bar. Click the icon, a compact popover opens, and your tasks are there — nested up to four levels deep, organized by category and priority, without a main window or a Dock icon getting in the way. Everything stays on your Mac.
 
 > **Status: Pre-alpha — under active development.** Nothing below is usable yet. The table shows what is planned for the first release and what already works.
