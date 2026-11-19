@@ -116,7 +116,7 @@ Terms:
 - **Behavior:** re-inserts every deleted task with its original id and fields. The branch returns to its original parent at `min(original index, current sibling count)`; siblings are renumbered.
 - **Edge cases:** original parent no longer exists, or the branch no longer fits under it within depth 4 → restored as a root.
 - **Failure:** an id in the branch already exists → `invalidIndex`; tree unchanged.
-- **Tests:** `test_deleteThenRestore_returnsIdenticalTree`, `test_restore_afterSiblingsChanged_clampsIndex`, `test_restore_whenParentGone_restoresAsRoot`.
+- **Tests:** `test_deleteThenRestore_returnsIdenticalTree`, `test_restore_afterSiblingsChanged_clampsIndex`, `test_restore_whenParentGone_restoresAsRoot`, `test_restore_whenNoLongerFitsUnderParent_restoresAsRoot`, `test_restore_idCollision_throwsAndKeepsTree`.
 
 ### BC-UNDO-1 Undo and redo
 
