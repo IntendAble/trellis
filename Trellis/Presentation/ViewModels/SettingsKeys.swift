@@ -3,4 +3,5 @@ enum SettingsKeys {
     static let didSeedCategories = "didSeedDefaultCategories"
     static let completedDisplay = "completedTasksDisplay"
     static let defaultSort = "defaultSort"
+    static let expandedTaskIDs = "expandedTaskIDs"
 }
