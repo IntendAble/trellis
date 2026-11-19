@@ -1,0 +1,93 @@
+import Foundation
+import TrellisDomain
+
+extension TaskListModel {
+    enum KeyCommand: Equatable {
+        case up, down, left, right, space, tab, shiftTab, returnKey, delete, escape
+        case newTask, newSubtask, undo, redo
+    }
+
+    /// Routes a key press. Returns false when the key should fall through (to a text field, or to close the popover).
+    ///
+    /// Row commands are ignored while a text field has focus so typing is never hijacked (spec §9).
+    func handle(_ command: KeyCommand, textFieldFocused: Bool) -> Bool {
+        switch command {
+        case .escape:
+            return cancelInnermost()
+        case .newTask:
+            beginRootDraft()
+            return true
+        case .newSubtask:
+            guard let selection else { return false }
+            beginSubtaskDraft(under: selection)
+            return true
+        case .returnKey where pendingDelete != nil:
+            confirmDelete()
+            return true
+        default:
+            break
+        }
+
+        guard !textFieldFocused else { return false }
+
+        switch command {
+        case .up:
+            moveSelection(by: -1)
+        case .down:
+            moveSelection(by: 1)
+        case .undo:
+            undo()
+        case .redo:
+            redo()
+        case .left:
+            guard let row = selectedRow else { return false }
+            if row.hasChildren, row.isExpanded {
+                setExpanded(row.id, false)
+            } else if let parentID = row.task.parentID {
+                select(parentID)
+            }
+        case .right:
+            guard let row = selectedRow, row.hasChildren else { return false }
+            setExpanded(row.id, true)
+        case .space:
+            guard let selection else { return false }
+            toggleCompleted(selection)
+        case .tab:
+            guard let selection else { return false }
+            indent(selection)
+        case .shiftTab:
+            guard let selection else { return false }
+            outdent(selection)
+        case .returnKey:
+            guard let selection else { return false }
+            beginEditingTitle(selection)
+        case .delete:
+            guard let selection else { return false }
+            requestDelete(selection)
+        case .escape, .newTask, .newSubtask:
+            return false
+        }
+        return true
+    }
+
+    private var selectedRow: VisibleRow? {
+        guard let selection else { return nil }
+        return rows.first { $0.id == selection }
+    }
+
+    /// Escape closes the innermost thing in progress; with nothing open it lets the popover close (ML-4).
+    private func cancelInnermost() -> Bool {
+        if pendingDelete != nil {
+            cancelDelete()
+        } else if editingTitleID != nil {
+            cancelEditingTitle()
+        } else if draft != nil {
+            cancelDraft()
+        } else if notesEditorID != nil, let id = notesEditorID {
+            toggleNotesEditor(id)
+        } else {
+            return false
+        }
+        return true
+    }
+}

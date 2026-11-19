@@ -164,3 +164,109 @@ final class TaskListDraftTests: XCTestCase {
         XCTAssertNil(model.notesEditorID)
     }
 }
+
+@MainActor
+final class TaskListStructureTests: XCTestCase {
+    func test_toggleCompleted_onlyThatTask() async throws {
+        let fixture = await StoreFixture()
+        let p = await fixture.add("P")
+        let c = await fixture.add("C", under: p)
+        let model = fixture.makeModel()
+        model.toggleCompleted(p)
+        XCTAssertEqual(fixture.store.tree.task(p)?.isCompleted, true)
+        XCTAssertEqual(fixture.store.tree.task(c)?.isCompleted, false)
+        model.toggleCompleted(p)
+        XCTAssertEqual(fixture.store.tree.task(p)?.isCompleted, false)
+    }
+
+    func test_indentOutdent_forwardToTreeAndKeepSelection() async throws {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let b = await fixture.add("B")
+        let model = fixture.makeModel()
+        model.select(b)
+        XCTAssertFalse(model.canIndent(a))
+        XCTAssertTrue(model.canIndent(b))
+        model.indent(b)
+        XCTAssertEqual(fixture.store.tree.task(b)?.parentID, a)
+        XCTAssertEqual(model.selection, b)
+        XCTAssertTrue(model.expanded.contains(a))              // stays visible after indenting
+        XCTAssertTrue(model.canOutdent(b))
+        model.outdent(b)
+        XCTAssertNil(fixture.store.tree.task(b)?.parentID)
+    }
+
+    func test_requestDelete_leaf_deletesImmediately() async throws {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let model = fixture.makeModel()
+        model.requestDelete(a)
+        XCTAssertNil(model.pendingDelete)
+        XCTAssertNil(fixture.store.tree.task(a))
+    }
+
+    func test_requestDelete_parent_needsConfirmation() async throws {
+        let fixture = await StoreFixture()
+        let p = await fixture.add("Plan trip")
+        let c = await fixture.add("C", under: p)
+        await fixture.add("C1", under: c)
+        await fixture.add("D", under: p)
+        let model = fixture.makeModel()
+        model.requestDelete(p)
+        XCTAssertEqual(model.pendingDelete, TaskListModel.PendingDelete(id: p, title: "Plan trip", descendantCount: 3))
+        XCTAssertNotNil(fixture.store.tree.task(p))
+        model.confirmDelete()
+        XCTAssertNil(model.pendingDelete)
+        XCTAssertTrue(fixture.store.tree.allTasks.isEmpty)
+    }
+
+    func test_cancelDelete_keepsTree() async throws {
+        let fixture = await StoreFixture()
+        let p = await fixture.add("P")
+        await fixture.add("C", under: p)
+        let model = fixture.makeModel()
+        model.requestDelete(p)
+        model.cancelDelete()
+        XCTAssertNil(model.pendingDelete)
+        XCTAssertEqual(fixture.store.tree.allTasks.count, 2)
+    }
+
+    func test_deleteSelected_movesSelectionToNextThenPrevious() async throws {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let b = await fixture.add("B")
+        let c = await fixture.add("C")
+        let model = fixture.makeModel()
+        model.select(b)
+        model.requestDelete(b)
+        XCTAssertEqual(model.selection, c)
+        model.requestDelete(c)
+        XCTAssertEqual(model.selection, a)
+        model.requestDelete(a)
+        XCTAssertNil(model.selection)
+    }
+
+    func test_undoAfterConfirmedDelete_restoresBranch() async throws {
+        let fixture = await StoreFixture()
+        let p = await fixture.add("P")
+        await fixture.add("C", under: p)
+        let model = fixture.makeModel()
+        let before = fixture.store.tree
+        model.requestDelete(p)
+        model.confirmDelete()
+        model.undo()
+        XCTAssertEqual(fixture.store.tree, before)
+        model.redo()
+        XCTAssertTrue(fixture.store.tree.allTasks.isEmpty)
+    }
+
+    func test_move_toDropTarget() async throws {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let b = await fixture.add("B")
+        let model = fixture.makeModel()
+        model.move(b, to: DropTarget(parentID: a, index: 0))
+        XCTAssertEqual(fixture.store.tree.task(b)?.parentID, a)
+        XCTAssertTrue(model.expanded.contains(a))
+    }
+}

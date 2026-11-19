@@ -24,6 +24,15 @@ final class TaskListModel {
     private(set) var editingTitleID: UUID?
     private(set) var notesEditorID: UUID?
 
+    /// A parent waiting for the user to confirm deleting its branch.
+    struct PendingDelete: Equatable {
+        let id: UUID
+        let title: String
+        let descendantCount: Int
+    }
+
+    private(set) var pendingDelete: PendingDelete?
+
     init(store: TaskStore, expansion: ExpansionStore) {
         self.store = store
         self.expansion = expansion
@@ -137,6 +146,72 @@ final class TaskListModel {
         alwaysVisible = []
     }
 
+    // MARK: - Structure and completion
+
+    func toggleCompleted(_ id: UUID) {
+        guard let task = store.tree.task(id) else { return }
+        store.mutateTasks { tree, now in try tree.setCompleted(id, !task.isCompleted, now: now) }
+    }
+
+    func canIndent(_ id: UUID) -> Bool {
+        query.allowsStructuralEdits && store.tree.canIndent(id)
+    }
+
+    func canOutdent(_ id: UUID) -> Bool {
+        query.allowsStructuralEdits && store.tree.canOutdent(id)
+    }
+
+    func indent(_ id: UUID) {
+        guard canIndent(id) else { return }
+        store.mutateTasks { tree, now in try tree.indent(id, now: now) }
+        revealParent(of: id)
+    }
+
+    func outdent(_ id: UUID) {
+        guard canOutdent(id) else { return }
+        store.mutateTasks { tree, now in try tree.outdent(id, now: now) }
+    }
+
+    func move(_ id: UUID, to target: DropTarget) {
+        store.mutateTasks { tree, now in try tree.move(id, toParent: target.parentID, at: target.index, now: now) }
+        revealParent(of: id)
+    }
+
+    // MARK: - Deleting
+
+    /// Tasks without subtasks are deleted at once; parents wait for `confirmDelete()` (BC-DEL-1/2).
+    func requestDelete(_ id: UUID) {
+        guard let task = store.tree.task(id) else { return }
+        let count = store.tree.descendantCount(of: id)
+        if count == 0 {
+            performDelete(id)
+        } else {
+            pendingDelete = PendingDelete(id: id, title: task.title, descendantCount: count)
+        }
+    }
+
+    func confirmDelete() {
+        guard let pendingDelete else { return }
+        self.pendingDelete = nil
+        performDelete(pendingDelete.id)
+    }
+
+    func cancelDelete() {
+        pendingDelete = nil
+    }
+
+    // MARK: - Undo
+
+    func undo() {
+        store.undo()
+        dropStaleReferences()
+    }
+
+    func redo() {
+        store.redo()
+        dropStaleReferences()
+    }
+
     // MARK: - Expansion
 
     func toggleExpanded(_ id: UUID) {
@@ -150,6 +225,35 @@ final class TaskListModel {
     }
 
     // MARK: - Private
+
+    private func performDelete(_ id: UUID) {
+        let branch = Set([id] + store.tree.descendants(of: id).map(\.id))
+        if let selection, branch.contains(selection) {
+            let selectable = rows.filter { !$0.isContextOnly }.map(\.id)
+            let position = selectable.firstIndex(of: id) ?? 0
+            let after = selectable[position...].first { !branch.contains($0) }
+            let before = selectable[..<position].last { !branch.contains($0) }
+            self.selection = after ?? before
+        }
+        store.mutateTasks { tree, _ in try tree.deleteSubtree(id) }
+        dropStaleReferences()
+    }
+
+    /// Keeps a moved or indented task visible by expanding its new parent.
+    private func revealParent(of id: UUID) {
+        if let parentID = store.tree.task(id)?.parentID, !expanded.contains(parentID) {
+            setExpanded(parentID, true)
+        }
+    }
+
+    /// Clears UI references to tasks that no longer exist.
+    private func dropStaleReferences() {
+        let tree = store.tree
+        if let id = selection, tree.task(id) == nil { selection = nil }
+        if let id = editingTitleID, tree.task(id) == nil { editingTitleID = nil }
+        if let id = notesEditorID, tree.task(id) == nil { notesEditorID = nil }
+        if let parentID = draft?.parentID, tree.task(parentID) == nil { draft = nil }
+    }
 
     /// Returns true when a task was created.
     private func createTask(from draft: Draft) -> Bool {
