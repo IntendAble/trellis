@@ -26,6 +26,7 @@ struct TrellisApp: App {
                 .task {
                     guard case .ready(let store) = bootstrap else { return }
                     appDelegate.store = store
+                    appDelegate.listModel = listModel
                     await store.load()
                 }
         }

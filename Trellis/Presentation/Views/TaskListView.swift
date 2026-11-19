@@ -21,11 +21,10 @@ struct TaskListView: View {
                         if model.draftRowIndex == index { draftRow }
                         rowView(row, index: index)
                             .id(row.id)
-                        if model.notesEditorID == row.id, let task = model.store.tree.task(row.id) {
+                        if model.notesEditorID == row.id {
                             NotesEditor(
-                                notes: task.notes,
-                                onCommit: { model.commitNotes(row.id, $0) },
-                                onDone: { model.toggleNotesEditor(row.id) }
+                                text: Binding(get: { model.notesText }, set: { model.updateNotes($0) }),
+                                onDone: { model.closeNotesEditor() }
                             )
                             .padding(.leading, Tokens.inset(forDepth: row.depth + 1))
                         }
@@ -82,6 +81,10 @@ struct TaskListView: View {
         .onChange(of: model.isEditingText) { _, editing in
             if !editing { listFocused = true }
         }
+        .onChange(of: listFocused) { _, focused in
+            // Focus moved from a field to the list (a row click, Tab out): keep the typed text, close the editor.
+            if focused, model.isEditingText { model.commitOpenEditors() }
+        }
         .onAppear { listFocused = !model.isEditingText }
     }
 
@@ -92,6 +95,7 @@ struct TaskListView: View {
             row: row,
             isSelected: model.selection == row.id,
             isEditing: model.editingTitleID == row.id,
+            titleText: Binding(get: { model.editingTitleText }, set: { model.updateEditingTitle($0) }),
             onToggle: { model.toggleCompleted(row.id) },
             onCommitTitle: { model.commitTitle(row.id, $0) },
             onCancelEdit: { model.cancelEditingTitle() },
@@ -167,7 +171,8 @@ struct TaskListView: View {
         default: command = nil
         }
         guard let command else { return .ignored }
-        return model.handle(command, textFieldFocused: model.isEditingText) ? .handled : .ignored
+        // This handler only runs while the list itself has focus, so no text field is focused.
+        return model.handle(command, textFieldFocused: false) ? .handled : .ignored
     }
 }
 
@@ -215,19 +220,14 @@ private struct OutlineDropDelegate: DropDelegate {
     private func resolve(_ info: DropInfo) -> (target: DropTarget, indicator: DropIndicator)? {
         guard let id = draggingID, model.query.allowsStructuralEdits else { return nil }
         let location = info.location
-        let gap = rows.indices.filter { (rowFrames[$0]?.midY ?? .infinity) < location.y }.count
+        let gap = DropGeometry.gap(forY: location.y, frames: rowFrames, rowCount: rows.count)
         let proposedDepth = 1 + Int(max(0, location.x - Tokens.rowLeading) / Tokens.indent)
         guard let target = model.store.tree.dropTarget(
             moving: id, rows: rows, insertionIndex: gap, proposedDepth: proposedDepth
         ) else { return nil }
 
         let depth = target.parentID.map { model.store.tree.depth(of: $0) + 1 } ?? 1
-        let y: CGFloat
-        if gap == 0 {
-            y = rowFrames[0]?.minY ?? 0
-        } else {
-            y = rowFrames[gap - 1]?.maxY ?? 0
-        }
+        let y = DropGeometry.indicatorY(gap: gap, frames: rowFrames)
         let x = Tokens.rowLeading + Tokens.inset(forDepth: depth) + Tokens.disclosureWidth
         return (target, DropIndicator(x: x, y: y))
     }

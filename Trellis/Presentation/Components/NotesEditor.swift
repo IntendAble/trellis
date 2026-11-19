@@ -1,12 +1,9 @@
 import SwiftUI
 
-/// Inline notes editor under a row. Saves on Done and when it goes away.
+/// Inline notes editor under a row. The text lives in the model, which saves it on Done, on focus loss and on quit.
 struct NotesEditor: View {
-    let notes: String
-    let onCommit: (String) -> Void
+    @Binding var text: String
     let onDone: () -> Void
-
-    @State private var text = ""
 
     var body: some View {
         VStack(alignment: .trailing, spacing: Tokens.space2) {
@@ -28,15 +25,10 @@ struct NotesEditor: View {
                     }
                 }
                 .accessibilityLabel(Text("Notes"))
-            Button("Done") {
-                onCommit(text)
-                onDone()
-            }
+            Button("Done", action: onDone)
             .controlSize(.small)
         }
         .padding(.horizontal, Tokens.space3)
         .padding(.vertical, Tokens.space1)
-        .onAppear { text = notes }
-        .onDisappear { onCommit(text) }
     }
 }

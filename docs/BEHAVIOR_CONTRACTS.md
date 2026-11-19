@@ -54,6 +54,10 @@ Terms:
 - **Persistence:** one record updated.
 - **Tests:** `test_rename_updatesTitleAndTimestamp`, `test_rename_toWhitespace_throwsAndKeepsTitle`, `test_commitTitle_whitespace_revertsSilently`, `test_commitTitle_renamesAndEndsEditing`.
 
+### BC-EDIT-3 Typed text is kept
+- **Behavior:** text being typed (a new task, a title, notes) is saved, not discarded, when another editor opens, when a row is clicked, when the draft's parent is collapsed, when the popover closes and before quitting. Escape is the only way to throw typed text away. No editor stays open without keyboard focus.
+- **Tests:** `test_commitOpenEditors_savesDraftTitleAndNotes`, `test_startingAnotherEditor_keepsTypedWork`, `test_popoverDidClose_closesNotesAfterSaving`, `test_collapsingDraftParent_commitsDraft`, `test_terminate_savesOpenEditorsBeforeWaiting`.
+
 ### BC-EDIT-2 Notes
 
 - **Preconditions:** task exists.
@@ -87,7 +91,7 @@ Terms:
 ### BC-HIER-4 When structural edits are allowed
 
 - **Behavior:** indent, outdent, drag reorder and drag reparent are available only in Custom sort with no active filter (category "All", no minimum priority, completion "Any") and no search. Otherwise they are disabled with the hint "Switch to Custom order to rearrange". Add subtask stays available.
-- **Tests:** `test_allowsStructuralEdits_onlyCustomUnfiltered`, `test_indentOutdent_forwardToTreeAndKeepSelection`, `test_key_tabIndents_shiftTabOutdents`; drag: `test_drop_betweenRoots_reordersAtRoot`, `test_drop_belowRowAtDeeperDepth_becomesFirstChild`, `test_drop_depthClampedToAllowedRange`, `test_drop_afterNestedRow_shallowDepthTargetsAncestorLevel`, `test_drop_ontoOwnSubtree_neverTargetsOwnBranch`, `test_drop_exceedingDepth_returnsNil`, `test_drop_belowCollapsedParent_cannotNestInside`, `test_drop_resultAppliesWithMove`, `test_move_toDropTarget`; Manual: ML-12. Disabled-state hint in filtered views: M7.
+- **Tests:** `test_allowsStructuralEdits_onlyCustomUnfiltered`, `test_indentOutdent_forwardToTreeAndKeepSelection`, `test_key_tabIndents_shiftTabOutdents`; drag: `test_drop_betweenRoots_reordersAtRoot`, `test_drop_belowRowAtDeeperDepth_becomesFirstChild`, `test_drop_depthClampedToAllowedRange`, `test_drop_afterNestedRow_shallowDepthTargetsAncestorLevel`, `test_drop_ontoOwnSubtree_neverTargetsOwnBranch`, `test_drop_exceedingDepth_returnsNil`, `test_drop_belowCollapsedParent_cannotNestInside`, `test_drop_resultAppliesWithMove`, `test_move_toDropTarget`, `test_dropGap_usesNearestRealizedRow`; Manual: ML-12. Disabled-state hint in filtered views: M7.
 
 ### BC-HIER-5 Expand and collapse
 

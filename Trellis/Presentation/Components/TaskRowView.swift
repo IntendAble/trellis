@@ -6,12 +6,13 @@ struct TaskRowView: View {
     let row: VisibleRow
     let isSelected: Bool
     let isEditing: Bool
+    /// The title being typed while editing; owned by the model so it survives focus changes.
+    @Binding var titleText: String
     let onToggle: () -> Void
     let onCommitTitle: (String) -> Void
     let onCancelEdit: () -> Void
     let onDisclosure: () -> Void
 
-    @State private var editedTitle = ""
     @FocusState private var titleFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -76,15 +77,12 @@ struct TaskRowView: View {
     @ViewBuilder
     private var title: some View {
         if isEditing {
-            TextField("Title", text: $editedTitle)
+            TextField("Title", text: $titleText)
                 .textFieldStyle(.plain)
                 .font(titleFont)
                 .focused($titleFocused)
-                .onAppear {
-                    editedTitle = row.task.title
-                    titleFocused = true
-                }
-                .onSubmit { onCommitTitle(editedTitle) }
+                .onAppear { titleFocused = true }
+                .onSubmit { onCommitTitle(titleText) }
                 .onExitCommand(perform: onCancelEdit)
         } else {
             Text(row.task.title)

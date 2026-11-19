@@ -50,7 +50,7 @@ final class RenderSnapshotTests: XCTestCase {
         for scheme in [ColorScheme.light, .dark] {
             let list = VStack(spacing: 0) {
                 ForEach(rows) { row in
-                    TaskRowView(row: row, isSelected: row.id == selectedID, isEditing: false,
+                    TaskRowView(row: row, isSelected: row.id == selectedID, isEditing: false, titleText: .constant(""),
                                 onToggle: {}, onCommitTitle: { _ in }, onCancelEdit: {}, onDisclosure: {})
                 }
                 DraftRowView(depth: 1, text: .constant(""), onCommit: {}, onCancel: {})
@@ -69,7 +69,7 @@ final class RenderSnapshotTests: XCTestCase {
                 ("delete-bar", AnyView(DeleteConfirmationBar(
                     pending: .init(id: UUID(), title: "Plan trip", descendantCount: 6), onConfirm: {}, onCancel: {}))),
                 ("error-banner", AnyView(ErrorBanner(message: "Couldn't save your last change. Trellis reloaded your saved tasks.", onDismiss: {}))),
-                ("notes", AnyView(NotesEditor(notes: "Ask Dana about the hero image.", onCommit: { _ in }, onDone: {}))),
+                ("notes", AnyView(NotesEditor(text: .constant("Ask Dana about the hero image."), onDone: {}))),
             ] {
                 let image = try Self.render(name, view, scheme: scheme)
                 XCTAssertGreaterThanOrEqual(image.size.width, Tokens.popoverWidth)

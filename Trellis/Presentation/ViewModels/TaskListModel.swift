@@ -76,14 +76,14 @@ final class TaskListModel {
 
     /// ⌘N / "New task": a draft at the end of the root list.
     func beginRootDraft() {
-        editingTitleID = nil
+        commitOpenEditors()
         draft = Draft(parentID: nil, text: "")
     }
 
     /// ⌘⇧N / "Add subtask". Does nothing when the parent is already at level 4.
     func beginSubtaskDraft(under id: UUID) {
         guard store.tree.canAddChild(to: id) else { return }
-        editingTitleID = nil
+        commitOpenEditors()
         setExpanded(id, true)
         draft = Draft(parentID: id, text: "")
     }
@@ -117,10 +117,21 @@ final class TaskListModel {
 
     // MARK: - Editing
 
+    /// Text of the title being edited; kept here so it survives focus changes and quitting.
+    private(set) var editingTitleText = ""
+    /// Text of the open notes editor.
+    private(set) var notesText = ""
+
     func beginEditingTitle(_ id: UUID) {
-        draft = nil
+        commitOpenEditors()
+        guard let task = store.tree.task(id) else { return }
         selection = id
+        editingTitleText = task.title
         editingTitleID = id
+    }
+
+    func updateEditingTitle(_ text: String) {
+        editingTitleText = text
     }
 
     /// Empty or unchanged titles end editing without a change or an error (BC-EDIT-1).
@@ -134,8 +145,24 @@ final class TaskListModel {
         editingTitleID = nil
     }
 
+    /// Opens notes for `id`, or saves and closes them if they are already open.
     func toggleNotesEditor(_ id: UUID) {
-        notesEditorID = notesEditorID == id ? nil : id
+        if notesEditorID == id { return closeNotesEditor() }
+        commitOpenEditors()
+        guard let task = store.tree.task(id) else { return }
+        notesText = task.notes
+        notesEditorID = id
+    }
+
+    func updateNotes(_ text: String) {
+        notesText = text
+    }
+
+    /// Saves and closes the notes editor.
+    func closeNotesEditor() {
+        guard let id = notesEditorID else { return }
+        notesEditorID = nil
+        commitNotes(id, notesText)
     }
 
     func commitNotes(_ id: UUID, _ notes: String) {
@@ -143,11 +170,23 @@ final class TaskListModel {
         store.mutateTasks { tree, now in try tree.setNotes(id, notes, now: now) }
     }
 
+    /// Saves whatever is being typed (draft, title, notes) and closes those editors.
+    /// Called before another editor opens, when the list takes focus, when the popover closes and before quitting,
+    /// so typed text is never lost and no editor stays open without focus.
+    func commitOpenEditors() {
+        if let draft {
+            self.draft = nil
+            _ = createTask(from: draft)
+        }
+        if let id = editingTitleID {
+            commitTitle(id, editingTitleText)
+        }
+        closeNotesEditor()
+    }
+
     /// Called when the popover closes: keeps typed work, ends editing, forgets session-only visibility.
     func popoverDidClose() {
-        if let draft { _ = createTask(from: draft) }
-        draft = nil
-        editingTitleID = nil
+        commitOpenEditors()
         alwaysVisible = []
     }
 
@@ -227,6 +266,8 @@ final class TaskListModel {
         if isExpanded { expanded.insert(id) } else { expanded.remove(id) }
         expanded = expanded.filter { store.tree.task($0) != nil }
         expansion.save(expanded)
+        // A draft whose parent just got hidden would block keys invisibly; keep its text instead.
+        if let parentID = draft?.parentID, !expanded.contains(parentID) || draftRowIndex == nil { commitOpenEditors() }
     }
 
     // MARK: - Private

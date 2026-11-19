@@ -10,6 +10,7 @@
 		010BCDD46774F78030E7EE4E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C485157C1702A73148960221 /* Assets.xcassets */; };
 		09388D01A8C32ADF23A4D363 /* UndoHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B4F612F4C34CCDE2931AAE4 /* UndoHistory.swift */; };
 		1BD5F13414CB526A8B207229 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D01D2A297D543D40EBCB5F80 /* EmptyStateView.swift */; };
+		27ECAC40D8C8A218D8DE6284 /* OpenEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF571AF1528E7D5457CB775 /* OpenEditorTests.swift */; };
 		30D7D40B47D38E6EEC65FCE4 /* TaskStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E584D5B1718AD57EE28A12DB /* TaskStore.swift */; };
 		3199EDA35F89E889609E0DD7 /* SettingsKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 546EF5034BA2D07261C868D4 /* SettingsKeys.swift */; };
 		3249CC791973D3AB44BB9002 /* ProgressRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2681508F14DD7A9B40DA410E /* ProgressRing.swift */; };
@@ -96,6 +97,7 @@
 		DF956B1A2A5D1DB7DCA4EBCB /* TaskListModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListModelTests.swift; sourceTree = "<group>"; };
 		E584D5B1718AD57EE28A12DB /* TaskStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskStore.swift; sourceTree = "<group>"; };
 		E99602A17B2576DAD324A517 /* NotesEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesEditor.swift; sourceTree = "<group>"; };
+		EDF571AF1528E7D5457CB775 /* OpenEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenEditorTests.swift; sourceTree = "<group>"; };
 		F670070EB19004B5F5F97D21 /* StoreFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreFixture.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -146,6 +148,7 @@
 				4FF9AF79642EF1E023917FD3 /* AppBootstrapTests.swift */,
 				DDF0C42CA161A2E98C9AB216 /* ExpansionStoreTests.swift */,
 				B18CEE2F5AD9CAA1719B4E51 /* LatticeLayoutTests.swift */,
+				EDF571AF1528E7D5457CB775 /* OpenEditorTests.swift */,
 				49CC3AA1894A0BB70B1BD195 /* RenderSnapshotTests.swift */,
 				3FBF693E1F1F15D87B64A107 /* TaskListKeyboardTests.swift */,
 				DF956B1A2A5D1DB7DCA4EBCB /* TaskListModelTests.swift */,
@@ -366,6 +369,7 @@
 				F5AD511A1509009455087F0F /* ExpansionStoreTests.swift in Sources */,
 				CA4C4346B71F2633750A1D84 /* InMemoryRepository.swift in Sources */,
 				F674C4A5FF067477D846189E /* LatticeLayoutTests.swift in Sources */,
+				27ECAC40D8C8A218D8DE6284 /* OpenEditorTests.swift in Sources */,
 				43F647573B48DED8531DF0C0 /* RenderSnapshotTests.swift in Sources */,
 				4ACC58D8EBD6B03554A96D3B /* StoreFixture.swift in Sources */,
 				7098CCC3AA0E691A5BAAED6E /* TaskListKeyboardTests.swift in Sources */,
