@@ -1,0 +1,40 @@
+# Contributing to Trellis
+
+Thanks for your interest in Trellis. This guide covers how to propose changes.
+
+## Before you start
+
+- Read [docs/BEHAVIOR_CONTRACTS.md](docs/BEHAVIOR_CONTRACTS.md). It is the source of truth for how Trellis behaves. A change in behavior must update the matching contract, and the pull request must explain why.
+- Check [docs/ROADMAP.md](docs/ROADMAP.md). Features outside the MVP scope (sync, accounts, backends, AI features, and others listed there) are not accepted without prior discussion in an issue.
+- Every new dependency needs a written justification. Trellis has no third-party runtime dependencies today.
+
+## Prerequisites
+
+- macOS 14 or later, Xcode 16 or later
+- XcodeGen: `brew install xcodegen`
+
+## Workflow
+
+1. Fork and branch from `main`. Use descriptive branch names such as `feature/task-hierarchy` or `fix/progress-after-move`.
+2. Run `xcodegen generate` after changing `project.yml`, and commit the regenerated `Trellis.xcodeproj`.
+3. Write tests first for domain and store logic. Keep business logic out of SwiftUI views.
+4. Run the full test suite:
+   ```sh
+   swift test --package-path Packages/TrellisCore
+   xcodebuild -project Trellis.xcodeproj -scheme Trellis -destination 'platform=macOS' test
+   ```
+5. Update documentation alongside code: behavior contracts, data model, README feature status, CHANGELOG (`Unreleased`).
+6. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `build:`, `ci:`, `chore:`). Keep commits focused; do not mix unrelated changes.
+7. Open a pull request using the template.
+
+## Code style
+
+- Swift 6 language mode with strict concurrency; no warnings.
+- 4-space indentation (see `.editorconfig`).
+- Value types for domain models; dependency injection over singletons.
+- User-visible text goes through `Localizable.xcstrings`, in sentence case.
+- Never log task titles, notes or category names.
+
+## Reporting bugs and requesting features
+
+Use the issue templates. For security problems, follow [SECURITY.md](SECURITY.md) instead.

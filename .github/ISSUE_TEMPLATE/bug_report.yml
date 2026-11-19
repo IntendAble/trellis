@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in Trellis does not work as described.
+labels: ["bug"]
+body:
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "e.g. macOS 15.2"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Trellis version or commit
+      placeholder: "e.g. 0.1.0 or a1b2c3d"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the popover
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: If a behavior contract in docs/BEHAVIOR_CONTRACTS.md covers this, mention its ID.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "Please do not paste private task content. Security issues: use private vulnerability reporting (see SECURITY.md)."
