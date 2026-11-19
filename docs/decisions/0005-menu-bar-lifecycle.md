@@ -1,6 +1,6 @@
 # 0005. Menu bar lifecycle: MenuBarExtra (window style)
 
-- Status: Proposed — pending manual checklist ML-2 to ML-8
+- Status: Proposed — pending manual checklist ML-3 to ML-8
 - Date: 2026-11-19
 
 ## Context
@@ -19,7 +19,7 @@ Variant tried: `MenuBarExtra(.window)` with `LSUIElement = YES`, `NSApp.setActiv
 | Check | Result | How verified |
 |---|---|---|
 | ML-1 no Dock icon, not in Cmd+Tab | **Pass** | `lsappinfo` reports `type="UIElement"` for the running app |
-| ML-2 open/close by click and outside click | Pending | needs a person (automation was not authorized to drive System Events) |
+| ML-2 open/close by click and outside click | **Pass** | by hand, 2026-11-19: icon click opens, second click closes, outside click closes |
 | ML-3 keyboard focus in popover | Pending | needs a person |
 | ML-4 Escape closes | Pending | needs a person |
 | ML-5 Settings in front | Pending | needs a person |
