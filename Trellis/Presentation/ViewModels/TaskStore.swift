@@ -1,0 +1,198 @@
+import Foundation
+import Observation
+import OSLog
+import TrellisDomain
+
+private let logger = Logger(subsystem: "app.trellis", category: "TaskStore")
+
+/// Current tasks and categories, and the single path for changing them.
+///
+/// Every change is computed by the domain on a copy, published immediately, then written through the
+/// repositories one at a time. If a write fails, state is reloaded from storage (the source of truth).
+@MainActor
+@Observable
+final class TaskStore {
+    enum LoadState: Equatable {
+        case loading
+        case ready
+        case failed(String)
+    }
+
+    private(set) var tree = TaskTree(tasks: [])
+    private(set) var catalog = CategoryCatalog(categories: [])
+    private(set) var loadState: LoadState = .loading
+    /// A short, user-facing message about the last rejected or failed change.
+    var lastError: String?
+
+    @ObservationIgnored private let taskRepository: any TaskRepository
+    @ObservationIgnored private let categoryRepository: any CategoryRepository
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let now: @Sendable () -> Date
+    @ObservationIgnored private var pendingWrite: Task<Void, Never>?
+    /// Bumped on write failure so writes queued behind the failed one are skipped.
+    @ObservationIgnored private var writeGeneration = 0
+
+    init(
+        tasks: any TaskRepository,
+        categories: any CategoryRepository,
+        defaults: UserDefaults,
+        now: @escaping @Sendable () -> Date = Date.init
+    ) {
+        taskRepository = tasks
+        categoryRepository = categories
+        self.defaults = defaults
+        self.now = now
+    }
+
+    // MARK: - Loading
+
+    func load() async {
+        do {
+            try await reloadFromStorage(seedIfNeeded: true)
+            loadState = .ready
+        } catch {
+            logger.error("Loading failed: \(String(describing: type(of: error)), privacy: .public)")
+            loadState = .failed(String(localized: "Trellis couldn't read your task data."))
+        }
+    }
+
+    // MARK: - Changes
+
+    /// Runs `edit` on a copy of the tree. A thrown domain error is reported and nothing changes.
+    func mutateTasks(_ edit: (inout TaskTree, Date) throws -> Void) async {
+        var newTree = tree
+        do {
+            try edit(&newTree, now())
+        } catch {
+            lastError = Self.message(for: error)
+            return
+        }
+        let changes = TaskChangeSet.between(tree, newTree)
+        guard !changes.isEmpty else { return }
+        tree = newTree
+        enqueueWrite { [taskRepository] in try await taskRepository.apply(changes) }
+    }
+
+    /// Runs `edit` on a copy of the category catalog.
+    func mutateCategories(_ edit: (inout CategoryCatalog, Date) throws -> Void) async {
+        var newCatalog = catalog
+        do {
+            try edit(&newCatalog, now())
+        } catch {
+            lastError = Self.message(for: error)
+            return
+        }
+        let changes = CategoryChangeSet.between(catalog.ordered, newCatalog.ordered)
+        guard !changes.isEmpty else { return }
+        catalog = newCatalog
+        enqueueWrite { [categoryRepository] in try await categoryRepository.apply(changes) }
+    }
+
+    /// Deletes a category and uncategorizes its tasks in one write.
+    func deleteCategory(_ id: UUID) async {
+        var newCatalog = catalog
+        var newTree = tree
+        do {
+            try newCatalog.remove(id)
+        } catch {
+            lastError = Self.message(for: error)
+            return
+        }
+        newTree.clearCategory(id, now: now())
+        let updatedTasks = TaskChangeSet.between(tree, newTree).upserts
+        catalog = newCatalog
+        tree = newTree
+        enqueueWrite { [categoryRepository] in
+            try await categoryRepository.deleteCategory(id, updatingTasks: updatedTasks)
+        }
+    }
+
+    /// Waits until every queued write has finished (used by tests and before quitting).
+    func persistenceIdle() async {
+        while let write = pendingWrite {
+            await write.value
+            if pendingWrite == write { pendingWrite = nil }
+        }
+    }
+
+    // MARK: - Private
+
+    private func enqueueWrite(_ operation: @escaping @Sendable () async throws -> Void) {
+        let previous = pendingWrite
+        let generation = writeGeneration
+        pendingWrite = Task { [weak self] in
+            await previous?.value
+            guard let self, self.writeGeneration == generation else { return }
+            do {
+                try await operation()
+            } catch {
+                await self.recoverFromWriteFailure(error)
+            }
+        }
+    }
+
+    private func recoverFromWriteFailure(_ error: any Error) async {
+        writeGeneration += 1
+        logger.error("Write failed, reloading: \(String(describing: type(of: error)), privacy: .public)")
+        lastError = String(localized: "Couldn't save your last change. Trellis reloaded your saved tasks.")
+        do {
+            try await reloadFromStorage(seedIfNeeded: false)
+        } catch {
+            loadState = .failed(String(localized: "Trellis couldn't read your task data."))
+        }
+    }
+
+    private func reloadFromStorage(seedIfNeeded: Bool) async throws {
+        let storedTasks = try await taskRepository.fetchTasks()
+        var storedCategories = try await categoryRepository.fetchCategories()
+
+        if seedIfNeeded, storedCategories.isEmpty, !defaults.bool(forKey: SettingsKeys.didSeedCategories) {
+            let seeded = CategoryCatalog.defaults(now: now())
+            try await categoryRepository.apply(CategoryChangeSet(upserts: seeded))
+            storedCategories = seeded
+        }
+        if !storedCategories.isEmpty {
+            defaults.set(true, forKey: SettingsKeys.didSeedCategories)
+        }
+
+        let newCatalog = CategoryCatalog(categories: storedCategories)
+        let (repairedTree, report) = TaskTree.repaired(storedTasks, validCategoryIDs: Set(newCatalog.ordered.map(\.id)))
+        if !report.isEmpty {
+            logger.notice("""
+                Repaired stored tasks: duplicates \(report.duplicates), orphans \(report.orphans), \
+                cycles \(report.cycles), depth \(report.depthViolations), \
+                categories \(report.danglingCategories), order \(report.reindexedGroups)
+                """)
+            try await taskRepository.apply(TaskChangeSet.between(TaskTree(tasks: storedTasks), repairedTree))
+        }
+
+        catalog = newCatalog
+        tree = repairedTree
+    }
+
+    private static func message(for error: any Error) -> String {
+        guard let error = error as? TaskTreeError else {
+            return String(localized: "Something went wrong. Try again.")
+        }
+        switch error {
+        case .emptyTitle:
+            return String(localized: "Titles can't be empty.")
+        case .maxDepthExceeded:
+            return String(localized: "Tasks can be nested up to 4 levels.")
+        case .cycle:
+            return String(localized: "A task can't be moved inside itself.")
+        case .noPreviousSibling:
+            return String(localized: "There's no task above to indent under.")
+        case .alreadyRoot:
+            return String(localized: "This task is already at the top level.")
+        case .invalidIndex:
+            return String(localized: "That position isn't available.")
+        case .duplicateCategoryName:
+            return String(localized: "A category with this name already exists.")
+        case .notFound:
+            return String(localized: "That task no longer exists.")
+        case .categoryNotFound:
+            return String(localized: "That category no longer exists.")
+        }
+    }
+}

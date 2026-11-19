@@ -8,13 +8,16 @@
 
 /* Begin PBXBuildFile section */
 		010BCDD46774F78030E7EE4E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C485157C1702A73148960221 /* Assets.xcassets */; };
+		30D7D40B47D38E6EEC65FCE4 /* TaskStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E584D5B1718AD57EE28A12DB /* TaskStore.swift */; };
+		3199EDA35F89E889609E0DD7 /* SettingsKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 546EF5034BA2D07261C868D4 /* SettingsKeys.swift */; };
 		4161F6AD05F9FE81DC1CB04F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76073747BBBC4315F135220C /* AppDelegate.swift */; };
 		6812E9BB7CE367A743E2B9E8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC16DBDBE74139B3AB1EAE0B /* SettingsView.swift */; };
 		AAD0DEF6CD77F8CDA3739C7E /* TrellisApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */; };
 		ACEA6A5214C04C17FE0F008E /* TrellisDomain in Frameworks */ = {isa = PBXBuildFile; productRef = EC984E2FB8EA59264FA89224 /* TrellisDomain */; };
 		AFA0E30E1A533C4AD039AD82 /* TrellisPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 39330A6E5B1DD6FE5278894B /* TrellisPersistence */; };
-		E51179689706214B3F6B7E32 /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0B4C795FF441E12C972BE6E /* SmokeTests.swift */; };
+		CA4C4346B71F2633750A1D84 /* InMemoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1892C99D99BC2FDAEBF46088 /* InMemoryRepository.swift */; };
 		E62297730D05E5BBF5C12D25 /* MenuBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A941CB218570728DD1EF10EE /* MenuBarContent.swift */; };
+		E6F3F1C5CD4B5037D6077FC9 /* TaskStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 977D59648ACE223F1F4C7D5E /* TaskStoreTests.swift */; };
 		EDC1AD0717F9232969D5643C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 36E446C95E887575F0805A47 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
@@ -29,16 +32,19 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		1892C99D99BC2FDAEBF46088 /* InMemoryRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryRepository.swift; sourceTree = "<group>"; };
 		18FE64B2B4D6908D8AE76901 /* TrellisCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TrellisCore; path = Packages/TrellisCore; sourceTree = SOURCE_ROOT; };
 		36E446C95E887575F0805A47 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		4CBD605AF311A12FEAB46EDB /* Trellis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Trellis.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		546EF5034BA2D07261C868D4 /* SettingsKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsKeys.swift; sourceTree = "<group>"; };
 		54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrellisApp.swift; sourceTree = "<group>"; };
 		76073747BBBC4315F135220C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		977D59648ACE223F1F4C7D5E /* TaskStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskStoreTests.swift; sourceTree = "<group>"; };
 		A941CB218570728DD1EF10EE /* MenuBarContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContent.swift; sourceTree = "<group>"; };
-		B0B4C795FF441E12C972BE6E /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
 		C485157C1702A73148960221 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D1F59188B978AD3724DA7733 /* TrellisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrellisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC16DBDBE74139B3AB1EAE0B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		E584D5B1718AD57EE28A12DB /* TaskStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +80,7 @@
 		170E3D812F3B5D77477D9598 /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
+				D4718DD8B21DB9F811AAA689 /* ViewModels */,
 				93AA8CB95B774692F5C6E05D /* Views */,
 			);
 			path = Presentation;
@@ -82,9 +89,18 @@
 		18D7DC286FA1C1ACB67A1E4A /* TrellisTests */ = {
 			isa = PBXGroup;
 			children = (
-				B0B4C795FF441E12C972BE6E /* SmokeTests.swift */,
+				977D59648ACE223F1F4C7D5E /* TaskStoreTests.swift */,
+				34400693CA53D01447A130BD /* Support */,
 			);
 			path = TrellisTests;
+			sourceTree = "<group>";
+		};
+		34400693CA53D01447A130BD /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				1892C99D99BC2FDAEBF46088 /* InMemoryRepository.swift */,
+			);
+			path = Support;
 			sourceTree = "<group>";
 		};
 		5A004B6D79DD98391B146710 /* MenuBar */ = {
@@ -121,6 +137,15 @@
 				00B1C0CB92D105216F136080 /* Resources */,
 			);
 			path = Trellis;
+			sourceTree = "<group>";
+		};
+		D4718DD8B21DB9F811AAA689 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				546EF5034BA2D07261C868D4 /* SettingsKeys.swift */,
+				E584D5B1718AD57EE28A12DB /* TaskStore.swift */,
+			);
+			path = ViewModels;
 			sourceTree = "<group>";
 		};
 		DB6384095C21938C1D6D3796 /* Products */ = {
@@ -243,7 +268,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E51179689706214B3F6B7E32 /* SmokeTests.swift in Sources */,
+				CA4C4346B71F2633750A1D84 /* InMemoryRepository.swift in Sources */,
+				E6F3F1C5CD4B5037D6077FC9 /* TaskStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -253,7 +279,9 @@
 			files = (
 				4161F6AD05F9FE81DC1CB04F /* AppDelegate.swift in Sources */,
 				E62297730D05E5BBF5C12D25 /* MenuBarContent.swift in Sources */,
+				3199EDA35F89E889609E0DD7 /* SettingsKeys.swift in Sources */,
 				6812E9BB7CE367A743E2B9E8 /* SettingsView.swift in Sources */,
+				30D7D40B47D38E6EEC65FCE4 /* TaskStore.swift in Sources */,
 				AAD0DEF6CD77F8CDA3739C7E /* TrellisApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
