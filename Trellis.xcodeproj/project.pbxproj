@@ -19,6 +19,8 @@
 		43F647573B48DED8531DF0C0 /* RenderSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CC3AA1894A0BB70B1BD195 /* RenderSnapshotTests.swift */; };
 		4ACC58D8EBD6B03554A96D3B /* StoreFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = F670070EB19004B5F5F97D21 /* StoreFixture.swift */; };
 		4D02F4698920255517CB369C /* TaskListModel+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FB5CCAC53026F71CF29D059 /* TaskListModel+Keyboard.swift */; };
+		5F1435A04E994422E7C58BAB /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EB5A2EAF75763B88E26242B /* TaskListView.swift */; };
+		621E7892E6307634373D8537 /* TerminationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37B9E4E8D7F06D6FE6A9FEAB /* TerminationTests.swift */; };
 		62997BCCFCA57AE4D928DB5A /* TaskListModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF956B1A2A5D1DB7DCA4EBCB /* TaskListModelTests.swift */; };
 		6812E9BB7CE367A743E2B9E8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC16DBDBE74139B3AB1EAE0B /* SettingsView.swift */; };
 		6891DE987524549914ED27F6 /* LatticeOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9FCF63AB967E93C07A37696 /* LatticeOverlay.swift */; };
@@ -62,6 +64,7 @@
 		2681508F14DD7A9B40DA410E /* ProgressRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressRing.swift; sourceTree = "<group>"; };
 		2CE7281F996463750930A523 /* TaskListModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListModel.swift; sourceTree = "<group>"; };
 		36E446C95E887575F0805A47 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		37B9E4E8D7F06D6FE6A9FEAB /* TerminationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminationTests.swift; sourceTree = "<group>"; };
 		3FB5CCAC53026F71CF29D059 /* TaskListModel+Keyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaskListModel+Keyboard.swift"; sourceTree = "<group>"; };
 		3FBF693E1F1F15D87B64A107 /* TaskListKeyboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListKeyboardTests.swift; sourceTree = "<group>"; };
 		49CC3AA1894A0BB70B1BD195 /* RenderSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderSnapshotTests.swift; sourceTree = "<group>"; };
@@ -73,6 +76,7 @@
 		5D7AFF8A9ABBF51180E36E29 /* UndoHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UndoHistoryTests.swift; sourceTree = "<group>"; };
 		5F45EB31A53E398745068700 /* ExpansionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpansionStore.swift; sourceTree = "<group>"; };
 		6103B843A654D5BE4BE47A23 /* ErrorBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorBanner.swift; sourceTree = "<group>"; };
+		6EB5A2EAF75763B88E26242B /* TaskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListView.swift; sourceTree = "<group>"; };
 		76073747BBBC4315F135220C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7B4F612F4C34CCDE2931AAE4 /* UndoHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UndoHistory.swift; sourceTree = "<group>"; };
 		977D59648ACE223F1F4C7D5E /* TaskStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskStoreTests.swift; sourceTree = "<group>"; };
@@ -146,6 +150,7 @@
 				3FBF693E1F1F15D87B64A107 /* TaskListKeyboardTests.swift */,
 				DF956B1A2A5D1DB7DCA4EBCB /* TaskListModelTests.swift */,
 				977D59648ACE223F1F4C7D5E /* TaskStoreTests.swift */,
+				37B9E4E8D7F06D6FE6A9FEAB /* TerminationTests.swift */,
 				5D7AFF8A9ABBF51180E36E29 /* UndoHistoryTests.swift */,
 				34400693CA53D01447A130BD /* Support */,
 			);
@@ -189,6 +194,7 @@
 			isa = PBXGroup;
 			children = (
 				DC16DBDBE74139B3AB1EAE0B /* SettingsView.swift */,
+				6EB5A2EAF75763B88E26242B /* TaskListView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -365,6 +371,7 @@
 				7098CCC3AA0E691A5BAAED6E /* TaskListKeyboardTests.swift in Sources */,
 				62997BCCFCA57AE4D928DB5A /* TaskListModelTests.swift in Sources */,
 				E6F3F1C5CD4B5037D6077FC9 /* TaskStoreTests.swift in Sources */,
+				621E7892E6307634373D8537 /* TerminationTests.swift in Sources */,
 				BE248B2E930A6D7FBD0FC0A2 /* UndoHistoryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -390,6 +397,7 @@
 				9A301AF362EC0BCA1844C630 /* StoreErrorView.swift in Sources */,
 				4D02F4698920255517CB369C /* TaskListModel+Keyboard.swift in Sources */,
 				D262B6E1F8559515BBA4BAB5 /* TaskListModel.swift in Sources */,
+				5F1435A04E994422E7C58BAB /* TaskListView.swift in Sources */,
 				EB9380DE54A4F15132055540 /* TaskRowView.swift in Sources */,
 				30D7D40B47D38E6EEC65FCE4 /* TaskStore.swift in Sources */,
 				968EDE7189DC536066D36E34 /* Tokens.swift in Sources */,

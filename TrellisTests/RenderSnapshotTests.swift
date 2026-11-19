@@ -77,3 +77,31 @@ final class RenderSnapshotTests: XCTestCase {
         }
     }
 }
+
+@MainActor
+final class PopoverRenderTests: XCTestCase {
+    func test_render_popoverEmptyAndPopulated() async throws {
+        let empty = await StoreFixture()
+        let populated = await StoreFixture()
+        let launch = await populated.add("Launch website")
+        let copy = await populated.add("Write copy", under: launch)
+        let pages = await populated.add("Build pages", under: launch)
+        await populated.add("Home", under: pages)
+        await populated.add("Pick domain", under: launch)
+        let trip = await populated.add("Plan trip")
+        await populated.add("Book flights", under: trip)
+        await populated.add("Call Sam")
+        populated.store.mutateTasks { tree, now in try tree.setCompleted(copy, true, now: now) }
+        let model = populated.makeModel()
+        model.setExpanded(launch, true)
+        model.select(pages)
+
+        for scheme in [ColorScheme.light, .dark] {
+            for (name, fixture, listModel) in [("popover-empty", empty, empty.makeModel()), ("popover", populated, model)] {
+                let view = MenuBarContent(bootstrap: .ready(fixture.store), listModel: listModel)
+                let image = try RenderSnapshotTests.render(name, view, scheme: scheme)
+                XCTAssertGreaterThanOrEqual(image.size.width, Tokens.popoverWidth)
+            }
+        }
+    }
+}

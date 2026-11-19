@@ -50,6 +50,11 @@ final class TaskListModel {
         store.tree.visibleRows(query)
     }
 
+    /// True while the user is typing (title, draft or notes); row shortcuts and app undo stand aside.
+    var isEditingText: Bool {
+        editingTitleID != nil || draft != nil || notesEditorID != nil
+    }
+
     // MARK: - Selection
 
     func select(_ id: UUID?) {

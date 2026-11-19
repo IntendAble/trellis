@@ -26,7 +26,8 @@ final class TaskStore {
 
     @ObservationIgnored private let taskRepository: any TaskRepository
     @ObservationIgnored private let categoryRepository: any CategoryRepository
-    @ObservationIgnored private let defaults: UserDefaults
+    /// Preferences store shared with UI state that belongs to this data (expansion).
+    @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var pendingWrite: Task<Void, Never>?
     /// Bumped on write failure so writes queued behind the failed one are skipped.

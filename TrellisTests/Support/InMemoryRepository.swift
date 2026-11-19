@@ -13,6 +13,7 @@ final class InMemoryRepository: TaskRepository, CategoryRepository, @unchecked S
     private var _applyCount = 0
     private var _deleteCategoryCount = 0
     private var _onFetchTasks: (@Sendable () async -> Void)?
+    private var _onApplyTasks: (@Sendable () async -> Void)?
 
     init(tasks: [TaskItem] = [], categories: [TrellisDomain.Category] = []) {
         self.tasks = Dictionary(uniqueKeysWithValues: tasks.map { ($0.id, $0) })
@@ -35,6 +36,12 @@ final class InMemoryRepository: TaskRepository, CategoryRepository, @unchecked S
         set { locked { _onFetchTasks = newValue } }
     }
 
+    /// Runs inside task `apply` before writing, to simulate a slow write.
+    var onApplyTasks: (@Sendable () async -> Void)? {
+        get { locked { _onApplyTasks } }
+        set { locked { _onApplyTasks = newValue } }
+    }
+
     var applyCount: Int { locked { _applyCount } }
     var deleteCategoryCount: Int { locked { _deleteCategoryCount } }
     var storedTasks: [TaskItem] { locked { Array(tasks.values) } }
@@ -49,6 +56,7 @@ final class InMemoryRepository: TaskRepository, CategoryRepository, @unchecked S
     }
 
     func apply(_ changes: TaskChangeSet) async throws {
+        if let hook = onApplyTasks { await hook() }
         try locked {
             try consumeFailure()
             _applyCount += 1

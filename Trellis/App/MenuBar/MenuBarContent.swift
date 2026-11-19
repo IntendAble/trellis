@@ -1,84 +1,136 @@
-import OSLog
+import AppKit
 import SwiftUI
 
-private let logger = Logger(subsystem: "app.trellis", category: "MenuBar")
-
-/// Popover root. Until the core UI milestone it shows a task count and the lifecycle probes (ADR 0005).
+/// Popover root: header, the task list (or a failure state), footer.
 struct MenuBarContent: View {
     let bootstrap: AppBootstrap
+    let listModel: TaskListModel?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(spacing: 0) {
             header
             switch bootstrap {
-            case .ready(let store):
-                ReadyContent()
-                    .environment(store)
+            case .ready:
+                if let listModel {
+                    ReadyContent(model: listModel)
+                }
             case .failed(let message, let storeURL):
                 StoreErrorView(message: message, storeURL: storeURL)
             }
         }
-        .padding(12)
-        .frame(width: 360)
+        .frame(width: Tokens.popoverWidth)
     }
 
     private var header: some View {
-        HStack {
+        HStack(spacing: Tokens.space2) {
             Image("MenuBarIcon")
+                .foregroundStyle(Color.growth)
                 .accessibilityHidden(true)
             Text("Trellis").font(.headline)
             Spacer()
-            SettingsLink {
+            Menu {
+                SettingsLink { Text("Settings…") }
+                    .simultaneousGesture(TapGesture().onEnded { AppDelegate.activate() })
+                Divider()
+                Button("Quit Trellis") { NSApp.terminate(nil) }
+            } label: {
                 Image(systemName: "gearshape")
             }
-            .buttonStyle(.borderless)
-            .simultaneousGesture(TapGesture().onEnded { AppDelegate.activate() })
-            .help("Settings")
-            .accessibilityLabel("Settings")
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .accessibilityLabel(Text("Settings and quit"))
         }
+        .padding(.horizontal, Tokens.space3)
+        .padding(.vertical, Tokens.space2 + 2)
     }
 }
 
 private struct ReadyContent: View {
-    @Environment(TaskStore.self) private var store
-    @State private var searchText = ""
-    @FocusState private var searchFocused: Bool
+    @Bindable var model: TaskListModel
+    @Environment(\.openSettings) private var openSettings
+
+    private var store: TaskStore { model.store }
+    /// Room for the list once header and footer are laid out.
+    private let listMaxHeight = Tokens.popoverMaxHeight - 100
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            TextField("Search", text: $searchText)
-                .textFieldStyle(.roundedBorder)
-                .focused($searchFocused)
-            switch store.loadState {
-            case .loading:
-                ProgressView().controlSize(.small)
-            case .ready:
-                Text("^[\(store.tree.allTasks.count) task](inflect: true)")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            case .failed(let message):
-                Text(message)
-                    .font(.callout)
+        VStack(spacing: 0) {
+            if let message = store.lastError {
+                ErrorBanner(message: message) { store.lastError = nil }
             }
-            shortcutProbes
+            Divider()
+            content
+            Divider()
+            footer
         }
-        .task {
-            if store.loadState == .loading { await store.load() }
+        .background { shortcuts }
+        .onDisappear { model.popoverDidClose() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch store.loadState {
+        case .loading:
+            ProgressView()
+                .controlSize(.small)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Tokens.space4 * 2)
+        case .failed(let message):
+            Text(message)
+                .font(.callout)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Tokens.space4 * 2)
+        case .ready:
+            if model.rows.isEmpty, model.draft == nil {
+                EmptyStateView()
+                    .padding(.vertical, Tokens.space4 * 2)
+            } else {
+                TaskListView(model: model, maxHeight: listMaxHeight)
+            }
         }
     }
 
-    /// Invisible buttons that prove app shortcuts reach the popover (checklist ML-7).
-    private var shortcutProbes: some View {
-        ZStack {
-            Button("New task") { logger.debug("Shortcut: new task") }
-                .keyboardShortcut("n", modifiers: .command)
-            Button("Find") {
-                logger.debug("Shortcut: find")
-                searchFocused = true
+    @ViewBuilder
+    private var footer: some View {
+        if let pending = model.pendingDelete {
+            DeleteConfirmationBar(pending: pending, onConfirm: model.confirmDelete, onCancel: model.cancelDelete)
+        } else {
+            HStack {
+                Button {
+                    model.beginRootDraft()
+                } label: {
+                    Label("New task", systemImage: "plus")
+                }
+                .buttonStyle(.borderless)
+                .disabled(store.loadState != .ready)
+                Spacer()
             }
-            .keyboardShortcut("f", modifiers: .command)
-            Button("Undo") { logger.debug("Shortcut: undo") }
+            .padding(.horizontal, Tokens.space3)
+            .padding(.vertical, Tokens.space2)
+        }
+    }
+
+    /// App-level shortcuts while the popover is key. Hidden; the visible controls carry the labels.
+    private var shortcuts: some View {
+        ZStack {
+            Button("New task") { _ = model.handle(.newTask, textFieldFocused: model.isEditingText) }
+                .keyboardShortcut("n", modifiers: .command)
+            Button("Add subtask") { _ = model.handle(.newSubtask, textFieldFocused: model.isEditingText) }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+            Button("Undo") { _ = model.handle(.undo, textFieldFocused: false) }
                 .keyboardShortcut("z", modifiers: .command)
+                .disabled(model.isEditingText || !store.canUndo)
+            Button("Redo") { _ = model.handle(.redo, textFieldFocused: false) }
+                .keyboardShortcut("z", modifiers: [.command, .shift])
+                .disabled(model.isEditingText || !store.canRedo)
+            Button("Settings…") {
+                AppDelegate.activate()
+                openSettings()
+            }
+            .keyboardShortcut(",", modifiers: .command)
+            Button("Quit Trellis") { NSApp.terminate(nil) }
+                .keyboardShortcut("q", modifiers: .command)
         }
         .opacity(0)
         .frame(width: 0, height: 0)
