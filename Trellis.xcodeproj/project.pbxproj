@@ -1,0 +1,500 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		010BCDD46774F78030E7EE4E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C485157C1702A73148960221 /* Assets.xcassets */; };
+		AAD0DEF6CD77F8CDA3739C7E /* TrellisApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */; };
+		ACEA6A5214C04C17FE0F008E /* TrellisDomain in Frameworks */ = {isa = PBXBuildFile; productRef = EC984E2FB8EA59264FA89224 /* TrellisDomain */; };
+		AFA0E30E1A533C4AD039AD82 /* TrellisPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 39330A6E5B1DD6FE5278894B /* TrellisPersistence */; };
+		E51179689706214B3F6B7E32 /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0B4C795FF441E12C972BE6E /* SmokeTests.swift */; };
+		EDC1AD0717F9232969D5643C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 36E446C95E887575F0805A47 /* Localizable.xcstrings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1E65658943E777B7AEE1356D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2AD2FEEBB5684CE409D4B5BA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3686845D9146344FA63FE379;
+			remoteInfo = Trellis;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		18FE64B2B4D6908D8AE76901 /* TrellisCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TrellisCore; path = Packages/TrellisCore; sourceTree = SOURCE_ROOT; };
+		36E446C95E887575F0805A47 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		4CBD605AF311A12FEAB46EDB /* Trellis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Trellis.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrellisApp.swift; sourceTree = "<group>"; };
+		B0B4C795FF441E12C972BE6E /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
+		C485157C1702A73148960221 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D1F59188B978AD3724DA7733 /* TrellisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrellisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5581D75D37F2BB1EAAE55594 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ACEA6A5214C04C17FE0F008E /* TrellisDomain in Frameworks */,
+				AFA0E30E1A533C4AD039AD82 /* TrellisPersistence in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		00B1C0CB92D105216F136080 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C485157C1702A73148960221 /* Assets.xcassets */,
+				36E446C95E887575F0805A47 /* Localizable.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		0ECB3A51A71074B341CDB646 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				18FE64B2B4D6908D8AE76901 /* TrellisCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		170E3D812F3B5D77477D9598 /* Presentation */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Presentation;
+			sourceTree = "<group>";
+		};
+		18D7DC286FA1C1ACB67A1E4A /* TrellisTests */ = {
+			isa = PBXGroup;
+			children = (
+				B0B4C795FF441E12C972BE6E /* SmokeTests.swift */,
+			);
+			path = TrellisTests;
+			sourceTree = "<group>";
+		};
+		942F49DFF68AAD94A28C740F /* App */ = {
+			isa = PBXGroup;
+			children = (
+				54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		CF988CD7B0C9CC52C539F03C /* Trellis */ = {
+			isa = PBXGroup;
+			children = (
+				942F49DFF68AAD94A28C740F /* App */,
+				170E3D812F3B5D77477D9598 /* Presentation */,
+				00B1C0CB92D105216F136080 /* Resources */,
+			);
+			path = Trellis;
+			sourceTree = "<group>";
+		};
+		DB6384095C21938C1D6D3796 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4CBD605AF311A12FEAB46EDB /* Trellis.app */,
+				D1F59188B978AD3724DA7733 /* TrellisTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F598B50D23593D74092C1C91 = {
+			isa = PBXGroup;
+			children = (
+				0ECB3A51A71074B341CDB646 /* Packages */,
+				CF988CD7B0C9CC52C539F03C /* Trellis */,
+				18D7DC286FA1C1ACB67A1E4A /* TrellisTests */,
+				DB6384095C21938C1D6D3796 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1B2F91E2A2B72E402CC8EBF2 /* TrellisTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 410F97CE921BF1B980BC568F /* Build configuration list for PBXNativeTarget "TrellisTests" */;
+			buildPhases = (
+				37D0D480C43BB5A6C6B07F10 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				661A33353570AB52DB560F64 /* PBXTargetDependency */,
+			);
+			name = TrellisTests;
+			packageProductDependencies = (
+			);
+			productName = TrellisTests;
+			productReference = D1F59188B978AD3724DA7733 /* TrellisTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		3686845D9146344FA63FE379 /* Trellis */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1C5AF3F9DD57556F5C5BFAF /* Build configuration list for PBXNativeTarget "Trellis" */;
+			buildPhases = (
+				CA612542FB19D539419815F9 /* Sources */,
+				2FA4F44626AA3D0AE653A00B /* Resources */,
+				5581D75D37F2BB1EAAE55594 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Trellis;
+			packageProductDependencies = (
+				EC984E2FB8EA59264FA89224 /* TrellisDomain */,
+				39330A6E5B1DD6FE5278894B /* TrellisPersistence */,
+			);
+			productName = Trellis;
+			productReference = 4CBD605AF311A12FEAB46EDB /* Trellis.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2AD2FEEBB5684CE409D4B5BA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1B2F91E2A2B72E402CC8EBF2 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					3686845D9146344FA63FE379 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = A196B3CF9CD8C7D27B49F772 /* Build configuration list for PBXProject "Trellis" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F598B50D23593D74092C1C91;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				6F88D4A434DF6A768FC751B2 /* XCLocalSwiftPackageReference "Packages/TrellisCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DB6384095C21938C1D6D3796 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3686845D9146344FA63FE379 /* Trellis */,
+				1B2F91E2A2B72E402CC8EBF2 /* TrellisTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2FA4F44626AA3D0AE653A00B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				010BCDD46774F78030E7EE4E /* Assets.xcassets in Resources */,
+				EDC1AD0717F9232969D5643C /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		37D0D480C43BB5A6C6B07F10 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E51179689706214B3F6B7E32 /* SmokeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CA612542FB19D539419815F9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AAD0DEF6CD77F8CDA3739C7E /* TrellisApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		661A33353570AB52DB560F64 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3686845D9146344FA63FE379 /* Trellis */;
+			targetProxy = 1E65658943E777B7AEE1356D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0BE9E9FE805D14F7051AF4CB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Trellis/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.trellis.Trellis;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		577CB6EA8F770D94BB740749 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Trellis/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.trellis.Trellis;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		93F3748E6C40F66BBF981188 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		C69D5C306FB8B92925568527 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.trellis.TrellisTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Trellis.app/Contents/MacOS/Trellis";
+			};
+			name = Debug;
+		};
+		F8FB39FA402CBD0240AECF4D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.trellis.TrellisTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Trellis.app/Contents/MacOS/Trellis";
+			};
+			name = Release;
+		};
+		FDDC2969B8EA9A3C280BB422 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		410F97CE921BF1B980BC568F /* Build configuration list for PBXNativeTarget "TrellisTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C69D5C306FB8B92925568527 /* Debug */,
+				F8FB39FA402CBD0240AECF4D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A196B3CF9CD8C7D27B49F772 /* Build configuration list for PBXProject "Trellis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				93F3748E6C40F66BBF981188 /* Debug */,
+				FDDC2969B8EA9A3C280BB422 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B1C5AF3F9DD57556F5C5BFAF /* Build configuration list for PBXNativeTarget "Trellis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				577CB6EA8F770D94BB740749 /* Debug */,
+				0BE9E9FE805D14F7051AF4CB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		6F88D4A434DF6A768FC751B2 /* XCLocalSwiftPackageReference "Packages/TrellisCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/TrellisCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		39330A6E5B1DD6FE5278894B /* TrellisPersistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TrellisPersistence;
+		};
+		EC984E2FB8EA59264FA89224 /* TrellisDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TrellisDomain;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 2AD2FEEBB5684CE409D4B5BA /* Project object */;
+}
