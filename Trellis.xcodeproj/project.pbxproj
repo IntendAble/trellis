@@ -25,12 +25,14 @@
 		ACEA6A5214C04C17FE0F008E /* TrellisDomain in Frameworks */ = {isa = PBXBuildFile; productRef = EC984E2FB8EA59264FA89224 /* TrellisDomain */; };
 		AFA0E30E1A533C4AD039AD82 /* TrellisPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 39330A6E5B1DD6FE5278894B /* TrellisPersistence */; };
 		BE248B2E930A6D7FBD0FC0A2 /* UndoHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D7AFF8A9ABBF51180E36E29 /* UndoHistoryTests.swift */; };
+		C96272EF72ADF2AC225456F8 /* LatticeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53843433B702952786D176B /* LatticeLayout.swift */; };
 		CA4C4346B71F2633750A1D84 /* InMemoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1892C99D99BC2FDAEBF46088 /* InMemoryRepository.swift */; };
 		D262B6E1F8559515BBA4BAB5 /* TaskListModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CE7281F996463750930A523 /* TaskListModel.swift */; };
 		E62297730D05E5BBF5C12D25 /* MenuBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A941CB218570728DD1EF10EE /* MenuBarContent.swift */; };
 		E6F3F1C5CD4B5037D6077FC9 /* TaskStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 977D59648ACE223F1F4C7D5E /* TaskStoreTests.swift */; };
 		EDC1AD0717F9232969D5643C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 36E446C95E887575F0805A47 /* Localizable.xcstrings */; };
 		F5AD511A1509009455087F0F /* ExpansionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF0C42CA161A2E98C9AB216 /* ExpansionStoreTests.swift */; };
+		F674C4A5FF067477D846189E /* LatticeLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18CEE2F5AD9CAA1719B4E51 /* LatticeLayoutTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -60,8 +62,10 @@
 		7B4F612F4C34CCDE2931AAE4 /* UndoHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UndoHistory.swift; sourceTree = "<group>"; };
 		977D59648ACE223F1F4C7D5E /* TaskStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskStoreTests.swift; sourceTree = "<group>"; };
 		A941CB218570728DD1EF10EE /* MenuBarContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContent.swift; sourceTree = "<group>"; };
+		B18CEE2F5AD9CAA1719B4E51 /* LatticeLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeLayoutTests.swift; sourceTree = "<group>"; };
 		BC291A35F024831CC195A94D /* StoreErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreErrorView.swift; sourceTree = "<group>"; };
 		C485157C1702A73148960221 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C53843433B702952786D176B /* LatticeLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeLayout.swift; sourceTree = "<group>"; };
 		CF05EF0539A4AA5B0D23D776 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
 		D1F59188B978AD3724DA7733 /* TrellisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrellisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC16DBDBE74139B3AB1EAE0B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -115,6 +119,7 @@
 			children = (
 				4FF9AF79642EF1E023917FD3 /* AppBootstrapTests.swift */,
 				DDF0C42CA161A2E98C9AB216 /* ExpansionStoreTests.swift */,
+				B18CEE2F5AD9CAA1719B4E51 /* LatticeLayoutTests.swift */,
 				3FBF693E1F1F15D87B64A107 /* TaskListKeyboardTests.swift */,
 				DF956B1A2A5D1DB7DCA4EBCB /* TaskListModelTests.swift */,
 				977D59648ACE223F1F4C7D5E /* TaskStoreTests.swift */,
@@ -175,6 +180,7 @@
 			isa = PBXGroup;
 			children = (
 				5F45EB31A53E398745068700 /* ExpansionStore.swift */,
+				C53843433B702952786D176B /* LatticeLayout.swift */,
 				546EF5034BA2D07261C868D4 /* SettingsKeys.swift */,
 				2CE7281F996463750930A523 /* TaskListModel.swift */,
 				3FB5CCAC53026F71CF29D059 /* TaskListModel+Keyboard.swift */,
@@ -307,6 +313,7 @@
 				A35D405F0B54DC40BB25200A /* AppBootstrapTests.swift in Sources */,
 				F5AD511A1509009455087F0F /* ExpansionStoreTests.swift in Sources */,
 				CA4C4346B71F2633750A1D84 /* InMemoryRepository.swift in Sources */,
+				F674C4A5FF067477D846189E /* LatticeLayoutTests.swift in Sources */,
 				4ACC58D8EBD6B03554A96D3B /* StoreFixture.swift in Sources */,
 				7098CCC3AA0E691A5BAAED6E /* TaskListKeyboardTests.swift in Sources */,
 				62997BCCFCA57AE4D928DB5A /* TaskListModelTests.swift in Sources */,
@@ -322,6 +329,7 @@
 				4161F6AD05F9FE81DC1CB04F /* AppDelegate.swift in Sources */,
 				38B3C045B1EA76A9B81D351B /* AppDependencies.swift in Sources */,
 				A872AF98DC85A4EB737BF563 /* ExpansionStore.swift in Sources */,
+				C96272EF72ADF2AC225456F8 /* LatticeLayout.swift in Sources */,
 				E62297730D05E5BBF5C12D25 /* MenuBarContent.swift in Sources */,
 				3199EDA35F89E889609E0DD7 /* SettingsKeys.swift in Sources */,
 				6812E9BB7CE367A743E2B9E8 /* SettingsView.swift in Sources */,
