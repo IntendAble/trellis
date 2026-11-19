@@ -257,7 +257,7 @@ Tab and Space only act when no text field has focus, so normal text editing is u
 - Visual language: system materials, system fonts (SF Pro, `.body`/`.callout`/`.caption` sizes), SF Symbols, accent color, 8-pt spacing grid, hairline separators only between sections, no cards, no shadows, no gradients. Full light/dark support with semantic colors. Subtle spring animations on expand/collapse and completion.
 - Menu bar icon: custom template image (trellis lattice glyph), monochrome, adapts to menu bar appearance.
 - Implementation note for the builder: list rendering uses a flattened array of visible rows (from `TaskTree.visibleRows`) in a `List`/`LazyVStack`, not `OutlineGroup`, to get custom reorder/indent/keyboard control. Final choice between `List` and `LazyVStack` is the builder's, decided by keyboard-focus and drag behavior in the M1/M4 spikes.
-- Detailed tokens and components in `docs/UI_DESIGN_SYSTEM.md`, using the frontend-design skill if it is available (it is not currently installed; design work proceeds without it, and the docs will not claim it was used).
+- Detailed tokens and components in `docs/UI_DESIGN_SYSTEM.md`, produced with the project-installed `frontend-design` skill (`.agents/skills/frontend-design`, pinned in `skills-lock.json`). Its process applies, translated to native macOS: a compact token plan (palette, type roles, layout wireframes, principles), a review of that plan against generic defaults before building, one memorable element with everything else quiet, plain sentence-case copy, and errors/empty states that direct the user. Where it conflicts with the native constraints above (e.g. custom typefaces vs. SF Pro, web hero sections), the native constraints win.
 
 ## 11. Settings (only for implemented features)
 
