@@ -1,0 +1,330 @@
+# UI design system
+
+How Trellis looks, moves and speaks. Written with the project's `frontend-design` skill, translated to a native macOS menu bar utility. Where web-oriented advice conflicts with native conventions (custom typefaces, hero sections), native conventions win.
+
+## 1. Subject and job
+
+- **Subject:** a trellis — a light lattice that gives growing things structure without hiding them.
+- **Audience:** someone mid-task on a Mac who needs to jot, find or tick something off in seconds.
+- **Primary job of the popover:** show what is open, in its structure, and get out of the way.
+
+## 2. Design plan
+
+### First pass
+
+- Color: system materials and semantic colors, plus one brand accent.
+- Type: SF Pro text styles only.
+- Layout: a single column outline with indentation, sections for Pinned and the main list.
+- Principle: native and quiet.
+
+### Review against generic defaults
+
+| First-pass choice | Problem | Revision |
+|---|---|---|
+| Brand accent used for selection, buttons and checkboxes | Every menu bar todo app tints everything with one brand color; it also overrides the user's chosen macOS accent | Selection, focus rings and controls use the **system accent color** (the user's choice). The brand color is reserved for one thing: growth/progress (see §3) |
+| Section headers "PINNED" / "TASKS" in tracked small caps | All-caps eyebrow labels are a template tell, and a header over the main list adds nothing | Pinned header in sentence case ("Pinned"), `.subheadline` semibold, secondary color. The main list has **no** header |
+| Breadcrumbs joined with middle dots ("Work · Launch") | Template meta-string pattern | macOS path style with a chevron: "Work › Launch", matching Finder's path bar |
+| Indentation as plain whitespace | Hierarchy hard to follow beyond level 2; nothing ties the look to the name | Hierarchy guides drawn as a fine lattice: the memorable element (§3) |
+| Progress as a "3/5" pill on the right | Pills are SaaS-card chrome and add noise to every parent row | Progress is shown on the guide itself, plus a small ring only on collapsed parents (where the guide isn't visible) |
+| Rounded "card" behind each task | Card stacks read as web dashboards | Rows sit directly on the popover material; separators only between sections |
+
+### Final plan
+
+**Color (base palette)**
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `surface` | popover material (`.popover` / `NSVisualEffectView.Material.popover`) | same | popover background |
+| `ink` | `labelColor` | `labelColor` | titles |
+| `inkMuted` | `secondaryLabelColor` | `secondaryLabelColor` | breadcrumbs, counts, context rows, completed titles |
+| `lattice` | `separatorColor` | `separatorColor` | hierarchy guides, section separators |
+| `growth` | `#3F7D58` (sage green) | `#6FBF8E` | progress on guides and rings, app icon. Never used for text |
+| `accent` | `controlAccentColor` | `controlAccentColor` | selection, focus, checkboxes, primary buttons |
+
+Contrast: `growth` is used only for strokes ≥ 1.5 pt next to `lattice`, never as the only carrier of information (progress is also exposed through accessibility values and the ring's fraction tooltip).
+
+**Category colors** (`CategoryColor` token → SwiftUI system color, which adapts to dark mode automatically): gray → `.gray`, red → `.red`, orange → `.orange`, yellow → `.yellow`, green → `.green`, mint → `.mint`, teal → `.teal`, blue → `.blue`, indigo → `.indigo`, purple → `.purple`, pink → `.pink`, brown → `.brown`.
+
+**Type** — SF Pro through text styles so Dynamic Type and accessibility settings apply:
+
+| Role | Style | Weight |
+|---|---|---|
+| Wordmark in header | `.headline` | semibold |
+| Task title | `.body` | regular (root rows: medium) |
+| Section header ("Pinned") | `.subheadline` | semibold, `inkMuted` |
+| Breadcrumb, counts, footer | `.caption` | regular, `inkMuted` |
+| Notes editor | `.callout` | regular |
+
+Numerals in counts use `.monospacedDigit()` so they don't jitter.
+
+**Spacing** — 4-pt base grid:
+
+| Token | Value | Use |
+|---|---|---|
+| `space1` | 4 | icon-to-text gaps |
+| `space2` | 8 | row vertical padding, chip padding |
+| `space3` | 12 | popover side padding |
+| `space4` | 16 | section gaps |
+| `indent` | 18 | horizontal step per hierarchy level |
+| `rowHeight` | 28 (min) | single-line row; grows with Dynamic Type |
+
+**Corner radii by hierarchy** (not one radius everywhere): popover — system; selection highlight — 6; filter chips — capsule; inline editor field — 5; checkboxes — system.
+
+**Layout:** a single left-aligned column. Width 360 pt. Height grows with content to 560 pt, then the list scrolls while the header, search and footer stay fixed.
+
+**Principles**
+
+1. The structure is the decoration. Nothing is drawn that doesn't express hierarchy, state or progress.
+2. Respect the user's Mac: system accent color, system materials, system text sizes, Reduce Motion, Increase Contrast.
+3. One memorable element — the lattice — and everything else quiet.
+4. Keyboard first; the mouse is equally capable but never required.
+
+## 3. The memorable element: the lattice
+
+Each parent row's children are connected by a 1-pt vertical guide in `lattice` color, running from just under the parent's checkbox down to its last visible descendant, with a short horizontal tick into each child row — a light trellis.
+
+**Growth:** the guide also shows the parent's progress. A 1.5-pt `growth` stroke fills the guide from the top, covering `progress.fraction` of its length. A branch whose subtasks are all done shows a fully green guide; a new branch shows plain lattice. When a child is completed, the fill extends with a 0.25 s ease-out (instant under Reduce Motion).
+
+**Collapsed parents** (guide not visible) show a 12-pt progress ring after the title: `lattice` track, `growth` arc. Expanded parents show no ring.
+
+Rules: guides are drawn only for expanded parents; context rows draw guides in `lattice` only (no growth); guides never cross the pinned section or search results (those lists are flat with breadcrumbs).
+
+## 4. Layout wireframes (360 pt)
+
+### Default
+
+```
+┌────────────────────────────────────────┐
+│ ⌗ Trellis                          ⚙︎   │  header: glyph + wordmark, settings menu
+│ ┌────────────────────────────────────┐ │
+│ │ 🔍 Search                          │ │  search field
+│ └────────────────────────────────────┘ │
+│ (All) Personal  Work  Projects  …   ⌄  │  category chips, overflow menu, filter/sort menu
+│ ────────────────────────────────────── │
+│ Pinned                                 │
+│  ○ Renew passport        Personal › Admin
+│  ○ Send invoice                        │
+│ ────────────────────────────────────── │
+│ ▾ ○ Launch website                 ‼︎  │  root, urgent mark
+│   ├─ ◉ Write copy                      │  completed: struck, muted
+│   ├─ ▸ ○ Build pages              ◔    │  collapsed parent: ring
+│   └─ ○ Pick domain                ●    │  category dot
+│ ▸ ○ Plan trip                     ◑    │
+│   ○ Call Sam                           │
+│                                        │
+│ ────────────────────────────────────── │
+│ ＋ New task                  Hidden (2) │  footer
+└────────────────────────────────────────┘
+```
+
+The vertical guides in the sketch (├ └) are the lattice; the green fill isn't shown in ASCII.
+
+### Empty (first launch, or no tasks)
+
+```
+│ ────────────────────────────────────── │
+│                                        │
+│          Nothing on your mind yet.     │
+│   Press ⌘N or click New task to add    │
+│              your first one.           │
+│                                        │
+```
+
+### Empty filter result
+
+```
+│        No tasks match these filters.   │
+│              [Clear filters]           │
+```
+
+### Search results
+
+```
+│ ┌────────────────────────────────────┐ │
+│ │ 🔍 invoice                       ⓧ │ │
+│ └────────────────────────────────────┘ │
+│  ○ Send invoice                        │
+│    Work › Clients                      │
+│  ◉ Invoice template                    │
+│    Work › Admin                        │
+│ ────────────────────────────────────── │
+│ 2 results                              │
+```
+
+No search results: "No tasks match "‹query›"."
+
+### Hidden area (replaces the list in place)
+
+```
+│ ‹ Back                 Hidden tasks    │
+│ ────────────────────────────────────── │
+│  Old ideas                 Restore  ⋯  │  ⋯ → Delete…
+│    Ideas                               │
+│  Gift list                 Restore  ⋯  │
+│    Personal › December                 │
+```
+
+Empty: "No hidden tasks. Hide a task from its menu to tuck it away here."
+
+### Inline editor (opens under the selected row)
+
+```
+│ ▾ ○ Launch website                 ‼︎  │
+│   ┌──────────────────────────────────┐ │
+│   │ Notes                            │ │  multi-line, .callout
+│   │                                  │ │
+│   └──────────────────────────────────┘ │
+│   Priority [Urgent ⌄]  Category [Work ⌄]
+│   [Pin]  [Hide]                 [Done] │
+```
+
+### Delete confirmation (sheet-style alert attached to the popover)
+
+```
+Delete "Plan trip" and 6 subtasks?
+You can undo this with ⌘Z.
+                 [Cancel]  [Delete]      ← Delete is destructive (red), Cancel default
+```
+
+### Launch failure
+
+```
+│        Trellis couldn't open your      │
+│              task data.                │
+│  ~/Library/Application Support/Trellis/│
+│  Trellis.store                         │
+│      [Show in Finder]  [Quit Trellis]  │
+```
+
+### Settings window (standard macOS Settings, toolbar tabs)
+
+```
+[ General ] [ Categories ] [ Shortcuts ] [ About ]
+
+General
+  Appearance        (System) Light  Dark
+  Completed tasks   [Show in place ⌄]
+  Default sort      [Custom ⌄]
+  ☐ Open Trellis at login
+
+Categories
+  ┌──────────────────────────────────────┐
+  │ ≡ ● 👤 Personal                       │  drag handle, color, symbol, name (inline rename)
+  │ ≡ ● 💼 Work                           │
+  └──────────────────────────────────────┘
+  [＋] [－]
+```
+
+## 5. Components
+
+Every component below lives in `Trellis/Presentation/Components/` and reads tokens from `Trellis/Presentation/DesignSystem/`.
+
+### Task row
+
+
+- **Anatomy:** disclosure triangle (parents only, otherwise spacer) · checkbox · title · trailing marks (priority mark, category dot, progress ring when collapsed).
+- **States:** default; hover (subtle `.quaternary` fill); selected (`accent` highlight, radius 6); editing (title becomes a text field); completed (strikethrough, `inkMuted`); context-only (`inkMuted`, checkbox disabled, not selectable); drop target (accent insertion line, indented to the target level; forbidden drop shows no line and a "not allowed" cursor).
+- **Keyboard:** see §7.
+- **Accessibility:** label = title; value = "Completed" / "Not completed", plus "3 of 5 subtasks done" for parents, priority and category names; traits: button; custom actions for the context menu items.
+
+### Nested task row
+
+The task row at depth ≥ 2: leading inset = `(depth − 1) × indent`, plus the lattice guide and tick. Accessibility adds "Level n".
+
+### Lattice guide
+
+Drawn by the list container (not each row) so the guide is continuous. Inputs: the parent's visible-descendant span and `progress.fraction`.
+
+### Priority indicator
+
+None → nothing. Low → `arrow.down` in `inkMuted`. Medium → `minus` in `inkMuted`. High → `exclamationmark` in `.orange`. Urgent → `exclamationmark.2` in `.red`. Always paired with an accessibility label ("High priority").
+
+### Category indicator
+
+A 7-pt dot in the category color after the title. In chips and menus: SF Symbol tinted with the category color + name.
+
+### Pinned section
+
+Header "Pinned" with a collapse chevron; flat rows with breadcrumbs (`.caption`, `inkMuted`, "›" separators, truncating in the middle). Hidden when no pinned tasks are visible.
+
+### Search field
+
+Native `TextField` with magnifying glass and clear button; Cmd+F focuses it; Escape clears, then a second Escape returns focus to the list.
+
+### Filter bar
+
+Category chips (capsule, selected = `accent` fill at 15% opacity with `accent` text) and a trailing `line.3.horizontal.decrease` menu containing priority, completion and sort. When any non-default filter is active, the menu icon fills and a "Clear filters" item appears.
+
+### Empty states
+
+Centered `.callout` text in `inkMuted`, one sentence of direction, optional single button. Copy in §6.
+
+### Context menu
+
+Order: Add subtask · Edit · Priority ▸ · Category ▸ · Pin / Unpin · Hide · Indent · Outdent · Delete… (destructive, last, separated). Items that are unavailable are disabled, not removed, so the menu keeps its shape.
+
+### Task editor (inline)
+
+Expands under the row with a 0.2 s height animation. Fields: notes, priority picker, category picker, Pin and Hide toggles, Done button (or Return in a single-line field / Cmd+Return in notes). Escape closes without discarding saved changes (edits save as they are made).
+
+### Hidden items
+
+List of hidden roots with breadcrumb, "Restore" button and a "⋯" menu with "Delete…". Back button returns to the main list.
+
+### Settings
+
+Standard `Settings` scene, `TabView` with toolbar tabs, `Form` with `.grouped` style. Categories tab: a `List` with drag reordering, inline rename, symbol picker popover (curated grid of ~40 symbols), color menu with the 12 tokens.
+
+### Error banner
+
+Slim bar under the header: `exclamationmark.triangle` + one sentence + dismiss. Auto-dismisses after 6 s unless hovered.
+
+## 6. Copy
+
+- Sentence case everywhere ("New task", not "New Task").
+- An action keeps one name through its flow: "Delete…" opens a dialog whose button is "Delete"; "Hide" goes to "Hidden tasks"; "Restore" brings it back.
+- Errors say what happened and what to do, without apology:
+  - Save failed: "Couldn't save your last change. Trellis reloaded your saved tasks."
+  - Too deep: "Tasks can be nested up to 4 levels."
+  - Duplicate category: "A category with this name already exists."
+  - Can't rearrange: "Switch to Custom order to rearrange."
+- Empty states invite an action (see §4).
+- Counts use plural variants from the String Catalog ("1 subtask", "6 subtasks").
+- No exclamation marks, no "Oops", no emoji.
+
+## 7. Keyboard and focus
+
+| Key | Focus | Action |
+|---|---|---|
+| Cmd+N | anywhere | new root task (category from active filter) |
+| Cmd+Shift+N | row selected | new subtask |
+| Cmd+F | anywhere | focus search |
+| Return | row selected | edit title |
+| Return | editing title | commit; when creating, commit and start a new sibling |
+| Tab / Shift+Tab | row selected, no text field focused | indent / outdent |
+| Space | row selected, no text field focused | toggle completion |
+| ↑ / ↓ | list | move selection (skips context rows) |
+| ← / → | row selected | collapse / expand (← on a child selects its parent) |
+| Delete | row selected, no text field focused | delete (confirmation for parents) |
+| Cmd+Z / Cmd+Shift+Z | anywhere | undo / redo |
+| Escape | editing → cancel; search → clear; otherwise | close popover |
+| Cmd+, | anywhere | open Settings |
+
+Focus rings use the system style. Opening the popover focuses the list with the previous selection restored.
+
+## 8. Motion
+
+- Expand/collapse: rows slide and fade over 0.2 s (`.snappy`).
+- Completion: checkbox fills, title strikethrough draws, guide growth extends (0.25 s ease-out). In *Hide* mode the row then collapses away after 0.6 s so the change is visible before it disappears.
+- Delete: row collapses (0.2 s); undo reverses it.
+- No ambient or entrance animations. With Reduce Motion, all of the above become instant cross-fades.
+
+## 9. Dark mode and contrast
+
+- Only semantic colors and the paired `growth` values; no hard-coded grays.
+- Test both appearances and Increase Contrast (guides become `labelColor` at 50%, growth stroke 2 pt).
+- The popover material adapts to the desktop behind it; text must stay legible on both bright and dark wallpapers.
+
+## 10. Menu bar glyph
+
+An 18 × 18 pt template image: three vertical strokes crossed by two diagonals forming a small lattice, 1.5-pt strokes, square caps, optically centered. Rendered as a template so macOS tints it for light, dark and highlighted menu bars. The app icon (About window, Finder) uses the same lattice in `growth` on a soft neutral tile.

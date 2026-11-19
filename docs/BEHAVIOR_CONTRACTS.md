@@ -5,6 +5,7 @@
 Each contract lists preconditions, expected behavior, edge cases, failure behavior, persistence expectations, and the automated tests that pin it. Test names refer to XCTest methods in `TrellisDomainTests`, `TrellisPersistenceTests` or `TrellisTests`. "Manual: ML-n" refers to the checklist in [TESTING.md](TESTING.md). "UI plan" marks behavior whose tests arrive with the UI milestones (M4+).
 
 Terms:
+
 - **Depth**: root task = 1, its child = 2, and so on. Maximum 4.
 - **Subtree height**: a task without children = 1; otherwise 1 + the tallest child's height.
 - **Effectively hidden**: the task or any of its ancestors has its own hidden flag.
@@ -16,6 +17,8 @@ Terms:
 ## 1. Creation
 
 ### BC-CREATE-1 Title normalization
+
+
 - **Preconditions:** a title string from the user (typed or pasted).
 - **Behavior:** every run of whitespace (spaces, tabs, newlines) becomes a single space; leading and trailing whitespace is removed.
 - **Edge cases:** whitespace-only input normalizes to nothing.
@@ -24,6 +27,8 @@ Terms:
 - **Tests:** `test_normalize_multilineAndPaddedTitle_collapsesWhitespace`, `test_create_emptyTitle_throwsEmptyTitle`.
 
 ### BC-CREATE-2 Create a root task
+
+
 - **Preconditions:** none.
 - **Behavior:** the task is appended after the existing roots (`sortIndex` = number of roots). Priority `none`, not completed, not pinned, not hidden, no notes, `createdAt` = `updatedAt` = now. If a single category filter is active in the UI, the task gets that category at creation time only.
 - **Edge cases:** a task created while filters are active stays visible in the current view even if it does not match other filters, until the view changes (filter, search, or popover reopen) — see BC-FILTER-4.
@@ -32,6 +37,8 @@ Terms:
 - **Tests:** `test_create_root_appendsAtEndOfRoots`; category-at-creation: UI plan.
 
 ### BC-CREATE-3 Create a subtask
+
+
 - **Preconditions:** the parent exists and has depth ≤ 3.
 - **Behavior:** appended as the parent's last child; the parent expands in the UI.
 - **Edge cases:** parent at depth 4 → "Add subtask" is unavailable (`canAddChild` is false).
@@ -42,6 +49,8 @@ Terms:
 ## 2. Editing
 
 ### BC-EDIT-1 Rename
+
+
 - **Preconditions:** task exists.
 - **Behavior:** title replaced with the normalized new title; `updatedAt` = now; `createdAt` unchanged. In the UI, Return commits and Escape reverts.
 - **Edge cases:** committing an empty or whitespace-only title keeps the previous title.
@@ -50,6 +59,8 @@ Terms:
 - **Tests:** `test_rename_updatesTitleAndTimestamp`, `test_rename_toWhitespace_throwsAndKeepsTitle`.
 
 ### BC-EDIT-2 Notes
+
+
 - **Preconditions:** task exists.
 - **Behavior:** notes replaced (stored as entered; empty string means no notes); `updatedAt` = now.
 - **Persistence:** one record updated.
@@ -58,6 +69,8 @@ Terms:
 ## 3. Hierarchy
 
 ### BC-HIER-1 Move
+
+
 - **Preconditions:** task exists; destination parent exists or is root; index within `0…count` of the destination siblings (counted after removing the task from its current place).
 - **Behavior:** the task (with its whole subtree) gets the new parent and position. Every field other than `parentID`, `sortIndex` and the moved task's `updatedAt` is unchanged, including its id. Source and destination siblings are renumbered `0…n-1`.
 - **Edge cases:** reordering within the same parent is a move with the same parent.
@@ -66,31 +79,43 @@ Terms:
 - **Tests:** `test_move_betweenParents_preservesIdentityAndFields`, `test_move_renumbersSourceAndDestinationContiguously`, `test_move_reorderWithinSameParent`, `test_move_intoOwnDescendant_throwsCycle`, `test_move_ontoSelf_throwsCycle`, `test_move_subtreeTooDeep_throwsMaxDepthExceeded`, `test_move_invalidIndex_throws`.
 
 ### BC-HIER-2 Indent
+
+
 - **Behavior:** the task becomes the last child of its previous sibling.
 - **Failure:** first among its siblings → `noPreviousSibling`; would exceed depth 4 (checked with the task's subtree height) → `maxDepthExceeded`. `canIndent` reports both so the UI can disable the action.
 - **Tests:** `test_indent_becomesLastChildOfPreviousSibling`, `test_indent_firstSibling_throwsNoPreviousSibling`, `test_indent_wouldExceedDepth_throwsAndCanIndentFalse`.
 
 ### BC-HIER-3 Outdent
+
+
 - **Behavior:** the task becomes the next sibling of its current parent (inserted right after the parent).
 - **Failure:** root task → `alreadyRoot`.
 - **Tests:** `test_outdent_becomesNextSiblingOfParent`, `test_outdent_root_throwsAlreadyRoot`.
 
 ### BC-HIER-4 When structural edits are allowed
+
+
 - **Behavior:** indent, outdent, drag reorder and drag reparent are available only in Custom sort with no active filter (category "All", no minimum priority, completion "Any") and no search. Otherwise they are disabled with the hint "Switch to Custom order to rearrange". Add subtask stays available.
 - **Tests:** `test_allowsStructuralEdits_onlyCustomUnfiltered`; disabled-state UI: UI plan.
 
 ### BC-HIER-5 Expand and collapse
+
+
 - **Behavior:** children of a collapsed task are not shown. Expansion state is UI state, remembered per task id between launches, not stored in the task record. Creating a subtask expands its parent.
 - **Tests:** `test_visibleRows_collapsedParentHidesChildren`, `test_visibleRows_expandedParentShowsChildrenWithDepth`; persistence of expansion: UI plan.
 
 ## 4. Deletion and undo
 
 ### BC-DEL-1 Delete a task without subtasks
+
+
 - **Behavior:** deleted immediately, no confirmation. Undo restores it.
 - **Persistence:** one record deleted; siblings renumbered in the same transaction.
 - **Tests:** `test_deleteSubtree_removesAllDescendantsAndRenumbersSiblings`.
 
 ### BC-DEL-2 Delete a task with subtasks
+
+
 - **Preconditions:** the user confirms a dialog reading "Delete "‹title›" and N subtasks?" where N counts descendants at all levels.
 - **Behavior:** the task and all its descendants are deleted together; former siblings are renumbered.
 - **Edge cases:** pinned or hidden tasks inside the branch are deleted too and disappear from the pinned section and Hidden area. Cancelling the dialog changes nothing.
@@ -99,12 +124,16 @@ Terms:
 - **Tests:** `test_descendantCount_countsAllLevels`, `test_deleteSubtree_removesAllDescendantsAndRenumbersSiblings`, `test_deleteSubtree_singleTransaction`; dialog: UI plan.
 
 ### BC-DEL-3 Restore a deleted branch
+
+
 - **Behavior:** re-inserts every deleted task with its original id and fields. The branch returns to its original parent at `min(original index, current sibling count)`; siblings are renumbered.
 - **Edge cases:** original parent no longer exists, or the branch no longer fits under it within depth 4 → restored as a root.
 - **Failure:** an id in the branch already exists → `invalidIndex`; tree unchanged.
 - **Tests:** `test_deleteThenRestore_returnsIdenticalTree`, `test_restore_afterSiblingsChanged_clampsIndex`, `test_restore_whenParentGone_restoresAsRoot`.
 
 ### BC-UNDO-1 Undo and redo
+
+
 - **Behavior:** every successful task or category change can be undone (Cmd+Z) and redone (Cmd+Shift+Z): create, rename, notes, move, indent, outdent, reorder, complete, priority, category, pin, hide, restore, delete, and category add/edit/reorder/delete. Up to 50 steps. History survives closing and reopening the popover and is cleared on quit. A new change clears the redo history. Inside an active text field, the field's own undo applies first.
 - **Edge cases:** a change rejected by a domain rule records no history. A write failure clears all history (BC-STORE-3).
 - **Persistence:** undo and redo write the difference between the current and target state in one transaction.
@@ -113,15 +142,21 @@ Terms:
 ## 5. Completion and progress
 
 ### BC-DONE-1 Toggle completion
+
+
 - **Behavior:** sets `isCompleted`; `completedAt` = now when completing, `nil` when reopening; `updatedAt` = now. No other task changes: completing a parent does not complete its children, reopening a parent does not reopen them, and completing all children does not complete the parent.
 - **Tests:** `test_setCompleted_setsAndClearsCompletedAt`, `test_completeParent_doesNotCompleteChildren`, `test_reopenParent_doesNotReopenChildren`.
 
 ### BC-PROG-1 Progress
+
+
 - **Behavior:** for a task with at least one descendant, progress = completed descendants ÷ all descendants, counting every level below it. The task's own completion is not counted. Hidden descendants are counted. A task without descendants has no progress (no indicator). Progress is derived on every change and never stored, so it is correct after moves, deletes and restores.
 - **Example:** `P[A✓[A1✓, A2], B]` → P shows 2 of 4.
 - **Tests:** `test_progress_countsAllDescendantLevels`, `test_progress_childless_isNil`, `test_progress_ignoresParentsOwnCompletion`, `test_progress_includesHiddenDescendants`, `test_progress_recalculatesAfterMove`.
 
 ### BC-DONE-2 Completed task display
+
+
 - **Preconditions:** Settings → General → Completed tasks: *Show in place* (default) or *Hide*.
 - **Behavior:** *Show in place*: completed tasks stay at their position, struck through and dimmed. *Hide*: completed tasks are left out of the main list and pinned section, except a completed task that still has open descendants, which stays as a dimmed context row. The footer shows "N completed"; clicking it reveals them until the popover closes.
 - **Edge cases:** completed tasks count toward progress in both modes. The popover's completion filter overrides the setting while it is not "Any" (BC-FILTER-3).
@@ -130,19 +165,27 @@ Terms:
 ## 6. Categories
 
 ### BC-CAT-1 Default categories
+
+
 - **Behavior:** on first launch only, Trellis creates, in order: Personal (`person`, blue), Work (`briefcase`, indigo), Projects (`folder`, orange), Learning (`book`, green), Ideas (`lightbulb`, yellow). If the user later deletes all categories, they are not recreated.
 - **Tests:** `test_catalog_defaults_matchSpec`, `test_load_firstLaunch_seedsDefaultCategoriesOnce`.
 
 ### BC-CAT-2 Create, rename, change icon or color, reorder
+
+
 - **Behavior:** names are normalized like titles and must be unique ignoring case. New categories go last. Reordering renumbers `sortIndex` `0…n-1`. Every change bumps that category's `updatedAt`.
 - **Failure:** empty name → `emptyTitle`; duplicate name → `duplicateCategoryName`; unknown id → `categoryNotFound`. Nothing changes.
 - **Tests:** `test_catalog_addDuplicateNameCaseInsensitive_throws`, `test_catalog_renameAndReorder_renumbersSortIndex`, `test_categories_applyAndFetch_preserveOrder`.
 
 ### BC-CAT-3 Assign a category
+
+
 - **Behavior:** every task, nested or not, has its own optional category. Subtasks never inherit their parent's category.
 - **Tests:** `test_parentAndChild_canHaveDifferentCategories`.
 
 ### BC-CAT-4 Delete a category
+
+
 - **Preconditions:** the user confirms "Delete "‹name›"? N tasks will become uncategorized." (no dialog text about tasks when N = 0).
 - **Behavior:** the category is removed; every task assigned to it — including hidden and completed tasks — becomes uncategorized. No task is deleted.
 - **Persistence:** the category deletion and all task updates happen in one transaction.
@@ -151,89 +194,125 @@ Terms:
 ## 7. Priority
 
 ### BC-PRI-1 Priority levels
+
+
 - **Behavior:** None (default), Low, Medium, High, Urgent. Changing priority affects only that task. Indicators appear only for Low and above, Urgent most prominent.
 - **Tests:** `test_setPriority_changesOnlyThatTask`; indicator rendering: UI plan.
 
 ### BC-PRI-2 Priority sort order
+
+
 - **Behavior:** Urgent, High, Medium, Low, None; ties keep custom order. Applies within each group of siblings.
 - **Tests:** `test_sortPriority_ordersUrgentToNoneWithinSiblingsOnly`.
 
 ## 8. Pinning
 
 ### BC-PIN-1 Pin and unpin
+
+
 - **Behavior:** pinning sets `pinnedAt` = now; pinning an already pinned task keeps its original `pinnedAt`. Unpinning clears it. The pinned section lists pinned tasks that are not effectively hidden, oldest pin first, with a breadcrumb of ancestor titles for nested tasks. The section shows the same task records as the tree — edits anywhere show everywhere — and pinned tasks still appear in their normal place. Category, priority and completion filters do not apply to the section; during search it is replaced by results. There is no separate "pinned only" filter.
 - **Tests:** `test_pin_nestedTask_keepsIdentityAndShowsBreadcrumb`, `test_pinTwice_keepsOriginalPinnedAt`, `test_pinnedTasks_excludesEffectivelyHidden`, `test_editPinnedTask_updatesSameRecord`.
 
 ## 9. Hiding
 
 ### BC-HIDE-1 Hide and restore
+
+
 - **Behavior:** hiding sets the task's own `hiddenAt` = now (kept if already hidden). An effectively hidden task is excluded from the main list, the pinned section and normal search. Restoring clears only that task's own flag: a descendant hidden on its own stays hidden.
 - **Tests:** `test_hideParent_hidesWholeSubtree`, `test_unhideParent_keepsIndependentlyHiddenChildHidden`, `test_visibleRows_excludesEffectivelyHidden`.
 
 ### BC-HIDE-2 Hidden area
+
+
 - **Behavior:** lists tasks with their own hidden flag (not their descendants), most recently hidden first, each with a breadcrumb and the actions Restore and Delete… (Delete follows BC-DEL-1/2). Hidden tasks still count toward their ancestors' progress.
 - **Tests:** `test_hiddenRoots_listsOnlyOwnHidden_newestFirst`, `test_progress_includesHiddenDescendants`; Hidden area UI: UI plan.
 
 ## 10. Search
 
 ### BC-FIND-1 Search
+
+
 - **Behavior:** the trimmed query matches, ignoring case and accents, any substring of the title, the notes, or the task's category name. Empty query → no results (normal view). Results are a flat list in tree order, each with its breadcrumb. Effectively hidden tasks are excluded, except when searching inside the Hidden area, where only effectively hidden tasks are searched. Clearing the search returns to the previous view and selection.
 - **Tests:** `test_search_matchesTitleNotesAndCategoryName`, `test_search_isCaseAndDiacriticInsensitive`, `test_search_excludesHiddenOutsideHiddenArea`, `test_search_inHiddenArea_returnsOnlyHidden`, `test_search_resultsCarryBreadcrumb`.
 
 ## 11. Filtering
 
 ### BC-FILTER-1 Category filter
+
+
 - **Behavior:** All, Uncategorized (tasks with no category), or one category. Ancestors of matching tasks appear as context rows so the hierarchy stays readable.
 - **Tests:** `test_categoryFilter_showsAncestorsAsContext`, `test_uncategorizedFilter_matchesNilCategory`.
 
 ### BC-FILTER-2 Minimum priority
+
+
 - **Behavior:** shows tasks at or above the chosen level (plus context rows).
 - **Tests:** `test_minimumPriority_filtersBelowLevel`.
 
 ### BC-FILTER-3 Completion filter
+
+
 - **Behavior:** Any (follows the Completed tasks setting), Open (no completed tasks), Completed (only completed tasks, with ancestors as context).
 - **Tests:** `test_completionOpen_excludesCompleted`, `test_completionCompleted_showsOnlyCompletedWithContext`.
 
 ### BC-FILTER-4 Combining and remembering filters
+
+
 - **Behavior:** all active filters must match. While any filter is active, branches containing matches are shown expanded. Filters are remembered between launches. A task created during filtering stays visible until the view changes.
 - **Tests:** `test_alwaysVisible_keepsNonMatchingNewTask`; remembering: UI plan.
 
 ## 12. Sorting
 
 ### BC-SORT-1 Sort options
+
+
 - **Behavior:** Custom (default; manual order), Priority (BC-PRI-2), Created (newest first), Updated (newest first), Alphabetical (natural order, so "Task 2" comes before "Task 10"). Ties keep custom order. Sorting applies within each group of siblings; the hierarchy is never flattened. The default sort comes from Settings.
 - **Tests:** `test_sortPriority_ordersUrgentToNoneWithinSiblingsOnly`, `test_sortAlphabetical_usesLocalizedStandardCompare`, `test_sortCreated_newestFirst_tiesBySortIndex`; Settings default: UI plan.
 
 ## 13. Persistence and repair
 
 ### BC-STORE-1 Saving and loading
+
+
 - **Behavior:** every field of tasks and categories survives a save and a relaunch exactly, including hierarchy and order. Updates change existing records, never duplicate them.
 - **Tests:** `test_taskRecord_roundTripsEveryField`, `test_categoryRecord_roundTripsEveryField`, `test_unknownRawValues_mapToDefaults`, `test_applyThenFetch_returnsSameTasks`, `test_applyUpdate_changesExistingRecordNotDuplicate`, `test_applyDeletions_removesRecords`, `test_hierarchySurvivesRelaunch`, `test_makeContainer_inMemory_succeeds`, `test_makeContainer_onDiskTempURL_createsStore`, `test_defaultStoreURL_isApplicationSupportTrellis`.
 
 ### BC-STORE-2 Immediate updates, ordered writes
+
+
 - **Behavior:** a change appears in the UI immediately and is then saved. Writes happen one at a time in the order the changes were made.
 - **Tests:** `test_mutate_appliesImmediatelyAndPersists`, `test_rapidMutations_persistInOrder`, `test_changeSet_detectsInsertUpdateDelete`, `test_changeSet_identicalTrees_isEmpty`, `test_categoryChangeSet_detectsRemoval`.
 
 ### BC-STORE-3 Change rejected or write failed
+
+
 - **Behavior:** a change that breaks a rule is rejected with a short message and nothing changes. If saving fails, Trellis reloads everything from storage (which is the source of truth), shows "Couldn't save your last change. Trellis reloaded your saved tasks.", and clears undo history. *(Refines the design spec's "roll back to the previous tree": once later changes exist, only a reload is correct.)*
 - **Tests:** `test_mutate_domainError_setsLastErrorAndKeepsState`, `test_mutate_persistFailure_reloadsFromRepository`, `test_store_persistFailure_clearsHistory`.
 
 ### BC-STORE-4 Repair at launch
+
+
 - **Behavior:** before showing data, Trellis checks the stored tasks and fixes problems without dropping any record: duplicate ids keep the most recently updated record; tasks with a missing parent become roots; in a cycle the oldest task becomes a root; tasks deeper than level 4 move up to level 4; links to deleted categories are cleared; gaps or duplicates in order are renumbered. Fixes are saved. The log records only counts.
 - **Tests:** `test_repair_validInput_reportIsEmptyAndTreeEqual`, `test_repair_missingParent_becomesRoot`, `test_repair_cycle_earliestCreatedBecomesRoot`, `test_repair_depthOverflow_reparentsToLevel4`, `test_repair_danglingCategory_cleared`, `test_repair_sortIndexGaps_renumbered`, `test_repair_duplicateIDs_keepsLatestUpdated`, `test_repair_neverDropsRecords`, `test_load_repairsAndPersistsCorruptData`.
 
 ## 14. Launch failure
 
 ### BC-LAUNCH-1 Store cannot be opened
+
+
 - **Behavior:** the popover shows "Trellis couldn't open your task data.", the file path, and the buttons "Show in Finder" and "Quit Trellis". The store file is never modified, deleted or recreated automatically. If tasks cannot be read after the store opens, the same failure state is shown.
 - **Tests:** `test_bootstrap_validTempURL_isReady`, `test_bootstrap_corruptStoreFile_failsAndLeavesFileUntouched`, `test_load_fetchFailure_setsFailedState`.
 
 ## 15. App lifecycle
 
 ### BC-APP-1 Menu bar behavior
+
+
 - **Behavior:** icon in the menu bar; no Dock icon; not in Cmd+Tab; click toggles the popover; clicking outside or pressing Escape (when nothing is being edited) closes it; keyboard focus lands in the popover; Settings opens in front of other apps; state is kept between openings.
 - **Tests:** Manual: ML-1 to ML-8.
 
 ### BC-KEY-1 Keyboard
+
+
 - **Behavior:** shortcuts per the design spec §9. Tab, Shift+Tab, Space and Delete act on the selected row only when no text field has focus, so text editing is never affected.
 - **Tests:** UI plan; Manual: ML-7.
