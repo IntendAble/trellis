@@ -30,6 +30,8 @@ Success means `swift test` reports no failures and `xcodebuild` ends with `** TE
 
 ## Manual lifecycle checklist
 
+Results are recorded in [ADR 0005](decisions/0005-menu-bar-lifecycle.md).
+
 Run on the latest macOS available, and on macOS 14 when a machine is available.
 
 | ID | Check | Pass when |

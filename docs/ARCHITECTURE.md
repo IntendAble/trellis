@@ -28,7 +28,7 @@ The package boundary is enforced by the compiler: `TrellisDomain` cannot import 
 - `LSUIElement = YES` in `Info.plist`: no Dock icon, not in Cmd+Tab.
 - The popover hosts the SwiftUI root view (~360 pt wide).
 - Settings is a SwiftUI `Settings` scene; opening it explicitly activates the app so the window comes to the front from an accessory app.
-- **Mechanism:** `MenuBarExtra(.window)` is the primary design, with an AppKit `NSStatusItem` + `NSPopover` fallback. The choice is made by a spike against the manual checklist in [TESTING.md](TESTING.md) and recorded in ADR 0005 (pending until the spike runs). Presentation code is the same either way.
+- **Mechanism:** `MenuBarExtra(.window)`, provisionally — see [ADR 0005](decisions/0005-menu-bar-lifecycle.md) for spike results and the pending manual checks. The AppKit `NSStatusItem` + `NSPopover` fallback is used if those checks fail. Presentation code is the same either way.
 
 ## Layer responsibilities
 

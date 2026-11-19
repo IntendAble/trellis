@@ -2,9 +2,18 @@ import SwiftUI
 
 @main
 struct TrellisApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
-        MenuBarExtra("Trellis", systemImage: "list.bullet.indent") {
-            Text("Trellis")
+        MenuBarExtra {
+            MenuBarContent()
+        } label: {
+            Image("MenuBarIcon")
+        }
+        .menuBarExtraStyle(.window)
+
+        Settings {
+            SettingsView()
         }
     }
 }

@@ -8,10 +8,13 @@
 
 /* Begin PBXBuildFile section */
 		010BCDD46774F78030E7EE4E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C485157C1702A73148960221 /* Assets.xcassets */; };
+		4161F6AD05F9FE81DC1CB04F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76073747BBBC4315F135220C /* AppDelegate.swift */; };
+		6812E9BB7CE367A743E2B9E8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC16DBDBE74139B3AB1EAE0B /* SettingsView.swift */; };
 		AAD0DEF6CD77F8CDA3739C7E /* TrellisApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */; };
 		ACEA6A5214C04C17FE0F008E /* TrellisDomain in Frameworks */ = {isa = PBXBuildFile; productRef = EC984E2FB8EA59264FA89224 /* TrellisDomain */; };
 		AFA0E30E1A533C4AD039AD82 /* TrellisPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 39330A6E5B1DD6FE5278894B /* TrellisPersistence */; };
 		E51179689706214B3F6B7E32 /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0B4C795FF441E12C972BE6E /* SmokeTests.swift */; };
+		E62297730D05E5BBF5C12D25 /* MenuBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A941CB218570728DD1EF10EE /* MenuBarContent.swift */; };
 		EDC1AD0717F9232969D5643C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 36E446C95E887575F0805A47 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
@@ -30,9 +33,12 @@
 		36E446C95E887575F0805A47 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		4CBD605AF311A12FEAB46EDB /* Trellis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Trellis.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrellisApp.swift; sourceTree = "<group>"; };
+		76073747BBBC4315F135220C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A941CB218570728DD1EF10EE /* MenuBarContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContent.swift; sourceTree = "<group>"; };
 		B0B4C795FF441E12C972BE6E /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
 		C485157C1702A73148960221 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D1F59188B978AD3724DA7733 /* TrellisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrellisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DC16DBDBE74139B3AB1EAE0B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -68,6 +74,7 @@
 		170E3D812F3B5D77477D9598 /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
+				93AA8CB95B774692F5C6E05D /* Views */,
 			);
 			path = Presentation;
 			sourceTree = "<group>";
@@ -80,10 +87,28 @@
 			path = TrellisTests;
 			sourceTree = "<group>";
 		};
+		5A004B6D79DD98391B146710 /* MenuBar */ = {
+			isa = PBXGroup;
+			children = (
+				A941CB218570728DD1EF10EE /* MenuBarContent.swift */,
+			);
+			path = MenuBar;
+			sourceTree = "<group>";
+		};
+		93AA8CB95B774692F5C6E05D /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				DC16DBDBE74139B3AB1EAE0B /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
 		942F49DFF68AAD94A28C740F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				76073747BBBC4315F135220C /* AppDelegate.swift */,
 				54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */,
+				5A004B6D79DD98391B146710 /* MenuBar */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -226,6 +251,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4161F6AD05F9FE81DC1CB04F /* AppDelegate.swift in Sources */,
+				E62297730D05E5BBF5C12D25 /* MenuBarContent.swift in Sources */,
+				6812E9BB7CE367A743E2B9E8 /* SettingsView.swift in Sources */,
 				AAD0DEF6CD77F8CDA3739C7E /* TrellisApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
