@@ -149,8 +149,8 @@ Terms:
 
 ### BC-CAT-1 Default categories
 
-- **Behavior:** on first launch only, Trellis creates, in order: Personal (`person`, blue), Work (`briefcase`, indigo), Projects (`folder`, orange), Learning (`book`, green), Ideas (`lightbulb`, yellow). If the user later deletes all categories, they are not recreated.
-- **Tests:** `test_catalog_defaults_matchSpec`, `test_load_firstLaunch_seedsDefaultCategoriesOnce`.
+- **Behavior:** on first launch only, Trellis creates, in order: Personal (`person`, blue), Work (`briefcase`, indigo), Projects (`folder`, orange), Learning (`book`, green), Ideas (`lightbulb`, yellow). If the user later deletes all categories, they are not recreated. Loading twice at the same time (for example, opening the popover twice during the first launch) still seeds once.
+- **Tests:** `test_catalog_defaults_matchSpec`, `test_load_firstLaunch_seedsDefaultCategoriesOnce`, `test_load_concurrentCalls_seedCategoriesOnce`.
 
 ### BC-CAT-2 Create, rename, change icon or color, reorder
 
@@ -251,8 +251,8 @@ Terms:
 
 ### BC-STORE-3 Change rejected or write failed
 
-- **Behavior:** a change that breaks a rule is rejected with a short message and nothing changes. If saving fails, Trellis reloads everything from storage (which is the source of truth), shows "Couldn't save your last change. Trellis reloaded your saved tasks.", and clears undo history. *(Refines the design spec's "roll back to the previous tree": once later changes exist, only a reload is correct.)*
-- **Tests:** `test_mutate_domainError_setsLastErrorAndKeepsState`, `test_mutate_persistFailure_reloadsFromRepository`, `test_store_persistFailure_clearsHistory`.
+- **Behavior:** a change that breaks a rule is rejected with a short message and nothing changes. If saving fails, Trellis reloads everything from storage (which is the source of truth), shows "Couldn't save your last change. Trellis reloaded your saved tasks.", and clears undo history. While that reload is in progress, new changes (including undo and redo) are refused with "Trellis is reloading your tasks. Try again in a moment." *(Refines the design spec's "roll back to the previous tree": once later changes exist, only a reload is correct.)*
+- **Tests:** `test_mutate_domainError_setsLastErrorAndKeepsState`, `test_mutate_persistFailure_reloadsFromRepository`, `test_store_persistFailure_clearsHistory`, `test_editDuringRecovery_isRejectedAndStorageMatchesMemory`.
 
 ### BC-STORE-4 Repair at launch
 

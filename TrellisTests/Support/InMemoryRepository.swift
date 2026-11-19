@@ -12,6 +12,7 @@ final class InMemoryRepository: TaskRepository, CategoryRepository, @unchecked S
     private var _failFetch = false
     private var _applyCount = 0
     private var _deleteCategoryCount = 0
+    private var _onFetchTasks: (@Sendable () async -> Void)?
 
     init(tasks: [TaskItem] = [], categories: [TrellisDomain.Category] = []) {
         self.tasks = Dictionary(uniqueKeysWithValues: tasks.map { ($0.id, $0) })
@@ -28,13 +29,20 @@ final class InMemoryRepository: TaskRepository, CategoryRepository, @unchecked S
         set { locked { _failFetch = newValue } }
     }
 
+    /// Runs inside `fetchTasks` before it returns, to interleave work with a fetch.
+    var onFetchTasks: (@Sendable () async -> Void)? {
+        get { locked { _onFetchTasks } }
+        set { locked { _onFetchTasks = newValue } }
+    }
+
     var applyCount: Int { locked { _applyCount } }
     var deleteCategoryCount: Int { locked { _deleteCategoryCount } }
     var storedTasks: [TaskItem] { locked { Array(tasks.values) } }
     var storedCategories: [TrellisDomain.Category] { locked { Array(categories.values) } }
 
     func fetchTasks() async throws -> [TaskItem] {
-        try locked {
+        if let hook = onFetchTasks { await hook() }
+        return try locked {
             if _failFetch { throw InjectedFailure() }
             return Array(tasks.values)
         }

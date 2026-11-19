@@ -210,3 +210,61 @@ final class TaskStoreUndoTests: XCTestCase {
         XCTAssertFalse(store.canRedo)
     }
 }
+
+@MainActor
+final class TaskStoreConcurrencyTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    private var defaults: UserDefaults!
+    private var suiteName: String!
+
+    override func setUp() async throws {
+        suiteName = "TaskStoreConcurrencyTests.\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suiteName)
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    private func makeStore(_ repository: InMemoryRepository) -> TaskStore {
+        let t0 = self.t0
+        return TaskStore(tasks: repository, categories: repository, defaults: defaults, now: { t0 })
+    }
+
+    func test_load_concurrentCalls_seedCategoriesOnce() async throws {
+        let repository = InMemoryRepository()
+        let store = makeStore(repository)
+        async let first: Void = store.load()
+        async let second: Void = store.load()
+        _ = await (first, second)
+        await store.persistenceIdle()
+        XCTAssertEqual(repository.storedCategories.count, 5)
+        XCTAssertEqual(store.catalog.ordered.count, 5)
+        XCTAssertEqual(store.loadState, .ready)
+    }
+
+    func test_editDuringRecovery_isRejectedAndStorageMatchesMemory() async throws {
+        let repository = InMemoryRepository()
+        let store = makeStore(repository)
+        await store.load()
+        var id: UUID!
+        await store.mutateTasks { tree, now in id = try tree.create(title: "T", parentID: nil, now: now).id }
+        await store.persistenceIdle()
+        let taskID: UUID = id
+
+        // The rename's save fails; while recovery is reloading, the user ticks the task complete.
+        repository.failNextApply = true
+        repository.onFetchTasks = { [weak store] in
+            repository.onFetchTasks = nil
+            await store?.mutateTasks { tree, now in try tree.setCompleted(taskID, true, now: now) }
+        }
+        await store.mutateTasks { tree, now in try tree.rename(taskID, to: "Renamed", now: now) }
+        await store.persistenceIdle()
+
+        XCTAssertEqual(store.tree, TaskTree(tasks: repository.storedTasks))
+        XCTAssertEqual(repository.storedTasks.first?.title, "T")
+        XCTAssertEqual(repository.storedTasks.first?.isCompleted, false)
+        XCTAssertFalse(store.canUndo)
+        XCTAssertNotNil(store.lastError)
+    }
+}

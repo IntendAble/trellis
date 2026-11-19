@@ -32,6 +32,10 @@ final class TaskStore {
     /// Bumped on write failure so writes queued behind the failed one are skipped.
     @ObservationIgnored private var writeGeneration = 0
     private var history = UndoHistory()
+    /// The first `load()`; later calls share it so defaults are seeded once.
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    /// True while state is being reloaded after a failed write; changes are refused meanwhile.
+    @ObservationIgnored private var isRecovering = false
 
     var canUndo: Bool { history.canUndo }
     var canRedo: Bool { history.canRedo }
@@ -51,6 +55,13 @@ final class TaskStore {
     // MARK: - Loading
 
     func load() async {
+        if let loadTask { return await loadTask.value }
+        let task = Task { await performLoad() }
+        loadTask = task
+        await task.value
+    }
+
+    private func performLoad() async {
         do {
             try await reloadFromStorage(seedIfNeeded: true)
             loadState = .ready
@@ -64,6 +75,7 @@ final class TaskStore {
 
     /// Runs `edit` on a copy of the tree. A thrown domain error is reported and nothing changes.
     func mutateTasks(_ edit: (inout TaskTree, Date) throws -> Void) async {
+        guard acceptsChanges() else { return }
         var newTree = tree
         do {
             try edit(&newTree, now())
@@ -80,6 +92,7 @@ final class TaskStore {
 
     /// Runs `edit` on a copy of the category catalog.
     func mutateCategories(_ edit: (inout CategoryCatalog, Date) throws -> Void) async {
+        guard acceptsChanges() else { return }
         var newCatalog = catalog
         do {
             try edit(&newCatalog, now())
@@ -96,6 +109,7 @@ final class TaskStore {
 
     /// Deletes a category and uncategorizes its tasks in one write.
     func deleteCategory(_ id: UUID) async {
+        guard acceptsChanges() else { return }
         var newCatalog = catalog
         var newTree = tree
         do {
@@ -115,12 +129,12 @@ final class TaskStore {
     }
 
     func undo() async {
-        guard let target = history.undo(current: snapshot) else { return }
+        guard acceptsChanges(), let target = history.undo(current: snapshot) else { return }
         restore(target)
     }
 
     func redo() async {
-        guard let target = history.redo(current: snapshot) else { return }
+        guard acceptsChanges(), let target = history.redo(current: snapshot) else { return }
         restore(target)
     }
 
@@ -133,6 +147,13 @@ final class TaskStore {
     }
 
     // MARK: - Private
+
+    /// Changes are refused while recovering, because they would be computed against state about to be replaced.
+    private func acceptsChanges() -> Bool {
+        guard isRecovering else { return true }
+        lastError = String(localized: "Trellis is reloading your tasks. Try again in a moment.")
+        return false
+    }
 
     private var snapshot: StoreSnapshot {
         StoreSnapshot(tree: tree, catalog: catalog)
@@ -169,14 +190,17 @@ final class TaskStore {
 
     private func recoverFromWriteFailure(_ error: any Error) async {
         writeGeneration += 1
+        isRecovering = true
         history.clear()
         logger.error("Write failed, reloading: \(String(describing: type(of: error)), privacy: .public)")
-        lastError = String(localized: "Couldn't save your last change. Trellis reloaded your saved tasks.")
         do {
             try await reloadFromStorage(seedIfNeeded: false)
         } catch {
             loadState = .failed(String(localized: "Trellis couldn't read your task data."))
         }
+        history.clear()
+        isRecovering = false
+        lastError = String(localized: "Couldn't save your last change. Trellis reloaded your saved tasks.")
     }
 
     private func reloadFromStorage(seedIfNeeded: Bool) async throws {
