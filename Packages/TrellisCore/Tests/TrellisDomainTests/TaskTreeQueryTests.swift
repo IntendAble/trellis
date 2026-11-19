@@ -1,0 +1,274 @@
+import XCTest
+@testable import TrellisDomain
+
+final class TaskTreeQueryTests: XCTestCase {
+    private func ids(_ rows: [VisibleRow]) -> [UUID] { rows.map(\.id) }
+
+    func test_visibleRows_collapsedParentHidesChildren() throws {
+        var tree = TaskTree(tasks: [])
+        let p = try tree.add("P")
+        try tree.add("C", under: p)
+        let rows = tree.visibleRows(TaskQuery())
+        XCTAssertEqual(ids(rows), [p])
+        XCTAssertEqual(rows[0].hasChildren, true)
+        XCTAssertEqual(rows[0].isExpanded, false)
+        XCTAssertEqual(rows[0].progress, TaskProgress(completed: 0, total: 1))
+    }
+
+    func test_visibleRows_expandedParentShowsChildrenWithDepth() throws {
+        var tree = TaskTree(tasks: [])
+        let p = try tree.add("P")
+        let c = try tree.add("C", under: p)
+        let g = try tree.add("G", under: c)
+        var query = TaskQuery()
+        query.expanded = [p, c]
+        let rows = tree.visibleRows(query)
+        XCTAssertEqual(ids(rows), [p, c, g])
+        XCTAssertEqual(rows.map(\.depth), [1, 2, 3])
+        XCTAssertEqual(rows.map(\.isContextOnly), [false, false, false])
+        XCTAssertNil(rows[2].progress)
+    }
+
+    func test_visibleRows_excludesEffectivelyHidden() throws {
+        var tree = TaskTree(tasks: [])
+        let p = try tree.add("P")
+        try tree.add("C", under: p)
+        let q = try tree.add("Q")
+        try tree.setHidden(p, true, now: t1)
+        var query = TaskQuery()
+        query.expanded = [p]
+        XCTAssertEqual(ids(tree.visibleRows(query)), [q])
+    }
+
+    func test_categoryFilter_showsAncestorsAsContext() throws {
+        var tree = TaskTree(tasks: [])
+        let work = UUID()
+        let p = try tree.add("P")
+        let c = try tree.add("C", under: p, category: work)
+        try tree.add("D", under: p)
+        try tree.add("Q")
+        var query = TaskQuery()
+        query.category = .category(work)
+        let rows = tree.visibleRows(query)
+        XCTAssertEqual(ids(rows), [p, c])                       // force-expanded while filtering
+        XCTAssertEqual(rows.map(\.isContextOnly), [true, false])
+        XCTAssertTrue(rows[0].isExpanded)
+    }
+
+    func test_uncategorizedFilter_matchesNilCategory() throws {
+        var tree = TaskTree(tasks: [])
+        let a = try tree.add("A")
+        try tree.add("B", category: UUID())
+        var query = TaskQuery()
+        query.category = .uncategorized
+        XCTAssertEqual(ids(tree.visibleRows(query)), [a])
+    }
+
+    func test_minimumPriority_filtersBelowLevel() throws {
+        var tree = TaskTree(tasks: [])
+        let a = try tree.add("A")
+        let b = try tree.add("B")
+        let c = try tree.add("C")
+        try tree.setPriority(a, .low, now: t0)
+        try tree.setPriority(b, .high, now: t0)
+        try tree.setPriority(c, .urgent, now: t0)
+        var query = TaskQuery()
+        query.minimumPriority = .high
+        XCTAssertEqual(ids(tree.visibleRows(query)), [b, c])
+    }
+
+    func test_completionOpen_excludesCompleted() throws {
+        var tree = TaskTree(tasks: [])
+        let a = try tree.add("A")
+        let b = try tree.add("B")
+        try tree.setCompleted(a, true, now: t0)
+        var query = TaskQuery()
+        query.completion = .open
+        XCTAssertEqual(ids(tree.visibleRows(query)), [b])
+    }
+
+    func test_completedDisplayHide_hidesCompletedLeaves() throws {
+        var tree = TaskTree(tasks: [])
+        let a = try tree.add("A")
+        let b = try tree.add("B")
+        try tree.setCompleted(a, true, now: t0)
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        XCTAssertEqual(ids(tree.visibleRows(query)), [b])
+        query.completedDisplay = .showInPlace
+        XCTAssertEqual(ids(tree.visibleRows(query)), [a, b])
+    }
+
+    func test_completedDisplayHide_keepsCompletedParentWithOpenChildAsContext() throws {
+        var tree = TaskTree(tasks: [])
+        let p = try tree.add("P")
+        let c = try tree.add("C", under: p)
+        try tree.setCompleted(p, true, now: t0)
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        query.expanded = [p]
+        let rows = tree.visibleRows(query)
+        XCTAssertEqual(ids(rows), [p, c])
+        XCTAssertEqual(rows.map(\.isContextOnly), [true, false])
+    }
+
+    func test_completedDisplayHide_revealShowsCompleted() throws {
+        var tree = TaskTree(tasks: [])
+        let a = try tree.add("A")
+        try tree.setCompleted(a, true, now: t0)
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        query.revealCompleted = true
+        XCTAssertEqual(ids(tree.visibleRows(query)), [a])
+    }
+
+    func test_completionCompleted_showsOnlyCompletedWithContext() throws {
+        var tree = TaskTree(tasks: [])
+        let p = try tree.add("P")
+        let c = try tree.add("C", under: p)
+        try tree.add("D", under: p)
+        try tree.add("Q")
+        try tree.setCompleted(c, true, now: t0)
+        var query = TaskQuery()
+        query.completion = .completed
+        let rows = tree.visibleRows(query)
+        XCTAssertEqual(ids(rows), [p, c])
+        XCTAssertEqual(rows.map(\.isContextOnly), [true, false])
+    }
+
+    func test_hiddenCompletedCount_countsSuppressedCompleted() throws {
+        var tree = TaskTree(tasks: [])
+        let p = try tree.add("P")
+        let c = try tree.add("C", under: p)
+        let d = try tree.add("D")
+        let h = try tree.add("H")
+        try tree.setCompleted(c, true, now: t0)
+        try tree.setCompleted(d, true, now: t0)
+        try tree.setCompleted(h, true, now: t0)
+        try tree.setHidden(h, true, now: t0)                    // hidden tasks don't count
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 2)
+        query.completedDisplay = .showInPlace
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 0)
+    }
+
+    func test_alwaysVisible_keepsNonMatchingNewTask() throws {
+        var tree = TaskTree(tasks: [])
+        let a = try tree.add("A")
+        try tree.setPriority(a, .urgent, now: t0)
+        let fresh = try tree.add("Fresh")
+        var query = TaskQuery()
+        query.minimumPriority = .high
+        query.alwaysVisible = [fresh]
+        XCTAssertEqual(ids(tree.visibleRows(query)), [a, fresh])
+    }
+
+    func test_sortPriority_ordersUrgentToNoneWithinSiblingsOnly() throws {
+        var tree = TaskTree(tasks: [])
+        let low = try tree.add("Low")
+        let none = try tree.add("None")
+        let urgent = try tree.add("Urgent")
+        let c1 = try tree.add("c1", under: low)
+        let c2 = try tree.add("c2", under: low)
+        try tree.setPriority(low, .low, now: t0)
+        try tree.setPriority(urgent, .urgent, now: t0)
+        try tree.setPriority(c2, .high, now: t0)
+        var query = TaskQuery()
+        query.sort = .priority
+        query.expanded = [low]
+        let rows = tree.visibleRows(query)
+        XCTAssertEqual(ids(rows), [urgent, low, c2, c1, none])
+        XCTAssertEqual(rows.map(\.depth), [1, 1, 2, 2, 1])
+    }
+
+    func test_sortAlphabetical_usesLocalizedStandardCompare() throws {
+        var tree = TaskTree(tasks: [])
+        try tree.add("Task 10")
+        try tree.add("task 2")
+        try tree.add("Apple")
+        var query = TaskQuery()
+        query.sort = .alphabetical
+        XCTAssertEqual(tree.visibleRows(query).map(\.task.title), ["Apple", "task 2", "Task 10"])
+    }
+
+    func test_sortCreated_newestFirst_tiesBySortIndex() throws {
+        var tree = TaskTree(tasks: [])
+        let old = try tree.add("Old", at: t0)
+        let tieA = try tree.add("TieA", at: t1)
+        let tieB = try tree.add("TieB", at: t1)
+        let new = try tree.add("New", at: t2)
+        var query = TaskQuery()
+        query.sort = .created
+        XCTAssertEqual(ids(tree.visibleRows(query)), [new, tieA, tieB, old])
+        try tree.rename(old, to: "Old!", now: t2.addingTimeInterval(1))
+        query.sort = .updated
+        XCTAssertEqual(ids(tree.visibleRows(query)).first, old)
+    }
+
+    func test_allowsStructuralEdits_onlyCustomUnfiltered() {
+        var query = TaskQuery()
+        XCTAssertTrue(query.allowsStructuralEdits)
+        query.sort = .priority
+        XCTAssertFalse(query.allowsStructuralEdits)
+        query.sort = .custom
+        query.category = .uncategorized
+        XCTAssertFalse(query.allowsStructuralEdits)
+        query.category = .all
+        query.completion = .open
+        XCTAssertFalse(query.allowsStructuralEdits)
+        query.completion = .any
+        query.minimumPriority = .low
+        XCTAssertFalse(query.allowsStructuralEdits)
+        query.minimumPriority = nil
+        query.completedDisplay = .hide                          // a display setting, not a filter
+        XCTAssertTrue(query.allowsStructuralEdits)
+    }
+
+    func test_search_matchesTitleNotesAndCategoryName() throws {
+        var tree = TaskTree(tasks: [])
+        let work = Category(name: "Work", symbolName: "briefcase", color: .indigo, createdAt: t0, updatedAt: t0)
+        let byTitle = try tree.add("Invoice client")
+        let byNotes = try tree.add("Call")
+        try tree.setNotes(byNotes, "about the invoice", now: t0)
+        let byCategory = try tree.add("Standup", category: work.id)
+        try tree.add("Unrelated")
+        XCTAssertEqual(tree.search("invoice", categories: [work]).map(\.id), [byTitle, byNotes])
+        XCTAssertEqual(tree.search("work", categories: [work]).map(\.id), [byCategory])
+        XCTAssertTrue(tree.search("   ", categories: [work]).isEmpty)
+    }
+
+    func test_search_isCaseAndDiacriticInsensitive() throws {
+        var tree = TaskTree(tasks: [])
+        let cafe = try tree.add("Visit Café Noir")
+        XCTAssertEqual(tree.search("CAFE", categories: []).map(\.id), [cafe])
+    }
+
+    func test_search_excludesHiddenOutsideHiddenArea() throws {
+        var tree = TaskTree(tasks: [])
+        let p = try tree.add("Plan P")
+        try tree.add("Plan child", under: p)
+        let visible = try tree.add("Plan visible")
+        try tree.setHidden(p, true, now: t0)
+        XCTAssertEqual(tree.search("plan", categories: []).map(\.id), [visible])
+    }
+
+    func test_search_inHiddenArea_returnsOnlyHidden() throws {
+        var tree = TaskTree(tasks: [])
+        let p = try tree.add("Plan P")
+        let child = try tree.add("Plan child", under: p)
+        try tree.add("Plan visible")
+        try tree.setHidden(p, true, now: t0)
+        XCTAssertEqual(tree.search("plan", categories: [], inHiddenArea: true).map(\.id), [p, child])
+    }
+
+    func test_search_resultsCarryBreadcrumb() throws {
+        var tree = TaskTree(tasks: [])
+        let work = try tree.add("Work")
+        let clients = try tree.add("Clients", under: work)
+        let invoice = try tree.add("Send invoice", under: clients)
+        let result = try XCTUnwrap(tree.search("invoice", categories: []).first)
+        XCTAssertEqual(result.id, invoice)
+        XCTAssertEqual(result.breadcrumb, ["Work", "Clients"])
+    }
+}
