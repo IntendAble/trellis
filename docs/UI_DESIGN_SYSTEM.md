@@ -178,13 +178,16 @@ Empty: "No hidden tasks. Hide a task from its menu to tuck it away here."
 │   [Pin]  [Hide]                 [Done] │
 ```
 
-### Delete confirmation (sheet-style alert attached to the popover)
+### Delete confirmation (inline bar replacing the footer)
 
 ```
-Delete "Plan trip" and 6 subtasks?
-You can undo this with ⌘Z.
-                 [Cancel]  [Delete]      ← Delete is destructive (red), Cancel default
+│ ────────────────────────────────────── │
+│ Delete "Plan trip" and 6 subtasks?     │
+│ You can undo this with ⌘Z.             │
+│                     [Cancel] [Delete]  │  ← Delete is destructive (red); Return confirms, Escape cancels
 ```
+
+Inline rather than a system alert: alerts and dialogs inside a `MenuBarExtra` window can dismiss the popover.
 
 ### Launch failure
 

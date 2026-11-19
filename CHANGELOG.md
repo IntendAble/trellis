@@ -15,3 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Local storage with SwiftData (schema version 1) and a store with undo/redo and recovery from failed saves. *(Internal.)*
 - Error screen when the task data can't be opened; the data file is never modified automatically.
 - GitHub Actions CI.
+- Task list in the menu bar popover: add tasks and subtasks inline (⌘N, ⌘⇧N), rename, notes, expand and collapse (remembered between launches), complete, progress on parents shown on the hierarchy guides and as a ring on collapsed parents.
+- Indent and outdent (Tab, Shift+Tab), reorder and nest by drag and drop, full keyboard navigation.
+- Delete with an inline confirmation for tasks with subtasks; undo and redo (⌘Z, ⌘⇧Z).
+- Header menu with Settings… and Quit Trellis; quitting waits for any pending save.

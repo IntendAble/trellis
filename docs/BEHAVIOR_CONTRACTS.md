@@ -32,7 +32,7 @@ Terms:
 - **Edge cases:** a task created while filters are active stays visible in the current view even if it does not match other filters, until the view changes (filter, search, or popover reopen) — see BC-FILTER-4.
 - **Failure:** empty title → nothing created.
 - **Persistence:** one record inserted in one transaction.
-- **Tests:** `test_create_root_appendsAtEndOfRoots`; category-at-creation: UI plan.
+- **Tests:** `test_create_root_appendsAtEndOfRoots`, `test_rootDraft_commitCreatesTaskAndStartsNextDraft`, `test_draft_emptyCommit_cancelsWithoutCreatingOrError`, `test_draftRowIndex_followsParentsLastVisibleDescendant`; category-at-creation: UI plan (M7).
 
 ### BC-CREATE-3 Create a subtask
 
@@ -41,7 +41,7 @@ Terms:
 - **Edge cases:** parent at depth 4 → "Add subtask" is unavailable (`canAddChild` is false).
 - **Failure:** depth 4 parent → `maxDepthExceeded`; unknown parent → `notFound`; nothing created.
 - **Persistence:** one record inserted.
-- **Tests:** `test_create_child_appendsAsLastChild`, `test_create_underLevel4_throwsMaxDepthExceeded`, `test_create_unknownParent_throwsNotFound`, `test_depthAndAncestors_fourLevelChain`.
+- **Tests:** `test_subtaskDraft_underLevel4_isNotStarted`, `test_create_child_appendsAsLastChild`, `test_create_underLevel4_throwsMaxDepthExceeded`, `test_create_unknownParent_throwsNotFound`, `test_depthAndAncestors_fourLevelChain`.
 
 ## 2. Editing
 
@@ -52,14 +52,14 @@ Terms:
 - **Edge cases:** committing an empty or whitespace-only title keeps the previous title.
 - **Failure:** `emptyTitle`; task unchanged.
 - **Persistence:** one record updated.
-- **Tests:** `test_rename_updatesTitleAndTimestamp`, `test_rename_toWhitespace_throwsAndKeepsTitle`.
+- **Tests:** `test_rename_updatesTitleAndTimestamp`, `test_rename_toWhitespace_throwsAndKeepsTitle`, `test_commitTitle_whitespace_revertsSilently`, `test_commitTitle_renamesAndEndsEditing`.
 
 ### BC-EDIT-2 Notes
 
 - **Preconditions:** task exists.
 - **Behavior:** notes replaced (stored as entered; empty string means no notes); `updatedAt` = now.
 - **Persistence:** one record updated.
-- **Tests:** `test_setNotes_storesNotesAndBumpsUpdatedAt`.
+- **Tests:** `test_setNotes_storesNotesAndBumpsUpdatedAt`, `test_commitNotes_unchanged_isNoOp`.
 
 ## 3. Hierarchy
 
@@ -87,12 +87,12 @@ Terms:
 ### BC-HIER-4 When structural edits are allowed
 
 - **Behavior:** indent, outdent, drag reorder and drag reparent are available only in Custom sort with no active filter (category "All", no minimum priority, completion "Any") and no search. Otherwise they are disabled with the hint "Switch to Custom order to rearrange". Add subtask stays available.
-- **Tests:** `test_allowsStructuralEdits_onlyCustomUnfiltered`; disabled-state UI: UI plan.
+- **Tests:** `test_allowsStructuralEdits_onlyCustomUnfiltered`, `test_indentOutdent_forwardToTreeAndKeepSelection`, `test_key_tabIndents_shiftTabOutdents`; drag: `test_drop_betweenRoots_reordersAtRoot`, `test_drop_belowRowAtDeeperDepth_becomesFirstChild`, `test_drop_depthClampedToAllowedRange`, `test_drop_afterNestedRow_shallowDepthTargetsAncestorLevel`, `test_drop_ontoOwnSubtree_neverTargetsOwnBranch`, `test_drop_exceedingDepth_returnsNil`, `test_drop_belowCollapsedParent_cannotNestInside`, `test_drop_resultAppliesWithMove`, `test_move_toDropTarget`; Manual: ML-12. Disabled-state hint in filtered views: M7.
 
 ### BC-HIER-5 Expand and collapse
 
 - **Behavior:** children of a collapsed task are not shown. Expansion state is UI state, remembered per task id between launches, not stored in the task record. Creating a subtask expands its parent.
-- **Tests:** `test_visibleRows_collapsedParentHidesChildren`, `test_visibleRows_expandedParentShowsChildrenWithDepth`; persistence of expansion: UI plan.
+- **Tests:** `test_visibleRows_collapsedParentHidesChildren`, `test_visibleRows_expandedParentShowsChildrenWithDepth`, `test_rows_respectExpansion`, `test_expansion_persistsAcrossModels`, `test_expansion_referencingDeletedTasks_isPrunedOnSave`, `test_expansionStore_roundTripsAndIgnoresGarbage`, `test_subtaskDraft_expandsParentAndCreatesChild`.
 
 ## 4. Deletion and undo
 
@@ -104,12 +104,12 @@ Terms:
 
 ### BC-DEL-2 Delete a task with subtasks
 
-- **Preconditions:** the user confirms a dialog reading "Delete "‹title›" and N subtasks?" where N counts descendants at all levels.
+- **Preconditions:** the user confirms an inline bar (in place of the footer) reading "Delete "‹title›" and N subtasks?" where N counts descendants at all levels. Return confirms, Escape or Cancel cancels. (Inline rather than a system dialog: dialogs can dismiss the menu bar window.)
 - **Behavior:** the task and all its descendants are deleted together; former siblings are renumbered.
 - **Edge cases:** pinned or hidden tasks inside the branch are deleted too and disappear from the pinned section and Hidden area. Cancelling the dialog changes nothing.
 - **Failure:** a write failure follows BC-STORE-3 (nothing is lost from storage).
 - **Persistence:** all deletions in one transaction.
-- **Tests:** `test_descendantCount_countsAllLevels`, `test_deleteSubtree_removesAllDescendantsAndRenumbersSiblings`, `test_deleteSubtree_singleTransaction`; dialog: UI plan.
+- **Tests:** `test_descendantCount_countsAllLevels`, `test_deleteSubtree_removesAllDescendantsAndRenumbersSiblings`, `test_deleteSubtree_singleTransaction`, `test_requestDelete_leaf_deletesImmediately`, `test_requestDelete_parent_needsConfirmation`, `test_cancelDelete_keepsTree`, `test_key_return_confirmsPendingDelete`, `test_deleteSelected_movesSelectionToNextThenPrevious`, `test_undoAfterConfirmedDelete_restoresBranch`; Manual: ML-10.
 
 ### BC-DEL-3 Restore a deleted branch
 
@@ -130,13 +130,13 @@ Terms:
 ### BC-DONE-1 Toggle completion
 
 - **Behavior:** sets `isCompleted`; `completedAt` = now when completing, `nil` when reopening; `updatedAt` = now. No other task changes: completing a parent does not complete its children, reopening a parent does not reopen them, and completing all children does not complete the parent.
-- **Tests:** `test_setCompleted_setsAndClearsCompletedAt`, `test_completeParent_doesNotCompleteChildren`, `test_reopenParent_doesNotReopenChildren`.
+- **Tests:** `test_setCompleted_setsAndClearsCompletedAt`, `test_completeParent_doesNotCompleteChildren`, `test_reopenParent_doesNotReopenChildren`, `test_toggleCompleted_onlyThatTask`.
 
 ### BC-PROG-1 Progress
 
 - **Behavior:** for a task with at least one descendant, progress = completed descendants ÷ all descendants, counting every level below it. The task's own completion is not counted. Hidden descendants are counted. A task without descendants has no progress (no indicator). Progress is derived on every change and never stored, so it is correct after moves, deletes and restores.
 - **Example:** `P[A✓[A1✓, A2], B]` → P shows 2 of 4.
-- **Tests:** `test_progress_countsAllDescendantLevels`, `test_progress_childless_isNil`, `test_progress_ignoresParentsOwnCompletion`, `test_progress_includesHiddenDescendants`, `test_progress_recalculatesAfterMove`.
+- **Tests:** `test_progress_countsAllDescendantLevels`, `test_progress_childless_isNil`, `test_progress_ignoresParentsOwnCompletion`, `test_progress_includesHiddenDescendants`, `test_progress_recalculatesAfterMove`, `test_segments_onlyForExpandedParentsWithVisibleChildren`, `test_segment_spansToLastVisibleDescendant`, `test_segment_fractionMatchesProgress`.
 
 ### BC-DONE-2 Completed task display
 
@@ -271,9 +271,10 @@ Terms:
 ### BC-APP-1 Menu bar behavior
 
 - **Behavior:** icon in the menu bar; no Dock icon; not in Cmd+Tab; click toggles the popover; clicking outside or pressing Escape (when nothing is being edited) closes it; keyboard focus lands in the popover; Settings opens in front of other apps; state is kept between openings.
-- **Tests:** Manual: ML-1 to ML-8.
+- **Behavior (quit):** "Quit Trellis" (header menu or ⌘Q) waits for any pending save before the app exits.
+- **Tests:** `test_terminate_waitsForPendingWrites`; Manual: ML-1 to ML-8, ML-11.
 
 ### BC-KEY-1 Keyboard
 
 - **Behavior:** shortcuts per the design spec §9. Tab, Shift+Tab, Space and Delete act on the selected row only when no text field has focus, so text editing is never affected.
-- **Tests:** UI plan; Manual: ML-7.
+- **Tests:** `test_key_tabAndSpace_ignoredWhileTextFieldFocused`, `test_key_tabIndents_shiftTabOutdents`, `test_key_leftOnChild_selectsParent_rightExpands`, `test_key_escape_cancelsInOrder_thenReturnsFalse`, `test_key_return_confirmsPendingDelete`, `test_key_newTaskAndSubtask`, `test_moveSelection_downUpAndClamps`; Manual: ML-7, ML-9.

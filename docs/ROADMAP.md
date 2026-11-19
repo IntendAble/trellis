@@ -4,11 +4,11 @@
 
 | Milestone | Content |
 |---|---|
-| M0 | Documentation: requirements, architecture, data model, behavior contracts, UI design system, security, testing, decisions, contributor files |
-| M1 | Foundation: Xcode project, package, menu bar lifecycle (ADR 0005), persistence container, dependency injection, CI |
-| M2 | Domain rules (`TaskTree`), test-driven |
-| M3 | Persistence repositories, schema V1, store with undo and recovery |
-| M4 | Core UI: list, create/edit, hierarchy, expand/collapse, completion, progress, delete with undo, drag and drop, keyboard |
+| M0 | **Done.** Documentation: requirements, architecture, data model, behavior contracts, UI design system, security, testing, decisions, contributor files |
+| M1 | **Done.** Foundation: Xcode project, package, menu bar lifecycle (ADR 0005), persistence container, dependency injection, CI |
+| M2 | **Done.** Domain rules (`TaskTree`), test-driven |
+| M3 | **Done.** Persistence repositories, schema V1, store with undo and recovery |
+| M4 | Core UI: list, create/edit, hierarchy, expand/collapse, completion, progress, delete with undo, drag and drop, keyboard — **done** |
 | M5 | Categories and priority |
 | M6 | Pinning and hiding |
 | M7 | Search, filtering, sorting |

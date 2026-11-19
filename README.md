@@ -6,7 +6,7 @@
 
 Trellis is a lightweight, native macOS task manager that lives in the menu bar. Click the icon, a compact popover opens, and your tasks are there — nested up to four levels deep, organized by category and priority, without a main window or a Dock icon getting in the way. Everything stays on your Mac.
 
-> **Status: Pre-alpha — under active development.** Nothing below is usable yet. The table shows what is planned for the first release and what already works.
+> **Status: Pre-alpha — under active development.** The core task list works; organizing features are still being built. The table shows what already works and what is planned for the first release.
 
 ## Screenshots
 
@@ -16,16 +16,16 @@ Coming with the first UI milestone.
 
 | Feature | Status |
 |---|---|
-| Menu bar popover, no Dock icon | Planned |
-| Tasks with nested subtasks (up to 4 levels) | Planned |
-| Independent completion with parent progress | Planned |
+| Menu bar popover, no Dock icon | Implemented |
+| Tasks with nested subtasks (up to 4 levels), drag and drop | Implemented |
+| Independent completion with parent progress | Implemented |
 | Categories (name, icon, color, order) | Planned |
 | Five priority levels | Planned |
 | Pinned tasks section | Planned |
 | Hidden tasks area | Planned |
 | Search, filtering and sorting | Planned |
-| Undo and redo | Planned |
-| Keyboard shortcuts | Planned |
+| Undo and redo | Implemented |
+| Keyboard shortcuts | Implemented (search shortcut arrives with search) |
 | Settings (appearance, completed tasks, launch at login, default sort) | Planned |
 
 The full scope and what comes later live in [docs/ROADMAP.md](docs/ROADMAP.md).
