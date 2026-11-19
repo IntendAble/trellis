@@ -9,6 +9,8 @@ struct TaskListView: View {
     @FocusState private var listFocused: Bool
     @State private var rowFrames: [Int: CGRect] = [:]
     @State private var contentHeight: CGFloat = Tokens.rowHeight
+    @State private var draggingID: UUID?
+    @State private var dropIndicator: DropIndicator?
 
     var body: some View {
         let rows = model.rows
@@ -39,6 +41,22 @@ struct TaskListView: View {
                         rowDepths: rows.map(\.depth)
                     )
                 }
+                .overlay(alignment: .topLeading) {
+                    if let dropIndicator {
+                        Capsule()
+                            .fill(Color.accentColor)
+                            .frame(width: Tokens.popoverWidth - dropIndicator.x - Tokens.space3, height: 2)
+                            .offset(x: dropIndicator.x, y: dropIndicator.y - 1)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .onDrop(of: [.text], delegate: OutlineDropDelegate(
+                    model: model,
+                    rows: rows,
+                    rowFrames: rowFrames,
+                    draggingID: $draggingID,
+                    indicator: $dropIndicator
+                ))
                 .background {
                     GeometryReader { geometry in
                         Color.clear.preference(key: ContentHeightKey.self, value: geometry.size.height)
@@ -93,6 +111,16 @@ struct TaskListView: View {
                 })
         )
         .contextMenu { contextMenu(for: row) }
+        .onDrag {
+            draggingID = row.id
+            return NSItemProvider(object: row.id.uuidString as NSString)
+        } preview: {
+            Text(row.task.title)
+                .font(.body)
+                .padding(.horizontal, Tokens.space2)
+                .padding(.vertical, Tokens.space1)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Tokens.selectionRadius))
+        }
     }
 
     @ViewBuilder
@@ -140,6 +168,68 @@ struct TaskListView: View {
         }
         guard let command else { return .ignored }
         return model.handle(command, textFieldFocused: model.isEditingText) ? .handled : .ignored
+    }
+}
+
+/// Where the insertion line is drawn while dragging.
+struct DropIndicator: Equatable {
+    let x: CGFloat
+    let y: CGFloat
+}
+
+/// Turns pointer positions into outline drop targets using the domain resolver (TaskTree.dropTarget).
+private struct OutlineDropDelegate: DropDelegate {
+    let model: TaskListModel
+    let rows: [VisibleRow]
+    let rowFrames: [Int: CGRect]
+    @Binding var draggingID: UUID?
+    @Binding var indicator: DropIndicator?
+
+    func validateDrop(info: DropInfo) -> Bool {
+        draggingID != nil && model.query.allowsStructuralEdits
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        guard let resolved = resolve(info) else {
+            indicator = nil
+            return DropProposal(operation: .forbidden)
+        }
+        indicator = resolved.indicator
+        return DropProposal(operation: .move)
+    }
+
+    func dropExited(info: DropInfo) {
+        indicator = nil
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        defer {
+            indicator = nil
+            draggingID = nil
+        }
+        guard let id = draggingID, let resolved = resolve(info) else { return false }
+        model.move(id, to: resolved.target)
+        return true
+    }
+
+    private func resolve(_ info: DropInfo) -> (target: DropTarget, indicator: DropIndicator)? {
+        guard let id = draggingID, model.query.allowsStructuralEdits else { return nil }
+        let location = info.location
+        let gap = rows.indices.filter { (rowFrames[$0]?.midY ?? .infinity) < location.y }.count
+        let proposedDepth = 1 + Int(max(0, location.x - Tokens.rowLeading) / Tokens.indent)
+        guard let target = model.store.tree.dropTarget(
+            moving: id, rows: rows, insertionIndex: gap, proposedDepth: proposedDepth
+        ) else { return nil }
+
+        let depth = target.parentID.map { model.store.tree.depth(of: $0) + 1 } ?? 1
+        let y: CGFloat
+        if gap == 0 {
+            y = rowFrames[0]?.minY ?? 0
+        } else {
+            y = rowFrames[gap - 1]?.maxY ?? 0
+        }
+        let x = Tokens.rowLeading + Tokens.inset(forDepth: depth) + Tokens.disclosureWidth
+        return (target, DropIndicator(x: x, y: y))
     }
 }
 
