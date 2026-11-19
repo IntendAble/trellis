@@ -1,0 +1,108 @@
+import SwiftUI
+import TrellisDomain
+
+/// One task in the outline. Stateless apart from the text being edited.
+struct TaskRowView: View {
+    let row: VisibleRow
+    let isSelected: Bool
+    let isEditing: Bool
+    let onToggle: () -> Void
+    let onCommitTitle: (String) -> Void
+    let onCancelEdit: () -> Void
+    let onDisclosure: () -> Void
+
+    @State private var editedTitle = ""
+    @FocusState private var titleFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: Tokens.space1 + 2) {
+            disclosure
+            checkbox
+            title
+            Spacer(minLength: Tokens.space1)
+            if row.hasChildren, !row.isExpanded, let progress = row.progress {
+                ProgressRing(progress: progress)
+            }
+        }
+        .padding(.leading, Tokens.rowLeading + Tokens.inset(forDepth: row.depth))
+        .padding(.trailing, Tokens.space3)
+        .frame(minHeight: Tokens.rowHeight)
+        .background {
+            if isSelected {
+                RoundedRectangle(cornerRadius: Tokens.selectionRadius)
+                    .fill(Color.accentColor.opacity(0.16))
+                    .padding(.horizontal, Tokens.space1)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(row.task.title))
+        .accessibilityValue(accessibilityValue)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var disclosure: some View {
+        if row.hasChildren {
+            Button(action: onDisclosure) {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(row.isExpanded ? 90 : 0))
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: row.isExpanded)
+                    .frame(width: Tokens.disclosureWidth, height: Tokens.rowHeight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(row.isExpanded ? Text("Collapse") : Text("Expand"))
+        } else {
+            Color.clear.frame(width: Tokens.disclosureWidth)
+        }
+    }
+
+    private var checkbox: some View {
+        Button(action: onToggle) {
+            Image(systemName: row.task.isCompleted ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: Tokens.checkboxSize, weight: .regular))
+                .foregroundStyle(row.task.isCompleted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .buttonStyle(.plain)
+        .disabled(row.isContextOnly)
+        .accessibilityLabel(row.task.isCompleted ? Text("Mark as not completed") : Text("Mark as completed"))
+    }
+
+    @ViewBuilder
+    private var title: some View {
+        if isEditing {
+            TextField("Title", text: $editedTitle)
+                .textFieldStyle(.plain)
+                .font(titleFont)
+                .focused($titleFocused)
+                .onAppear {
+                    editedTitle = row.task.title
+                    titleFocused = true
+                }
+                .onSubmit { onCommitTitle(editedTitle) }
+                .onExitCommand(perform: onCancelEdit)
+        } else {
+            Text(row.task.title)
+                .font(titleFont)
+                .strikethrough(row.task.isCompleted, color: .secondary)
+                .foregroundStyle(row.task.isCompleted || row.isContextOnly ? .secondary : .primary)
+                .lineLimit(2)
+                .truncationMode(.tail)
+        }
+    }
+
+    private var titleFont: Font {
+        row.depth == 1 ? .body.weight(.medium) : .body
+    }
+
+    private var accessibilityValue: Text {
+        let state = row.task.isCompleted ? Text("Completed") : Text("Not completed")
+        guard let progress = row.progress else { return state }
+        return Text("\(state), subtasks done: \(progress.completed) of \(progress.total), level \(row.depth)")
+    }
+}
