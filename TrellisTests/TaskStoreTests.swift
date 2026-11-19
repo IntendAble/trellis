@@ -127,3 +127,86 @@ final class TaskStoreTests: XCTestCase {
         XCTAssertNil(store.catalog.category(work.id))
     }
 }
+
+@MainActor
+final class TaskStoreUndoTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    private var defaults: UserDefaults!
+    private var suiteName: String!
+
+    override func setUp() async throws {
+        suiteName = "TaskStoreUndoTests.\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suiteName)
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    private func loadedStore(_ repository: InMemoryRepository) async -> TaskStore {
+        let t0 = self.t0
+        let store = TaskStore(tasks: repository, categories: repository, defaults: defaults, now: { t0 })
+        await store.load()
+        await store.persistenceIdle()
+        return store
+    }
+
+    func test_store_undoDeleteSubtree_restoresIdsAndPositions() async throws {
+        let repository = InMemoryRepository()
+        let store = await loadedStore(repository)
+        var parentID: UUID!
+        await store.mutateTasks { tree, now in
+            try tree.create(title: "First", parentID: nil, now: now)
+            parentID = try tree.create(title: "Parent", parentID: nil, now: now).id
+            let child = try tree.create(title: "Child", parentID: parentID, now: now)
+            try tree.create(title: "Grandchild", parentID: child.id, now: now)
+            try tree.create(title: "Last", parentID: nil, now: now)
+        }
+        await store.persistenceIdle()
+        let beforeDelete = store.tree
+        await store.mutateTasks { tree, _ in try tree.deleteSubtree(parentID) }
+        XCTAssertEqual(store.tree.allTasks.count, 2)
+        XCTAssertTrue(store.canUndo)
+        await store.undo()
+        await store.persistenceIdle()
+        XCTAssertEqual(store.tree, beforeDelete)
+        XCTAssertEqual(TaskTree(tasks: repository.storedTasks), beforeDelete)
+        XCTAssertTrue(store.canRedo)
+    }
+
+    func test_store_undoRedoRename_persists() async throws {
+        let repository = InMemoryRepository()
+        let store = await loadedStore(repository)
+        var id: UUID!
+        await store.mutateTasks { tree, now in id = try tree.create(title: "Old", parentID: nil, now: now).id }
+        await store.mutateTasks { tree, now in try tree.rename(id, to: "New", now: now) }
+        await store.undo()
+        await store.persistenceIdle()
+        XCTAssertEqual(store.tree.task(id)?.title, "Old")
+        XCTAssertEqual(repository.storedTasks.first?.title, "Old")
+        await store.redo()
+        await store.persistenceIdle()
+        XCTAssertEqual(store.tree.task(id)?.title, "New")
+        XCTAssertEqual(repository.storedTasks.first?.title, "New")
+    }
+
+    func test_store_failedDomainEdit_recordsNoHistory() async throws {
+        let store = await loadedStore(InMemoryRepository())
+        XCTAssertFalse(store.canUndo)
+        await store.mutateTasks { tree, now in try tree.create(title: " ", parentID: nil, now: now) }
+        XCTAssertFalse(store.canUndo)
+    }
+
+    func test_store_persistFailure_clearsHistory() async throws {
+        let repository = InMemoryRepository()
+        let store = await loadedStore(repository)
+        await store.mutateTasks { tree, now in try tree.create(title: "A", parentID: nil, now: now) }
+        await store.persistenceIdle()
+        XCTAssertTrue(store.canUndo)
+        repository.failNextApply = true
+        await store.mutateTasks { tree, now in try tree.create(title: "B", parentID: nil, now: now) }
+        await store.persistenceIdle()
+        XCTAssertFalse(store.canUndo)
+        XCTAssertFalse(store.canRedo)
+    }
+}

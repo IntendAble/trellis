@@ -31,6 +31,10 @@ final class TaskStore {
     @ObservationIgnored private var pendingWrite: Task<Void, Never>?
     /// Bumped on write failure so writes queued behind the failed one are skipped.
     @ObservationIgnored private var writeGeneration = 0
+    private var history = UndoHistory()
+
+    var canUndo: Bool { history.canUndo }
+    var canRedo: Bool { history.canRedo }
 
     init(
         tasks: any TaskRepository,
@@ -69,6 +73,7 @@ final class TaskStore {
         }
         let changes = TaskChangeSet.between(tree, newTree)
         guard !changes.isEmpty else { return }
+        history.record(snapshot)
         tree = newTree
         enqueueWrite { [taskRepository] in try await taskRepository.apply(changes) }
     }
@@ -84,6 +89,7 @@ final class TaskStore {
         }
         let changes = CategoryChangeSet.between(catalog.ordered, newCatalog.ordered)
         guard !changes.isEmpty else { return }
+        history.record(snapshot)
         catalog = newCatalog
         enqueueWrite { [categoryRepository] in try await categoryRepository.apply(changes) }
     }
@@ -100,11 +106,22 @@ final class TaskStore {
         }
         newTree.clearCategory(id, now: now())
         let updatedTasks = TaskChangeSet.between(tree, newTree).upserts
+        history.record(snapshot)
         catalog = newCatalog
         tree = newTree
         enqueueWrite { [categoryRepository] in
             try await categoryRepository.deleteCategory(id, updatingTasks: updatedTasks)
         }
+    }
+
+    func undo() async {
+        guard let target = history.undo(current: snapshot) else { return }
+        restore(target)
+    }
+
+    func redo() async {
+        guard let target = history.redo(current: snapshot) else { return }
+        restore(target)
     }
 
     /// Waits until every queued write has finished (used by tests and before quitting).
@@ -116,6 +133,25 @@ final class TaskStore {
     }
 
     // MARK: - Private
+
+    private var snapshot: StoreSnapshot {
+        StoreSnapshot(tree: tree, catalog: catalog)
+    }
+
+    /// Publishes `target` and writes the difference from the current state.
+    private func restore(_ target: StoreSnapshot) {
+        let categoryChanges = CategoryChangeSet.between(catalog.ordered, target.catalog.ordered)
+        let taskChanges = TaskChangeSet.between(tree, target.tree)
+        catalog = target.catalog
+        tree = target.tree
+        // Categories first so restored tasks never reference a category that isn't stored yet.
+        if !categoryChanges.isEmpty {
+            enqueueWrite { [categoryRepository] in try await categoryRepository.apply(categoryChanges) }
+        }
+        if !taskChanges.isEmpty {
+            enqueueWrite { [taskRepository] in try await taskRepository.apply(taskChanges) }
+        }
+    }
 
     private func enqueueWrite(_ operation: @escaping @Sendable () async throws -> Void) {
         let previous = pendingWrite
@@ -133,6 +169,7 @@ final class TaskStore {
 
     private func recoverFromWriteFailure(_ error: any Error) async {
         writeGeneration += 1
+        history.clear()
         logger.error("Write failed, reloading: \(String(describing: type(of: error)), privacy: .public)")
         lastError = String(localized: "Couldn't save your last change. Trellis reloaded your saved tasks.")
         do {

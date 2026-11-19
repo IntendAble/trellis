@@ -122,7 +122,7 @@ Terms:
 
 - **Behavior:** every successful task or category change can be undone (Cmd+Z) and redone (Cmd+Shift+Z): create, rename, notes, move, indent, outdent, reorder, complete, priority, category, pin, hide, restore, delete, and category add/edit/reorder/delete. Up to 50 steps. History survives closing and reopening the popover and is cleared on quit. A new change clears the redo history. Inside an active text field, the field's own undo applies first.
 - **Edge cases:** a change rejected by a domain rule records no history. A write failure clears all history (BC-STORE-3).
-- **Persistence:** undo and redo write the difference between the current and target state in one transaction.
+- **Persistence:** undo and redo write the difference between the current and target state: category changes first, then task changes, each as one transaction (usually only one of them is non-empty).
 - **Tests:** `test_history_undoRedoRoundTrip`, `test_history_recordClearsRedo`, `test_history_dropsOldestBeyondLimit`, `test_store_undoDeleteSubtree_restoresIdsAndPositions`, `test_store_undoRedoRename_persists`, `test_store_failedDomainEdit_recordsNoHistory`, `test_store_persistFailure_clearsHistory`.
 
 ## 5. Completion and progress
