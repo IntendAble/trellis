@@ -35,7 +35,7 @@ final class TaskStoreTests: XCTestCase {
         XCTAssertEqual(first.catalog.ordered.map(\.name), ["Personal", "Work", "Projects", "Learning", "Ideas"])
         XCTAssertEqual(repository.storedCategories.count, 5)
         for category in first.catalog.ordered {
-            await first.deleteCategory(category.id)
+            first.deleteCategory(category.id)
         }
         await first.persistenceIdle()
         XCTAssertTrue(repository.storedCategories.isEmpty)
@@ -66,7 +66,7 @@ final class TaskStoreTests: XCTestCase {
     func test_mutate_appliesImmediatelyAndPersists() async throws {
         let repository = InMemoryRepository()
         let store = await loadedStore(repository)
-        await store.mutateTasks { tree, now in try tree.create(title: "A", parentID: nil, now: now) }
+        store.mutateTasks { tree, now in try tree.create(title: "A", parentID: nil, now: now) }
         XCTAssertEqual(store.tree.allTasks.map(\.title), ["A"])
         await store.persistenceIdle()
         XCTAssertEqual(repository.storedTasks.map(\.title), ["A"])
@@ -76,7 +76,7 @@ final class TaskStoreTests: XCTestCase {
         let repository = InMemoryRepository()
         let store = await loadedStore(repository)
         let applies = repository.applyCount
-        await store.mutateTasks { tree, now in try tree.create(title: "   ", parentID: nil, now: now) }
+        store.mutateTasks { tree, now in try tree.create(title: "   ", parentID: nil, now: now) }
         XCTAssertNotNil(store.lastError)
         XCTAssertTrue(store.tree.allTasks.isEmpty)
         await store.persistenceIdle()
@@ -86,11 +86,11 @@ final class TaskStoreTests: XCTestCase {
     func test_mutate_persistFailure_reloadsFromRepository() async throws {
         let repository = InMemoryRepository()
         let store = await loadedStore(repository)
-        await store.mutateTasks { tree, now in try tree.create(title: "A", parentID: nil, now: now) }
+        store.mutateTasks { tree, now in try tree.create(title: "A", parentID: nil, now: now) }
         await store.persistenceIdle()
         repository.failNextApply = true
-        await store.mutateTasks { tree, now in try tree.create(title: "B", parentID: nil, now: now) }
-        await store.mutateTasks { tree, now in try tree.create(title: "C", parentID: nil, now: now) }
+        store.mutateTasks { tree, now in try tree.create(title: "B", parentID: nil, now: now) }
+        store.mutateTasks { tree, now in try tree.create(title: "C", parentID: nil, now: now) }
         await store.persistenceIdle()
         XCTAssertEqual(store.tree, TaskTree(tasks: repository.storedTasks))
         XCTAssertEqual(store.tree.allTasks.map(\.title), ["A"])
@@ -101,7 +101,7 @@ final class TaskStoreTests: XCTestCase {
         let repository = InMemoryRepository()
         let store = await loadedStore(repository)
         for index in 0..<20 {
-            await store.mutateTasks { tree, now in try tree.create(title: "T\(index)", parentID: nil, now: now) }
+            store.mutateTasks { tree, now in try tree.create(title: "T\(index)", parentID: nil, now: now) }
         }
         await store.persistenceIdle()
         let stored = TaskTree(tasks: repository.storedTasks)
@@ -113,13 +113,13 @@ final class TaskStoreTests: XCTestCase {
         let repository = InMemoryRepository()
         let store = await loadedStore(repository)
         let work = try XCTUnwrap(store.catalog.ordered.first { $0.name == "Work" })
-        await store.mutateTasks { tree, now in
+        store.mutateTasks { tree, now in
             try tree.create(title: "A", parentID: nil, categoryID: work.id, now: now)
             try tree.create(title: "B", parentID: nil, categoryID: work.id, now: now)
         }
         await store.persistenceIdle()
         let applies = repository.applyCount
-        await store.deleteCategory(work.id)
+        store.deleteCategory(work.id)
         await store.persistenceIdle()
         XCTAssertEqual(repository.deleteCategoryCount, 1)
         XCTAssertEqual(repository.applyCount, applies)
@@ -155,7 +155,7 @@ final class TaskStoreUndoTests: XCTestCase {
         let repository = InMemoryRepository()
         let store = await loadedStore(repository)
         var parentID: UUID!
-        await store.mutateTasks { tree, now in
+        store.mutateTasks { tree, now in
             try tree.create(title: "First", parentID: nil, now: now)
             parentID = try tree.create(title: "Parent", parentID: nil, now: now).id
             let child = try tree.create(title: "Child", parentID: parentID, now: now)
@@ -164,10 +164,10 @@ final class TaskStoreUndoTests: XCTestCase {
         }
         await store.persistenceIdle()
         let beforeDelete = store.tree
-        await store.mutateTasks { tree, _ in try tree.deleteSubtree(parentID) }
+        store.mutateTasks { tree, _ in try tree.deleteSubtree(parentID) }
         XCTAssertEqual(store.tree.allTasks.count, 2)
         XCTAssertTrue(store.canUndo)
-        await store.undo()
+        store.undo()
         await store.persistenceIdle()
         XCTAssertEqual(store.tree, beforeDelete)
         XCTAssertEqual(TaskTree(tasks: repository.storedTasks), beforeDelete)
@@ -178,13 +178,13 @@ final class TaskStoreUndoTests: XCTestCase {
         let repository = InMemoryRepository()
         let store = await loadedStore(repository)
         var id: UUID!
-        await store.mutateTasks { tree, now in id = try tree.create(title: "Old", parentID: nil, now: now).id }
-        await store.mutateTasks { tree, now in try tree.rename(id, to: "New", now: now) }
-        await store.undo()
+        store.mutateTasks { tree, now in id = try tree.create(title: "Old", parentID: nil, now: now).id }
+        store.mutateTasks { tree, now in try tree.rename(id, to: "New", now: now) }
+        store.undo()
         await store.persistenceIdle()
         XCTAssertEqual(store.tree.task(id)?.title, "Old")
         XCTAssertEqual(repository.storedTasks.first?.title, "Old")
-        await store.redo()
+        store.redo()
         await store.persistenceIdle()
         XCTAssertEqual(store.tree.task(id)?.title, "New")
         XCTAssertEqual(repository.storedTasks.first?.title, "New")
@@ -193,18 +193,18 @@ final class TaskStoreUndoTests: XCTestCase {
     func test_store_failedDomainEdit_recordsNoHistory() async throws {
         let store = await loadedStore(InMemoryRepository())
         XCTAssertFalse(store.canUndo)
-        await store.mutateTasks { tree, now in try tree.create(title: " ", parentID: nil, now: now) }
+        store.mutateTasks { tree, now in try tree.create(title: " ", parentID: nil, now: now) }
         XCTAssertFalse(store.canUndo)
     }
 
     func test_store_persistFailure_clearsHistory() async throws {
         let repository = InMemoryRepository()
         let store = await loadedStore(repository)
-        await store.mutateTasks { tree, now in try tree.create(title: "A", parentID: nil, now: now) }
+        store.mutateTasks { tree, now in try tree.create(title: "A", parentID: nil, now: now) }
         await store.persistenceIdle()
         XCTAssertTrue(store.canUndo)
         repository.failNextApply = true
-        await store.mutateTasks { tree, now in try tree.create(title: "B", parentID: nil, now: now) }
+        store.mutateTasks { tree, now in try tree.create(title: "B", parentID: nil, now: now) }
         await store.persistenceIdle()
         XCTAssertFalse(store.canUndo)
         XCTAssertFalse(store.canRedo)
@@ -248,7 +248,7 @@ final class TaskStoreConcurrencyTests: XCTestCase {
         let store = makeStore(repository)
         await store.load()
         var id: UUID!
-        await store.mutateTasks { tree, now in id = try tree.create(title: "T", parentID: nil, now: now).id }
+        store.mutateTasks { tree, now in id = try tree.create(title: "T", parentID: nil, now: now).id }
         await store.persistenceIdle()
         let taskID: UUID = id
 
@@ -258,7 +258,7 @@ final class TaskStoreConcurrencyTests: XCTestCase {
             repository.onFetchTasks = nil
             await store?.mutateTasks { tree, now in try tree.setCompleted(taskID, true, now: now) }
         }
-        await store.mutateTasks { tree, now in try tree.rename(taskID, to: "Renamed", now: now) }
+        store.mutateTasks { tree, now in try tree.rename(taskID, to: "Renamed", now: now) }
         await store.persistenceIdle()
 
         XCTAssertEqual(store.tree, TaskTree(tasks: repository.storedTasks))

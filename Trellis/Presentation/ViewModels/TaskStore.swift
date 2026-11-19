@@ -74,7 +74,7 @@ final class TaskStore {
     // MARK: - Changes
 
     /// Runs `edit` on a copy of the tree. A thrown domain error is reported and nothing changes.
-    func mutateTasks(_ edit: (inout TaskTree, Date) throws -> Void) async {
+    func mutateTasks(_ edit: (inout TaskTree, Date) throws -> Void) {
         guard acceptsChanges() else { return }
         var newTree = tree
         do {
@@ -91,7 +91,7 @@ final class TaskStore {
     }
 
     /// Runs `edit` on a copy of the category catalog.
-    func mutateCategories(_ edit: (inout CategoryCatalog, Date) throws -> Void) async {
+    func mutateCategories(_ edit: (inout CategoryCatalog, Date) throws -> Void) {
         guard acceptsChanges() else { return }
         var newCatalog = catalog
         do {
@@ -108,7 +108,7 @@ final class TaskStore {
     }
 
     /// Deletes a category and uncategorizes its tasks in one write.
-    func deleteCategory(_ id: UUID) async {
+    func deleteCategory(_ id: UUID) {
         guard acceptsChanges() else { return }
         var newCatalog = catalog
         var newTree = tree
@@ -128,12 +128,12 @@ final class TaskStore {
         }
     }
 
-    func undo() async {
+    func undo() {
         guard acceptsChanges(), let target = history.undo(current: snapshot) else { return }
         restore(target)
     }
 
-    func redo() async {
+    func redo() {
         guard acceptsChanges(), let target = history.redo(current: snapshot) else { return }
         restore(target)
     }

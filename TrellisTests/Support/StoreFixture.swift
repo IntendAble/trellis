@@ -28,7 +28,7 @@ final class StoreFixture {
     @discardableResult
     func add(_ title: String, under parent: UUID? = nil) async -> UUID {
         var id: UUID!
-        await store.mutateTasks { tree, now in id = try tree.create(title: title, parentID: parent, now: now).id }
+        store.mutateTasks { tree, now in id = try tree.create(title: title, parentID: parent, now: now).id }
         return id
     }
 
