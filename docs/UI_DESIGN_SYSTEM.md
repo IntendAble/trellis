@@ -221,7 +221,6 @@ Every component below lives in `Trellis/Presentation/Components/` and reads toke
 
 ### Task row
 
-
 - **Anatomy:** disclosure triangle (parents only, otherwise spacer) · checkbox · title · trailing marks (priority mark, category dot, progress ring when collapsed).
 - **States:** default; hover (subtle `.quaternary` fill); selected (`accent` highlight, radius 6); editing (title becomes a text field); completed (strikethrough, `inkMuted`); context-only (`inkMuted`, checkbox disabled, not selectable); drop target (accent insertion line, indented to the target level; forbidden drop shows no line and a "not allowed" cursor).
 - **Keyboard:** see §7.

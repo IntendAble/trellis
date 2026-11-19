@@ -16,7 +16,6 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 
 ### App and menu bar (APP)
 
-
 - **FR-APP-1** A Trellis icon (monochrome template image) appears in the menu bar.
 - **FR-APP-2** Clicking the icon opens a popover (~360 pt wide, up to ~560 pt tall, scrolling beyond).
 - **FR-APP-3** No Dock icon and no entry in the application switcher during normal operation.
@@ -26,14 +25,12 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 
 ### Tasks (TASK)
 
-
 - **FR-TASK-1** Create a task with a title. Titles are trimmed and internal whitespace (including newlines) collapses to single spaces; an empty title creates nothing.
 - **FR-TASK-2** Edit a task's title inline and its notes in an inline editor.
 - **FR-TASK-3** Delete a task. A task with subtasks asks for confirmation naming the subtask count, then deletes the whole branch.
 - **FR-TASK-4** Undo and redo every task and category change (Cmd+Z / Cmd+Shift+Z), up to 50 steps, kept until quit.
 
 ### Hierarchy (HIER)
-
 
 - **FR-HIER-1** Tasks nest up to four levels (root = level 1). A fifth level is never allowed.
 - **FR-HIER-2** Add subtasks, expand and collapse branches.
@@ -42,13 +39,11 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 
 ### Completion and progress (DONE, PROG)
 
-
 - **FR-DONE-1** Every task has its own completion state. Completing or reopening a task never changes its parent or children.
 - **FR-DONE-2** Setting "Completed tasks": *Show in place* (default; struck through and dimmed) or *Hide* (removed from lists, except when they still have open subtasks; a footer "N completed" reveals them until the popover closes).
 - **FR-PROG-1** A task with subtasks shows progress = completed descendants ÷ all descendants, at every level, including hidden ones. A task without subtasks shows no progress indicator.
 
 ### Categories (CAT)
-
 
 - **FR-CAT-1** Categories have a name (unique, case-insensitive), SF Symbol, color and order.
 - **FR-CAT-2** Defaults on first launch only: Personal, Work, Projects, Learning, Ideas.
@@ -58,24 +53,20 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 
 ### Priority (PRI)
 
-
 - **FR-PRI-1** Levels None (default), Low, Medium, High, Urgent.
 - **FR-PRI-2** Assign, filter (minimum level) and sort (Urgent → None) by priority. Indicators only for Low and above.
 
 ### Pinning (PIN)
-
 
 - **FR-PIN-1** Pin and unpin any task. Pinned tasks appear in a section at the top, in pin order, with a breadcrumb for nested tasks, and also stay in their normal place.
 - **FR-PIN-2** The pinned section shows the same task records; no duplicates. Filters do not apply to it.
 
 ### Hiding (HIDE)
 
-
 - **FR-HIDE-1** Hide any task. Hiding a task hides its whole branch from the list, pinned section and search.
 - **FR-HIDE-2** A Hidden area lists hidden tasks with Restore and Delete actions. Restoring a parent does not unhide a subtask that was hidden on its own.
 
 ### Search, filter, sort (FIND)
-
 
 - **FR-FIND-1** Search titles, notes and category names, ignoring case and accents. Results show breadcrumbs. Hidden tasks are excluded except when searching inside the Hidden area.
 - **FR-FIND-2** Filter by category (one, All, Uncategorized), minimum priority, and completion (Any / Open / Completed). Filters combine and are remembered between launches. Ancestors of matching tasks are shown dimmed as context.
@@ -83,11 +74,9 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 
 ### Keyboard (KEY)
 
-
 - **FR-KEY-1** Shortcuts per design spec §9 (Cmd+N, Cmd+Shift+N, Cmd+F, Return, Tab/Shift+Tab, Space, arrows, Cmd+Z/Cmd+Shift+Z, Delete, Escape, Cmd+,). Tab, Space and Delete act on the selected row only when no text field has focus.
 
 ### Settings (SET)
-
 
 - **FR-SET-1** General: Appearance (System/Light/Dark), Completed tasks (Show in place/Hide), Launch at Login, Default sort.
 - **FR-SET-2** Categories management, keyboard shortcut reference, About (version, license, repository link).
