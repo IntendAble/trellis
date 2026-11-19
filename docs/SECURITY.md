@@ -1,0 +1,43 @@
+# Security model
+
+## Scope
+
+Trellis is a local-only, single-user macOS app. It has no network code, no accounts, no backend, and no telemetry.
+
+## What Trellis stores
+
+- Tasks (titles, notes, metadata) and categories in a SwiftData store at `~/Library/Application Support/Trellis/Trellis.store`.
+- Preferences (appearance, completed-task display, default sort, filters, expansion state) in the app's `UserDefaults`.
+
+## Protection at rest
+
+The store is **not encrypted by Trellis**. It is protected by:
+
+- macOS file permissions on the user's home folder (other local user accounts cannot read it);
+- FileVault full-disk encryption, when the user has it enabled (recommended).
+
+Anyone or anything running as the same macOS user (including other apps without sandbox restrictions, and backups such as Time Machine) can read the store. Do not keep secrets such as passwords in Trellis.
+
+## Protected tasks
+
+Encrypted, authentication-gated "protected tasks" were considered and **deferred** out of the MVP. See [ADR 0006](decisions/0006-protected-tasks-deferred.md) for what a future design must address (key lifecycle, recovery, signing requirements). No part of Trellis today claims to protect task content beyond the operating system's protections above.
+
+## Threat assumptions
+
+| Threat | Mitigation |
+|---|---|
+| Another local user account | macOS home-folder permissions |
+| Lost or stolen Mac | FileVault (user's choice) |
+| Network attacker | Not applicable: Trellis makes no network connections |
+| Leaks through logs | Logs (`os.Logger`, subsystem `app.trellis`) never include titles, notes or category names; only counts and error types |
+| Data loss from bugs | Explicit, confirmed deletes; undo; repair never drops records; versioned schema migrations with tests; corrupt stores are never deleted automatically |
+
+Out of scope: malware running as the user, physical attackers with the user's password, and compromised build toolchains.
+
+## Code signing
+
+Development and CI builds are ad-hoc signed. There is no notarized distribution for the MVP; users building from source run their own build.
+
+## Reporting vulnerabilities
+
+Use GitHub private vulnerability reporting as described in the root [SECURITY.md](../SECURITY.md).

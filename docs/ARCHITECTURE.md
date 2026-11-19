@@ -1,0 +1,74 @@
+# Architecture
+
+This document describes how Trellis is built. Rationale for the big choices lives in the [decision records](decisions/).
+
+## Overview
+
+```
+┌──────────────────────────── App target "Trellis" ────────────────────────────┐
+│ App/            TrellisApp (@main), AppDelegate, AppDependencies (bootstrap)  │
+│ App/MenuBar/    popover root, launch-failure view                             │
+│ Presentation/   Views, Components, ViewModels (TaskStore, UndoHistory),       │
+│                 DesignSystem                                                  │
+└───────────────────────────────┬──────────────────────────────────────────────┘
+                                │ depends on
+┌───────────────── Local package "TrellisCore" (Packages/TrellisCore) ──────────┐
+│ TrellisDomain       value-type models, TaskTree rules, CategoryCatalog,       │
+│                     queries, repair, change sets, repository protocols        │
+│                     (imports Foundation only)                                 │
+│ TrellisPersistence  SwiftData schema, migration plan, container factory,      │
+│                     SwiftDataStore (implements the repository protocols)      │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+The package boundary is enforced by the compiler: `TrellisDomain` cannot import SwiftUI or SwiftData. The brief's suggested `Domain/`, `Infrastructure/`, `Tests/UnitTests` and `Tests/IntegrationTests` map onto `TrellisDomain`, `TrellisPersistence`, `TrellisDomainTests` (unit) and `TrellisPersistenceTests` (integration). A separate use-case layer is intentionally omitted: `TaskTree` operations plus the store cover it without extra indirection.
+
+## Application lifecycle and menu bar
+
+- `LSUIElement = YES` in `Info.plist`: no Dock icon, not in Cmd+Tab.
+- The popover hosts the SwiftUI root view (~360 pt wide).
+- Settings is a SwiftUI `Settings` scene; opening it explicitly activates the app so the window comes to the front from an accessory app.
+- **Mechanism:** `MenuBarExtra(.window)` is the primary design, with an AppKit `NSStatusItem` + `NSPopover` fallback. The choice is made by a spike against the manual checklist in [TESTING.md](TESTING.md) and recorded in ADR 0005 (pending until the spike runs). Presentation code is the same either way.
+
+## Layer responsibilities
+
+| Layer | Owns | Must not |
+|---|---|---|
+| Domain (`TrellisDomain`) | All task and category rules: hierarchy limits, cycles, ordering, completion, progress, visibility, filtering, sorting, search, repair, change sets | Import SwiftUI/SwiftData; perform I/O |
+| Persistence (`TrellisPersistence`) | Mapping domain values to SwiftData records, transactions, schema versions | Contain business rules; be referenced from views |
+| Store (`TaskStore`) | Current state, mutation pipeline, undo/redo, seeding, error surfacing | Re-implement domain rules |
+| Views | Layout, input, focus, animation | Contain business logic; call repositories |
+
+## Data flow
+
+1. A view calls a store intent, for example `store.mutateTasks { tree, now in try tree.indent(id, now: now) }`.
+2. The store runs the edit on copies of `TaskTree` / `CategoryCatalog`. A thrown domain error becomes `lastError`; nothing changes.
+3. On success the store records the previous snapshot for undo, publishes the new state immediately (views update), and computes a `TaskChangeSet` / `CategoryChangeSet` between old and new state.
+4. Change sets are written through the repository protocols. Writes are serialized; each change set is one SwiftData transaction (`save()` once).
+5. **If a write fails**, the store re-fetches everything from the repository and rebuilds its state from it. The repository is the source of truth, so this is correct even when later edits were already applied in memory. The error is shown and undo/redo history is cleared. (This refines the design spec's "roll back to the previous tree", which would be wrong once later edits exist.)
+
+## Dependency injection
+
+`AppBootstrap.make(storeURL:defaults:)` is the composition root. It builds the `ModelContainer`, the `SwiftDataStore` repository, and the `TaskStore`, then passes the store to views through the SwiftUI environment. There are no singletons. Tests construct `TaskStore` with an in-memory repository and an isolated `UserDefaults` suite.
+
+## Persistence
+
+- SwiftData, store file `~/Library/Application Support/Trellis/Trellis.store`.
+- Records mirror the domain structs field for field. **No SwiftData relationships**: parent and category links are UUID fields, and the domain enforces integrity.
+- Repositories expose `fetch…()` and `apply(changeSet)`; deleting a category and clearing its task assignments happens in a single transaction.
+- Schema is versioned from day one (`TrellisSchemaV1`, `TrellisMigrationPlan`). Details: [DATA_MODEL.md](DATA_MODEL.md).
+- At launch, `TaskTree.repaired` checks invariants and fixes violations without dropping records; fixes are persisted.
+
+## Security boundaries
+
+Trellis is local-only: no network code, no accounts, no telemetry. Data at rest is protected by the macOS user account and FileVault. Logs never contain user content. See [SECURITY.md](SECURITY.md).
+
+## Error handling
+
+- Domain errors are typed (`TaskTreeError`). The UI prevents most of them up front (disabled actions, rejected drop targets); any that reach the store become a short inline message.
+- Persistence errors trigger the reload described above and a non-blocking banner, and are logged with `os.Logger` (subsystem `app.trellis`) without user content.
+- A store that cannot be opened at launch produces a failure state in the popover; the file is never touched.
+
+## Concurrency
+
+Swift 6 language mode with complete strict concurrency. Domain types are `Sendable` values. `TaskStore` is `@MainActor`. `SwiftDataStore` is a `@ModelActor` actor, so SwiftData work happens off the main thread.
