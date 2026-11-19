@@ -3,24 +3,20 @@ import SwiftUI
 
 private let logger = Logger(subsystem: "app.trellis", category: "MenuBar")
 
-/// Popover root. Placeholder layout used to verify the menu bar lifecycle (ADR 0005).
+/// Popover root. Until the core UI milestone it shows a task count and the lifecycle probes (ADR 0005).
 struct MenuBarContent: View {
-    @State private var searchText = ""
-    @State private var selection: Int?
-    @FocusState private var searchFocused: Bool
+    let bootstrap: AppBootstrap
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             header
-            TextField("Search", text: $searchText)
-                .textFieldStyle(.roundedBorder)
-                .focused($searchFocused)
-            List(0..<30, id: \.self, selection: $selection) { index in
-                Text("Placeholder task \(index + 1)")
+            switch bootstrap {
+            case .ready(let store):
+                ReadyContent()
+                    .environment(store)
+            case .failed(let message, let storeURL):
+                StoreErrorView(message: message, storeURL: storeURL)
             }
-            .listStyle(.plain)
-            .frame(height: 360)
-            shortcutProbes
         }
         .padding(12)
         .frame(width: 360)
@@ -29,6 +25,7 @@ struct MenuBarContent: View {
     private var header: some View {
         HStack {
             Image("MenuBarIcon")
+                .accessibilityHidden(true)
             Text("Trellis").font(.headline)
             Spacer()
             SettingsLink {
@@ -37,6 +34,36 @@ struct MenuBarContent: View {
             .buttonStyle(.borderless)
             .simultaneousGesture(TapGesture().onEnded { AppDelegate.activate() })
             .help("Settings")
+            .accessibilityLabel("Settings")
+        }
+    }
+}
+
+private struct ReadyContent: View {
+    @Environment(TaskStore.self) private var store
+    @State private var searchText = ""
+    @FocusState private var searchFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("Search", text: $searchText)
+                .textFieldStyle(.roundedBorder)
+                .focused($searchFocused)
+            switch store.loadState {
+            case .loading:
+                ProgressView().controlSize(.small)
+            case .ready:
+                Text("^[\(store.tree.allTasks.count) task](inflect: true)")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            case .failed(let message):
+                Text(message)
+                    .font(.callout)
+            }
+            shortcutProbes
+        }
+        .task {
+            if store.loadState == .loading { await store.load() }
         }
     }
 

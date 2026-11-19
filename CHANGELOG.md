@@ -9,4 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Project documentation and MVP design.
+- Project documentation and MVP design: requirements, architecture, data model, behavior contracts, UI design system, security model, testing strategy, roadmap and decision records.
+- Menu bar app shell (no Dock icon) with a Settings window placeholder.
+- Task domain rules: four-level hierarchy, moves, indent/outdent, delete and restore of branches, independent completion, progress, categories, priorities, pinning, hiding, filtering, sorting, search and load-time repair. *(Internal — not yet reachable from the UI.)*
+- Local storage with SwiftData (schema version 1) and a store with undo/redo and recovery from failed saves. *(Internal.)*
+- Error screen when the task data can't be opened; the data file is never modified automatically.
+- GitHub Actions CI.
