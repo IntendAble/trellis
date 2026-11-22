@@ -107,21 +107,19 @@ struct TaskListView: View {
             onToggle: { model.toggleCompleted(row.id) },
             onCommitTitle: { model.commitTitle(row.id, $0) },
             onCancelEdit: { model.cancelEditingTitle() },
-            onDisclosure: { model.toggleExpanded(row.id) }
+            onDisclosure: { model.toggleExpanded(row.id) },
+            onSelect: {
+                guard !row.isContextOnly else { return }
+                model.commitOpenEditors()
+                model.select(row.id)
+            },
+            onEdit: { model.beginEditingTitle(row.id) }
         )
         .background {
             GeometryReader { geometry in
                 Color.clear.preference(key: RowFramesKey.self, value: [index: geometry.frame(in: .named(ListSpace.name))])
             }
         }
-        .gesture(
-            TapGesture(count: 2).onEnded { model.beginEditingTitle(row.id) }
-                .exclusively(before: TapGesture().onEnded {
-                    guard !row.isContextOnly else { return }
-                    model.commitOpenEditors()
-                    model.select(row.id)
-                })
-        )
         .contextMenu { contextMenu(for: row) }
         .onDrag {
             draggingID = row.id

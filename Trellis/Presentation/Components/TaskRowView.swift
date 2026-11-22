@@ -14,6 +14,10 @@ struct TaskRowView: View {
     let onCommitTitle: (String) -> Void
     let onCancelEdit: () -> Void
     let onDisclosure: () -> Void
+    /// Single click on the row (not on its checkbox or disclosure button).
+    var onSelect: () -> Void = {}
+    /// Double click on the row.
+    var onEdit: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -31,13 +35,22 @@ struct TaskRowView: View {
         .padding(.trailing, Tokens.space3)
         .frame(minHeight: Tokens.rowHeight)
         .background {
-            if isSelected {
-                RoundedRectangle(cornerRadius: Tokens.selectionRadius)
-                    .fill(Color.accentColor.opacity(0.16))
-                    .padding(.horizontal, Tokens.space1)
+            // Row clicks live on a layer *behind* the content, so the checkbox and disclosure
+            // buttons on top receive their own clicks. A gesture on the row itself would swallow them.
+            ZStack {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: Tokens.selectionRadius)
+                        .fill(Color.accentColor.opacity(0.16))
+                        .padding(.horizontal, Tokens.space1)
+                }
+                Color.clear
+                    .contentShape(Rectangle())
+                    .gesture(
+                        TapGesture(count: 2).onEnded(onEdit)
+                            .exclusively(before: TapGesture().onEnded(onSelect))
+                    )
             }
         }
-        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(row.task.title))
         .accessibilityValue(accessibilityValue)
