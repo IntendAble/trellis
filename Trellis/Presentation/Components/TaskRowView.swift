@@ -8,12 +8,13 @@ struct TaskRowView: View {
     let isEditing: Bool
     /// The title being typed while editing; owned by the model so it survives focus changes.
     @Binding var titleText: String
+    /// Focus is owned by `TaskListView`; this row only declares which value means "my title field".
+    let focus: FocusState<TaskListModel.FocusTarget?>.Binding
     let onToggle: () -> Void
     let onCommitTitle: (String) -> Void
     let onCancelEdit: () -> Void
     let onDisclosure: () -> Void
 
-    @FocusState private var titleFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -80,8 +81,7 @@ struct TaskRowView: View {
             TextField("Title", text: $titleText)
                 .textFieldStyle(.plain)
                 .font(titleFont)
-                .focused($titleFocused)
-                .onAppear { titleFocused = true }
+                .focused(focus, equals: .title(row.id))
                 .onSubmit { onCommitTitle(titleText) }
                 .onExitCommand(perform: onCancelEdit)
         } else {

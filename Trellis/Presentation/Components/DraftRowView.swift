@@ -4,10 +4,10 @@ import SwiftUI
 struct DraftRowView: View {
     let depth: Int
     @Binding var text: String
+    /// Focus is owned by `TaskListView`; this row only declares which value means "me".
+    let focus: FocusState<TaskListModel.FocusTarget?>.Binding
     let onCommit: () -> Void
     let onCancel: () -> Void
-
-    @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: Tokens.space1 + 2) {
@@ -18,13 +18,12 @@ struct DraftRowView: View {
                 .accessibilityHidden(true)
             TextField("New task", text: $text)
                 .textFieldStyle(.plain)
-                .focused($focused)
+                .focused(focus, equals: .draft)
                 .onSubmit(onCommit)
                 .onExitCommand(perform: onCancel)
         }
         .padding(.leading, Tokens.rowLeading + Tokens.inset(forDepth: depth))
         .padding(.trailing, Tokens.space3)
         .frame(minHeight: Tokens.rowHeight)
-        .onAppear { focused = true }
     }
 }

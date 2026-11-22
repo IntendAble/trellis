@@ -6,7 +6,8 @@ struct TaskListView: View {
     @Bindable var model: TaskListModel
     let maxHeight: CGFloat
 
-    @FocusState private var listFocused: Bool
+    /// The single owner of keyboard focus in the list (see `TaskListModel.focusTarget`).
+    @FocusState private var focus: TaskListModel.FocusTarget?
     @State private var rowFrames: [Int: CGRect] = [:]
     @State private var contentHeight: CGFloat = Tokens.rowHeight
     @State private var draggingID: UUID?
@@ -24,12 +25,15 @@ struct TaskListView: View {
                         if model.notesEditorID == row.id {
                             NotesEditor(
                                 text: Binding(get: { model.notesText }, set: { model.updateNotes($0) }),
+                                focus: $focus,
+                                taskID: row.id,
                                 onDone: { model.closeNotesEditor() }
                             )
                             .padding(.leading, Tokens.inset(forDepth: row.depth + 1))
                         }
                     }
                     if model.draftRowIndex == rows.count { draftRow }
+                    Color.clear.frame(height: 0).id(ListAnchor.end)
                 }
                 .padding(.vertical, Tokens.space1)
                 .coordinateSpace(name: ListSpace.name)
@@ -73,19 +77,22 @@ struct TaskListView: View {
                 guard let selection else { return }
                 proxy.scrollTo(selection)
             }
+            .onChange(of: model.draft == nil) { _, noDraft in
+                if !noDraft, model.draftRowIndex == rows.count { proxy.scrollTo(ListAnchor.end) }
+            }
         }
         .focusable()
-        .focused($listFocused)
+        .focused($focus, equals: .list)
         .focusEffectDisabled()
         .onKeyPress(phases: .down, action: handleKeyPress)
-        .onChange(of: model.isEditingText) { _, editing in
-            if !editing { listFocused = true }
+        .onChange(of: model.focusTarget, initial: true) { _, target in
+            applyFocus(target)
         }
-        .onChange(of: listFocused) { _, focused in
-            // Focus moved from a field to the list (a row click, Tab out): keep the typed text, close the editor.
-            if focused, model.isEditingText { model.commitOpenEditors() }
+        .onChange(of: focus) { _, newFocus in
+            // Focus moved to the list while something was being typed (row click, Tab out):
+            // keep the typed text and close the editor, so no editor is left open without focus.
+            if newFocus == .list, model.focusTarget != .list { model.commitOpenEditors() }
         }
-        .onAppear { listFocused = !model.isEditingText }
     }
 
     // MARK: - Rows
@@ -96,6 +103,7 @@ struct TaskListView: View {
             isSelected: model.selection == row.id,
             isEditing: model.editingTitleID == row.id,
             titleText: Binding(get: { model.editingTitleText }, set: { model.updateEditingTitle($0) }),
+            focus: $focus,
             onToggle: { model.toggleCompleted(row.id) },
             onCommitTitle: { model.commitTitle(row.id, $0) },
             onCancelEdit: { model.cancelEditingTitle() },
@@ -110,8 +118,8 @@ struct TaskListView: View {
             TapGesture(count: 2).onEnded { model.beginEditingTitle(row.id) }
                 .exclusively(before: TapGesture().onEnded {
                     guard !row.isContextOnly else { return }
+                    model.commitOpenEditors()
                     model.select(row.id)
-                    listFocused = true
                 })
         )
         .contextMenu { contextMenu(for: row) }
@@ -133,6 +141,7 @@ struct TaskListView: View {
             DraftRowView(
                 depth: draft.parentID.map { model.store.tree.depth(of: $0) + 1 } ?? 1,
                 text: Binding(get: { model.draft?.text ?? "" }, set: { model.updateDraft($0) }),
+                focus: $focus,
                 onCommit: { model.commitDraft() },
                 onCancel: { model.cancelDraft() }
             )
@@ -152,6 +161,16 @@ struct TaskListView: View {
             .disabled(!model.canOutdent(row.id))
         Divider()
         Button("Delete…", role: .destructive) { model.requestDelete(row.id) }
+    }
+
+    // MARK: - Focus
+
+    /// Applies the model's focus target on the next run-loop turn. A field asked to take focus in the same
+    /// update that inserts it isn't in the window yet, and AppKit would silently drop the request.
+    private func applyFocus(_ target: TaskListModel.FocusTarget) {
+        DispatchQueue.main.async {
+            if focus != target { focus = target }
+        }
     }
 
     // MARK: - Keyboard
@@ -231,6 +250,10 @@ private struct OutlineDropDelegate: DropDelegate {
         let x = Tokens.rowLeading + Tokens.inset(forDepth: depth) + Tokens.disclosureWidth
         return (target, DropIndicator(x: x, y: y))
     }
+}
+
+private enum ListAnchor {
+    static let end = "TaskList.end"
 }
 
 private enum ListSpace {

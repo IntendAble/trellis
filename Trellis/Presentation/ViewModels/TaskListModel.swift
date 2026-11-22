@@ -50,6 +50,21 @@ final class TaskListModel {
         store.tree.visibleRows(query)
     }
 
+    /// Where keyboard focus belongs. `TaskListView` is the only place that applies it.
+    enum FocusTarget: Hashable {
+        case list
+        case draft
+        case title(UUID)
+        case notes(UUID)
+    }
+
+    var focusTarget: FocusTarget {
+        if draft != nil { return .draft }
+        if let id = editingTitleID { return .title(id) }
+        if let id = notesEditorID { return .notes(id) }
+        return .list
+    }
+
     /// True while the user is typing (title, draft or notes); row shortcuts and app undo stand aside.
     var isEditingText: Bool {
         editingTitleID != nil || draft != nil || notesEditorID != nil

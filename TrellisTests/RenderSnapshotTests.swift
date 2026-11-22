@@ -8,6 +8,8 @@ import TrellisDomain
 /// Output: $TMPDIR/TrellisRenders/<name>-<light|dark>.png
 @MainActor
 final class RenderSnapshotTests: XCTestCase {
+    @FocusState private var focus: TaskListModel.FocusTarget?
+
     static let outputDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("TrellisRenders")
 
     static func render<V: View>(_ name: String, _ view: V, scheme: ColorScheme) throws -> NSImage {
@@ -50,10 +52,10 @@ final class RenderSnapshotTests: XCTestCase {
         for scheme in [ColorScheme.light, .dark] {
             let list = VStack(spacing: 0) {
                 ForEach(rows) { row in
-                    TaskRowView(row: row, isSelected: row.id == selectedID, isEditing: false, titleText: .constant(""),
+                    TaskRowView(row: row, isSelected: row.id == selectedID, isEditing: false, titleText: .constant(""), focus: self.$focus,
                                 onToggle: {}, onCommitTitle: { _ in }, onCancelEdit: {}, onDisclosure: {})
                 }
-                DraftRowView(depth: 1, text: .constant(""), onCommit: {}, onCancel: {})
+                DraftRowView(depth: 1, text: .constant(""), focus: $focus, onCommit: {}, onCancel: {})
             }
             .overlay(alignment: .topLeading) {
                 LatticeOverlay(segments: LatticeLayout.segments(for: rows),
@@ -69,7 +71,7 @@ final class RenderSnapshotTests: XCTestCase {
                 ("delete-bar", AnyView(DeleteConfirmationBar(
                     pending: .init(id: UUID(), title: "Plan trip", descendantCount: 6), onConfirm: {}, onCancel: {}))),
                 ("error-banner", AnyView(ErrorBanner(message: "Couldn't save your last change. Trellis reloaded your saved tasks.", onDismiss: {}))),
-                ("notes", AnyView(NotesEditor(text: .constant("Ask Dana about the hero image."), onDone: {}))),
+                ("notes", AnyView(NotesEditor(text: .constant("Ask Dana about the hero image."), focus: $focus, taskID: UUID(), onDone: {}))),
             ] {
                 let image = try Self.render(name, view, scheme: scheme)
                 XCTAssertGreaterThanOrEqual(image.size.width, Tokens.popoverWidth)

@@ -3,6 +3,8 @@ import SwiftUI
 /// Inline notes editor under a row. The text lives in the model, which saves it on Done, on focus loss and on quit.
 struct NotesEditor: View {
     @Binding var text: String
+    let focus: FocusState<TaskListModel.FocusTarget?>.Binding
+    let taskID: UUID
     let onDone: () -> Void
 
     var body: some View {
@@ -24,6 +26,7 @@ struct NotesEditor: View {
                             .allowsHitTesting(false)
                     }
                 }
+                .focused(focus, equals: .notes(taskID))
                 .accessibilityLabel(Text("Notes"))
             Button("Done", action: onDone)
             .controlSize(.small)

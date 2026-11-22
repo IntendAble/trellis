@@ -104,3 +104,22 @@ final class OpenEditorTests: XCTestCase {
         XCTAssertEqual(DropGeometry.indicatorY(gap: 10, frames: frames), 0)
     }
 }
+
+/// Keyboard focus has one owner: the model says where it belongs, the list view applies it.
+@MainActor
+final class FocusTargetTests: XCTestCase {
+    func test_focusTarget_followsWhatIsBeingEdited() async throws {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let model = fixture.makeModel()
+        XCTAssertEqual(model.focusTarget, .list)
+        model.beginRootDraft()                                   // ⌘N, including from an empty list
+        XCTAssertEqual(model.focusTarget, .draft)
+        model.beginEditingTitle(a)
+        XCTAssertEqual(model.focusTarget, .title(a))
+        model.toggleNotesEditor(a)
+        XCTAssertEqual(model.focusTarget, .notes(a))
+        model.closeNotesEditor()
+        XCTAssertEqual(model.focusTarget, .list)
+    }
+}

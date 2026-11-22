@@ -56,7 +56,7 @@ Terms:
 
 ### BC-EDIT-3 Typed text is kept
 - **Behavior:** text being typed (a new task, a title, notes) is saved, not discarded, when another editor opens, when a row is clicked, when the draft's parent is collapsed, when the popover closes and before quitting. Escape is the only way to throw typed text away. No editor stays open without keyboard focus.
-- **Tests:** `test_commitOpenEditors_savesDraftTitleAndNotes`, `test_startingAnotherEditor_keepsTypedWork`, `test_popoverDidClose_closesNotesAfterSaving`, `test_collapsingDraftParent_commitsDraft`, `test_terminate_savesOpenEditorsBeforeWaiting`.
+- **Tests:** `test_commitOpenEditors_savesDraftTitleAndNotes`, `test_startingAnotherEditor_keepsTypedWork`, `test_popoverDidClose_closesNotesAfterSaving`, `test_collapsingDraftParent_commitsDraft`, `test_terminate_savesOpenEditorsBeforeWaiting`, `test_focusTarget_followsWhatIsBeingEdited`; Manual: ML-9 (typing goes straight into a new task after ⌘N, also from an empty list).
 
 ### BC-EDIT-2 Notes
 
