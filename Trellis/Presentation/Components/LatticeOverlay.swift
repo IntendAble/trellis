@@ -1,40 +1,51 @@
 import SwiftUI
 
-/// Draws the hierarchy guides and their growth fill over the rows (UI_DESIGN_SYSTEM §3).
+/// Draws the hierarchy guides and their growth over the rows (UI_DESIGN_SYSTEM §3).
+///
+/// The vertical guide fills with growth to the parent's progress; the branch into each completed
+/// child turns growth too, so finished subtasks read at a glance.
 struct LatticeOverlay: View {
     let segments: [LatticeSegment]
     /// Row index → frame in the overlay's coordinate space.
     let rowFrames: [Int: CGRect]
-    let rowDepths: [Int]
 
     var body: some View {
         Canvas { context, _ in
             for segment in segments {
-                guard let parent = rowFrames[segment.parentRow] else { continue }
+                guard let parent = rowFrames[segment.parentRow],
+                      let lastBranch = segment.branches.last,
+                      let lastFrame = rowFrames[lastBranch.row] else { continue }
                 let x = Tokens.guideX(forParentDepth: segment.depth)
-                let children = (segment.parentRow + 1...segment.lastRow).filter {
-                    rowDepths.indices.contains($0) && rowDepths[$0] == segment.depth + 1
-                }
-                guard let lastChild = children.last, let lastFrame = rowFrames[lastChild] else { continue }
-
+                let branchEnd = x + Tokens.indent - Tokens.disclosureWidth / 2 - 3
                 let top = parent.maxY - 5
                 let bottom = lastFrame.midY
+                let showGrowth = !segment.isContext
+
                 var guide = Path()
                 guide.move(to: CGPoint(x: x, y: top))
                 guide.addLine(to: CGPoint(x: x, y: bottom))
-                for child in children {
-                    guard let frame = rowFrames[child] else { continue }
-                    guide.move(to: CGPoint(x: x, y: frame.midY))
-                    guide.addLine(to: CGPoint(x: x + Tokens.indent - Tokens.disclosureWidth / 2 - 3, y: frame.midY))
+                var greenBranches = Path()
+                for branch in segment.branches {
+                    guard let frame = rowFrames[branch.row] else { continue }
+                    var line = Path()
+                    line.move(to: CGPoint(x: x, y: frame.midY))
+                    line.addLine(to: CGPoint(x: branchEnd, y: frame.midY))
+                    if showGrowth, branch.isComplete {
+                        greenBranches.addPath(line)
+                    } else {
+                        guide.addPath(line)
+                    }
                 }
                 context.stroke(guide, with: .color(.lattice), lineWidth: 1)
 
-                if !segment.isContext, segment.fraction > 0 {
+                guard showGrowth else { continue }
+                if segment.fraction > 0 {
                     var growth = Path()
                     growth.move(to: CGPoint(x: x, y: top))
                     growth.addLine(to: CGPoint(x: x, y: top + (bottom - top) * segment.fraction))
                     context.stroke(growth, with: .color(.growth), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                 }
+                context.stroke(greenBranches, with: .color(.growth), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
             }
         }
         .allowsHitTesting(false)

@@ -61,8 +61,7 @@ final class RenderSnapshotTests: XCTestCase {
                 LatticeOverlay(segments: LatticeLayout.segments(for: rows),
                                rowFrames: Dictionary(uniqueKeysWithValues: rows.indices.map {
                                    ($0, CGRect(x: 0, y: CGFloat($0) * Tokens.rowHeight, width: Tokens.popoverWidth, height: Tokens.rowHeight))
-                               }),
-                               rowDepths: rows.map(\.depth))
+                               }))
             }
             .padding(.vertical, Tokens.space2)
             for (name, view) in [

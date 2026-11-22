@@ -40,8 +40,7 @@ struct TaskListView: View {
                 .overlay(alignment: .topLeading) {
                     LatticeOverlay(
                         segments: LatticeLayout.segments(for: rows),
-                        rowFrames: rowFrames,
-                        rowDepths: rows.map(\.depth)
+                        rowFrames: rowFrames
                     )
                 }
                 .overlay(alignment: .topLeading) {

@@ -37,7 +37,7 @@ How Trellis looks, moves and speaks. Written with the project's `frontend-design
 | `surface` | popover material (`.popover` / `NSVisualEffectView.Material.popover`) | same | popover background |
 | `ink` | `labelColor` | `labelColor` | titles |
 | `inkMuted` | `secondaryLabelColor` | `secondaryLabelColor` | breadcrumbs, counts, context rows, completed titles |
-| `lattice` | `separatorColor` | `separatorColor` | hierarchy guides, section separators |
+| `lattice` | `tertiaryLabelColor` | `tertiaryLabelColor` | hierarchy guides, ring tracks (separator color was nearly invisible on the dark popover) |
 | `growth` | `#3F7D58` (sage green) | `#6FBF8E` | progress on guides and rings, app icon. Never used for text |
 | `accent` | `controlAccentColor` | `controlAccentColor` | selection, focus, checkboxes, primary buttons |
 
@@ -83,7 +83,7 @@ Numerals in counts use `.monospacedDigit()` so they don't jitter.
 
 Each parent row's children are connected by a 1-pt vertical guide in `lattice` color, running from just under the parent's checkbox down to its last visible descendant, with a short horizontal tick into each child row — a light trellis.
 
-**Growth:** the guide also shows the parent's progress. A 1.5-pt `growth` stroke fills the guide from the top, covering `progress.fraction` of its length. A branch whose subtasks are all done shows a fully green guide; a new branch shows plain lattice. When a child is completed, the fill extends with a 0.25 s ease-out (instant under Reduce Motion).
+**Growth:** the branch line into each *completed* direct child turns `growth`, so finished subtasks read at a glance. The guide also shows the parent's progress. A 1.5-pt `growth` stroke fills the guide from the top, covering `progress.fraction` of its length. A branch whose subtasks are all done shows a fully green guide; a new branch shows plain lattice. When a child is completed, the fill extends with a 0.25 s ease-out (instant under Reduce Motion).
 
 **Collapsed parents** (guide not visible) show a 12-pt progress ring after the title: `lattice` track, `growth` arc. Expanded parents show no ring.
 

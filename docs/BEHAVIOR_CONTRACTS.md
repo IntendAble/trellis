@@ -140,7 +140,7 @@ Terms:
 
 - **Behavior:** for a task with at least one descendant, progress = completed descendants ÷ all descendants, counting every level below it. The task's own completion is not counted. Hidden descendants are counted. A task without descendants has no progress (no indicator). Progress is derived on every change and never stored, so it is correct after moves, deletes and restores.
 - **Example:** `P[A✓[A1✓, A2], B]` → P shows 2 of 4.
-- **Tests:** `test_progress_countsAllDescendantLevels`, `test_progress_childless_isNil`, `test_progress_ignoresParentsOwnCompletion`, `test_progress_includesHiddenDescendants`, `test_progress_recalculatesAfterMove`, `test_segments_onlyForExpandedParentsWithVisibleChildren`, `test_segment_spansToLastVisibleDescendant`, `test_segment_fractionMatchesProgress`.
+- **Tests:** `test_progress_countsAllDescendantLevels`, `test_progress_childless_isNil`, `test_progress_ignoresParentsOwnCompletion`, `test_progress_includesHiddenDescendants`, `test_progress_recalculatesAfterMove`, `test_segments_onlyForExpandedParentsWithVisibleChildren`, `test_segment_spansToLastVisibleDescendant`, `test_segment_fractionMatchesProgress`, `test_segment_branchesMarkCompletedDirectChildren`.
 
 ### BC-DONE-2 Completed task display
 

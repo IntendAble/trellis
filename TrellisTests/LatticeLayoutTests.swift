@@ -51,3 +51,20 @@ final class LatticeLayoutTests: XCTestCase {
         XCTAssertFalse(segment.isContext)
     }
 }
+
+extension LatticeLayoutTests {
+    func test_segment_branchesMarkCompletedDirectChildren() throws {
+        let visible = try rows { tree in
+            let a = try tree.create(title: "A", parentID: nil, now: t0).id
+            let b = try tree.create(title: "B", parentID: a, now: t0).id
+            let b1 = try tree.create(title: "B1", parentID: b, now: t0).id
+            try tree.create(title: "C", parentID: a, now: t0)
+            try tree.setCompleted(b, true, now: t0)
+            try tree.setCompleted(b1, true, now: t0)
+            return [a, b]
+        }
+        // Rows: A(0) B(1) B1(2) C(3). A's branches go to its direct children only.
+        let segment = try XCTUnwrap(LatticeLayout.segments(for: visible).first { $0.parentRow == 0 })
+        XCTAssertEqual(segment.branches, [LatticeBranch(row: 1, isComplete: true), LatticeBranch(row: 3, isComplete: false)])
+    }
+}

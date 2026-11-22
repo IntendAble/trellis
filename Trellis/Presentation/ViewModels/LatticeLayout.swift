@@ -1,6 +1,12 @@
 import CoreGraphics
 import TrellisDomain
 
+/// The short line from a guide into one direct child. Green once that child is completed.
+struct LatticeBranch: Equatable {
+    let row: Int
+    let isComplete: Bool
+}
+
 /// One hierarchy guide: from an expanded parent's row down to its last visible descendant.
 struct LatticeSegment: Equatable {
     let parentRow: Int
@@ -10,6 +16,8 @@ struct LatticeSegment: Equatable {
     let fraction: Double
     /// Context rows draw the guide without growth (UI_DESIGN_SYSTEM §3).
     let isContext: Bool
+    /// One per visible direct child, in order.
+    let branches: [LatticeBranch]
 }
 
 enum LatticeLayout {
@@ -19,12 +27,16 @@ enum LatticeLayout {
             guard row.isExpanded, index + 1 < rows.count, rows[index + 1].depth > row.depth else { return nil }
             var last = index + 1
             while last + 1 < rows.count, rows[last + 1].depth > row.depth { last += 1 }
+            let branches = (index + 1...last)
+                .filter { rows[$0].depth == row.depth + 1 }
+                .map { LatticeBranch(row: $0, isComplete: rows[$0].task.isCompleted) }
             return LatticeSegment(
                 parentRow: index,
                 lastRow: last,
                 depth: row.depth,
                 fraction: row.progress?.fraction ?? 0,
-                isContext: row.isContextOnly
+                isContext: row.isContextOnly,
+                branches: branches
             )
         }
     }
