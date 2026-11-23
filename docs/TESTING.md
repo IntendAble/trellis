@@ -53,6 +53,8 @@ Run on the latest macOS available, and on macOS 14 when a machine is available.
 
 `RenderSnapshotTests` and `PopoverRenderTests` write PNGs of components in light and dark to `$TMPDIR/TrellisRenders/` for visual review. They are not pixel comparisons. `ImageRenderer` cannot draw AppKit-backed controls (text fields, scroll views, menus, buttons), which appear as yellow placeholders or blank areas; check those in the running app.
 
+`WindowCaptureTests` hosts the real popover in an offscreen window and renders its layer tree, so text, scroll views and the lattice appear as in the app (`window-*.png` in the same folder). `test_capture_popoverLoadingAfterShown` reproduces launch order (popover built before data loads), which once left the lattice drawn from stale row frames.
+
 ## Important scenarios
 
 See the "Tests" entry of each contract in [BEHAVIOR_CONTRACTS.md](BEHAVIOR_CONTRACTS.md) for the full mapping.

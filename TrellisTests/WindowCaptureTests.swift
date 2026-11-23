@@ -1,0 +1,102 @@
+import AppKit
+import SwiftUI
+import XCTest
+import TrellisDomain
+@testable import Trellis
+
+/// Hosts the real popover content in an offscreen window and captures it with AppKit, so scroll views,
+/// text fields and the lattice overlay render as they do in the app. PNGs go to $TMPDIR/TrellisRenders/.
+@MainActor
+final class WindowCaptureTests: XCTestCase {
+    /// Pass `reuse` to capture an already laid-out host as is (no new layout).
+    static func capture<V: View>(_ name: String, _ view: V, scheme: ColorScheme, settle: TimeInterval = 0.6, reuse: NSView? = nil) throws -> NSBitmapImageRep {
+        let host: NSView
+        var window: NSWindow?
+        if let reuse {
+            host = reuse
+        } else {
+            host = NSHostingView(rootView: view.environment(\.colorScheme, scheme))
+            let newWindow = NSWindow(contentRect: NSRect(x: -10_000, y: -10_000, width: 360, height: 600),
+                                     styleMask: [.borderless], backing: .buffered, defer: false)
+            newWindow.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
+            newWindow.contentView = host
+            newWindow.orderFrontRegardless()
+            RunLoop.main.run(until: Date().addingTimeInterval(settle))
+            newWindow.setContentSize(host.fittingSize)
+            RunLoop.main.run(until: Date().addingTimeInterval(settle))
+            window = newWindow
+        }
+        let rep = try XCTUnwrap(NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(host.bounds.width * 2), pixelsHigh: Int(host.bounds.height * 2),
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        let context = try XCTUnwrap(NSGraphicsContext(bitmapImageRep: rep)).cgContext
+        context.scaleBy(x: 2, y: 2)
+        // Paint the window background, then the layer tree (SwiftUI draws text into layers).
+        context.setFillColor((scheme == .dark ? NSColor(white: 0.16, alpha: 1) : NSColor(white: 0.97, alpha: 1)).cgColor)
+        context.fill(CGRect(origin: .zero, size: host.bounds.size))
+        // CALayer.render draws top-down; the bitmap context is bottom-up.
+        context.translateBy(x: 0, y: host.bounds.height)
+        context.scaleBy(x: 1, y: -1)
+        try XCTUnwrap(host.layer).render(in: context)
+        window?.orderOut(nil)
+        let dir = RenderSnapshotTests.outputDirectory
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+        try png.write(to: dir.appendingPathComponent("\(name)-\(scheme == .dark ? "dark" : "light").png"))
+        return rep
+    }
+
+    func test_capture_popoverAtLaunch() async throws {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let b = await fixture.add("B", under: a)
+        let c = await fixture.add("Second child", under: a)
+        await fixture.add("Another root")
+        fixture.store.mutateTasks { tree, now in
+            try tree.setCompleted(b, true, now: now)
+            try tree.setCompleted(c, true, now: now)
+        }
+        let model = fixture.makeModel()
+        model.setExpanded(a, true)
+        for scheme in [ColorScheme.dark, .light] {
+            let rep = try Self.capture("window-popover", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
+            XCTAssertGreaterThan(rep.pixelsWide, 0)
+        }
+    }
+}
+
+extension WindowCaptureTests {
+    /// Launch order in the app: popover content exists before the store has loaded.
+    func test_capture_popoverLoadingAfterShown() async throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var tree = TaskTree(tasks: [])
+        let a = try tree.create(title: "A", parentID: nil, now: t0).id
+        let b = try tree.create(title: "B", parentID: a, now: t0).id
+        let c = try tree.create(title: "jknjk", parentID: a, now: t0).id
+        try tree.setCompleted(b, true, now: t0)
+        try tree.setCompleted(c, true, now: t0)
+        let repository = InMemoryRepository(tasks: tree.allTasks)
+        let suite = "WindowCapture.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        ExpansionStore(defaults: defaults).save([a])
+        let store = TaskStore(tasks: repository, categories: repository, defaults: defaults, now: { t0 })
+        let model = TaskListModel(store: store, expansion: ExpansionStore(defaults: defaults))
+
+        let host = NSHostingView(rootView: MenuBarContent(bootstrap: .ready(store), listModel: model)
+            .environment(\.colorScheme, .dark))
+        let window = NSWindow(contentRect: NSRect(x: -10_000, y: -10_000, width: 360, height: 200),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.contentView = host
+        window.orderFrontRegardless()
+        try await Task.sleep(for: .seconds(0.3))
+        await store.load()
+        try await Task.sleep(for: .seconds(0.6))
+        window.setContentSize(host.fittingSize)
+        try await Task.sleep(for: .seconds(0.6))
+        window.orderOut(nil)
+        _ = try Self.capture("window-launch", MenuBarContent(bootstrap: .ready(store), listModel: model), scheme: .dark, settle: 0.01, reuse: host)
+    }
+}

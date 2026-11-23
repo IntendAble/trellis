@@ -46,6 +46,7 @@
 		EDC1AD0717F9232969D5643C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 36E446C95E887575F0805A47 /* Localizable.xcstrings */; };
 		F5AD511A1509009455087F0F /* ExpansionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF0C42CA161A2E98C9AB216 /* ExpansionStoreTests.swift */; };
 		F674C4A5FF067477D846189E /* LatticeLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18CEE2F5AD9CAA1719B4E51 /* LatticeLayoutTests.swift */; };
+		FBBCF4087B0FBB58B316687F /* WindowCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53A6553E88FE01B29402635F /* WindowCaptureTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -71,6 +72,7 @@
 		49CC3AA1894A0BB70B1BD195 /* RenderSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderSnapshotTests.swift; sourceTree = "<group>"; };
 		4CBD605AF311A12FEAB46EDB /* Trellis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Trellis.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4FF9AF79642EF1E023917FD3 /* AppBootstrapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBootstrapTests.swift; sourceTree = "<group>"; };
+		53A6553E88FE01B29402635F /* WindowCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCaptureTests.swift; sourceTree = "<group>"; };
 		546EF5034BA2D07261C868D4 /* SettingsKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsKeys.swift; sourceTree = "<group>"; };
 		54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrellisApp.swift; sourceTree = "<group>"; };
 		5C4756E582E36D2A3D6D5A49 /* Tokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokens.swift; sourceTree = "<group>"; };
@@ -155,6 +157,7 @@
 				977D59648ACE223F1F4C7D5E /* TaskStoreTests.swift */,
 				37B9E4E8D7F06D6FE6A9FEAB /* TerminationTests.swift */,
 				5D7AFF8A9ABBF51180E36E29 /* UndoHistoryTests.swift */,
+				53A6553E88FE01B29402635F /* WindowCaptureTests.swift */,
 				34400693CA53D01447A130BD /* Support */,
 			);
 			path = TrellisTests;
@@ -377,6 +380,7 @@
 				E6F3F1C5CD4B5037D6077FC9 /* TaskStoreTests.swift in Sources */,
 				621E7892E6307634373D8537 /* TerminationTests.swift in Sources */,
 				BE248B2E930A6D7FBD0FC0A2 /* UndoHistoryTests.swift in Sources */,
+				FBBCF4087B0FBB58B316687F /* WindowCaptureTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

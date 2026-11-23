@@ -59,19 +59,13 @@ struct TaskListView: View {
                     draggingID: $draggingID,
                     indicator: $dropIndicator
                 ))
-                .background {
-                    GeometryReader { geometry in
-                        Color.clear.preference(key: ContentHeightKey.self, value: geometry.size.height)
-                    }
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    contentHeight = height
                 }
             }
             .frame(height: min(contentHeight, maxHeight))
-            .onPreferenceChange(RowFramesKey.self) { frames in
-                MainActor.assumeIsolated { rowFrames = frames }
-            }
-            .onPreferenceChange(ContentHeightKey.self) { height in
-                MainActor.assumeIsolated { contentHeight = height }
-            }
             .onChange(of: model.selection) { _, selection in
                 guard let selection else { return }
                 proxy.scrollTo(selection)
@@ -114,10 +108,12 @@ struct TaskListView: View {
             },
             onEdit: { model.beginEditingTitle(row.id) }
         )
-        .background {
-            GeometryReader { geometry in
-                Color.clear.preference(key: RowFramesKey.self, value: [index: geometry.frame(in: .named(ListSpace.name))])
-            }
+        // onGeometryChange reports every change, including position-only moves; the GeometryReader +
+        // preference pattern did not, which left stale frames (and a wrong lattice) after loading at launch.
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .named(ListSpace.name))
+        } action: { frame in
+            rowFrames[index] = frame
         }
         .contextMenu { contextMenu(for: row) }
         .onDrag {
@@ -257,16 +253,3 @@ private enum ListSpace {
     static let name = "TaskList"
 }
 
-private struct RowFramesKey: PreferenceKey {
-    static let defaultValue: [Int: CGRect] = [:]
-    static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
-        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
-    }
-}
-
-private struct ContentHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
-    }
-}
