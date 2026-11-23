@@ -18,6 +18,12 @@ final class TaskListModel {
     struct Draft: Equatable {
         let parentID: UUID?
         var text: String
+        /// Each draft is a distinct focus target, so focus moves to the next draft after Return.
+        let id = UUID()
+
+        static func == (lhs: Draft, rhs: Draft) -> Bool {
+            lhs.parentID == rhs.parentID && lhs.text == rhs.text
+        }
     }
 
     private(set) var draft: Draft?
@@ -53,13 +59,13 @@ final class TaskListModel {
     /// Where keyboard focus belongs. `TaskListView` is the only place that applies it.
     enum FocusTarget: Hashable {
         case list
-        case draft
+        case draft(UUID)
         case title(UUID)
         case notes(UUID)
     }
 
     var focusTarget: FocusTarget {
-        if draft != nil { return .draft }
+        if let draft { return .draft(draft.id) }
         if let id = editingTitleID { return .title(id) }
         if let id = notesEditorID { return .notes(id) }
         return .list

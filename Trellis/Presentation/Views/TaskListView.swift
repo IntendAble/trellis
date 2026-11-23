@@ -135,6 +135,7 @@ struct TaskListView: View {
                 depth: draft.parentID.map { model.store.tree.depth(of: $0) + 1 } ?? 1,
                 text: Binding(get: { model.draft?.text ?? "" }, set: { model.updateDraft($0) }),
                 focus: $focus,
+                draftID: draft.id,
                 onCommit: { model.commitDraft() },
                 onCancel: { model.cancelDraft() }
             )

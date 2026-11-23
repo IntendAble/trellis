@@ -6,6 +6,7 @@ struct DraftRowView: View {
     @Binding var text: String
     /// Focus is owned by `TaskListView`; this row only declares which value means "me".
     let focus: FocusState<TaskListModel.FocusTarget?>.Binding
+    let draftID: UUID
     let onCommit: () -> Void
     let onCancel: () -> Void
 
@@ -18,7 +19,7 @@ struct DraftRowView: View {
                 .accessibilityHidden(true)
             TextField("New task", text: $text)
                 .textFieldStyle(.plain)
-                .focused(focus, equals: .draft)
+                .focused(focus, equals: .draft(draftID))
                 .onSubmit(onCommit)
                 .onExitCommand(perform: onCancel)
         }

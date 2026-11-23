@@ -55,7 +55,7 @@ final class RenderSnapshotTests: XCTestCase {
                     TaskRowView(row: row, isSelected: row.id == selectedID, isEditing: false, titleText: .constant(""), focus: self.$focus,
                                 onToggle: {}, onCommitTitle: { _ in }, onCancelEdit: {}, onDisclosure: {})
                 }
-                DraftRowView(depth: 1, text: .constant(""), focus: $focus, onCommit: {}, onCancel: {})
+                DraftRowView(depth: 1, text: .constant(""), focus: $focus, draftID: UUID(), onCommit: {}, onCancel: {})
             }
             .overlay(alignment: .topLeading) {
                 LatticeOverlay(segments: LatticeLayout.segments(for: rows),

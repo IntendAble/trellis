@@ -114,12 +114,28 @@ final class FocusTargetTests: XCTestCase {
         let model = fixture.makeModel()
         XCTAssertEqual(model.focusTarget, .list)
         model.beginRootDraft()                                   // ⌘N, including from an empty list
-        XCTAssertEqual(model.focusTarget, .draft)
+        guard case .draft = model.focusTarget else { return XCTFail("expected draft focus") }
         model.beginEditingTitle(a)
         XCTAssertEqual(model.focusTarget, .title(a))
         model.toggleNotesEditor(a)
         XCTAssertEqual(model.focusTarget, .notes(a))
         model.closeNotesEditor()
         XCTAssertEqual(model.focusTarget, .list)
+    }
+}
+
+@MainActor
+final class DraftFocusTests: XCTestCase {
+    /// After Return, the next empty draft is a new focus target, so typing continues without a click.
+    func test_commitDraft_nextDraftIsNewFocusTarget() async throws {
+        let fixture = await StoreFixture()
+        let model = fixture.makeModel()
+        model.beginRootDraft()
+        let first = model.focusTarget
+        model.updateDraft("Groceries")
+        model.commitDraft()
+        let second = model.focusTarget
+        guard case .draft = second else { return XCTFail("expected draft focus after Return") }
+        XCTAssertNotEqual(first, second)
     }
 }

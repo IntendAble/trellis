@@ -43,12 +43,12 @@ struct TaskRowView: View {
                         .fill(Color.accentColor.opacity(0.16))
                         .padding(.horizontal, Tokens.space1)
                 }
+                // Select on the first click without waiting out the double-click interval;
+                // a double click then also opens rename (selecting first is harmless).
                 Color.clear
                     .contentShape(Rectangle())
-                    .gesture(
-                        TapGesture(count: 2).onEnded(onEdit)
-                            .exclusively(before: TapGesture().onEnded(onSelect))
-                    )
+                    .onTapGesture(count: 1, perform: onSelect)
+                    .simultaneousGesture(TapGesture(count: 2).onEnded(onEdit))
             }
         }
         .accessibilityElement(children: .combine)
