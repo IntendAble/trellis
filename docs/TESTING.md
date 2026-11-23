@@ -45,7 +45,7 @@ Run on the latest macOS available, and on macOS 14 when a machine is available.
 | ML-7 | Press Cmd+N, Cmd+F, Cmd+Z in the popover | Each shortcut reaches the popover's handler |
 | ML-8 | Switch system appearance light ↔ dark with the popover open | Colors update immediately |
 | ML-9 | Keyboard only: ⌘N, type "A", Return, type "B", Return, Escape; select B with ↓, press Tab; press Space; press ⌘Z | A and B are created; B moves under A; B is completed and A's guide/ring shows 1 of 1; ⌘Z undoes the completion |
-| ML-10 | Delete a task with subtasks (Delete key or context menu "Delete…"); press Cancel; delete again and press Delete; press ⌘Z | The inline bar shows the subtask count; Cancel keeps everything; Delete removes the branch; ⌘Z brings it back |
+| ML-10 | Delete a task with subtasks (⌫, ⌘⌫ or context menu "Delete…"); press Cancel; delete again and press Delete; press ⌘Z | The inline bar shows the subtask count; Cancel keeps everything; Delete removes the branch; ⌘Z brings it back |
 | ML-11 | Make a change, choose "Quit Trellis" from the header menu (or ⌘Q), relaunch | The app exits; after relaunch the change is there |
 | ML-12 | Drag a root task between two others; drag a task right, under a row; drag a parent onto its own child; drag a 3-level branch under a level-2 row | Reorders; nests under the row; no insertion line and nothing happens; no insertion line and nothing happens |
 

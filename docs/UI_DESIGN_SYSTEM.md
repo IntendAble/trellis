@@ -307,7 +307,7 @@ Slim bar under the header: `exclamationmark.triangle` + one sentence + dismiss. 
 | Space | row selected, no text field focused | toggle completion |
 | ↑ / ↓ | list | move selection (skips context rows) |
 | ← / → | row selected | collapse / expand (← on a child selects its parent) |
-| Delete | row selected, no text field focused | delete (confirmation for parents) |
+| Delete (⌫) or ⌘⌫ | row selected, no text field focused | delete (confirmation for parents) |
 | Cmd+Z / Cmd+Shift+Z | anywhere | undo / redo |
 | Escape | editing → cancel; search → clear; otherwise | close popover |
 | Cmd+, | anywhere | open Settings |

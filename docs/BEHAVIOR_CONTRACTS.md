@@ -280,5 +280,5 @@ Terms:
 
 ### BC-KEY-1 Keyboard
 
-- **Behavior:** shortcuts per the design spec §9. Tab, Shift+Tab, Space and Delete act on the selected row only when no text field has focus, so text editing is never affected.
+- **Behavior:** shortcuts per the design spec §9, plus ⌘⌫ as an alternative to ⌫ for deleting the selected task (user request, 2026-11-24). Tab, Shift+Tab, Space, ⌫ and ⌘⌫ act on the selected row only when no text field has focus, so text editing is never affected.
 - **Tests:** `test_key_tabAndSpace_ignoredWhileTextFieldFocused`, `test_key_tabIndents_shiftTabOutdents`, `test_key_leftOnChild_selectsParent_rightExpands`, `test_key_escape_cancelsInOrder_thenReturnsFalse`, `test_key_return_confirmsPendingDelete`, `test_key_newTaskAndSubtask`, `test_moveSelection_downUpAndClamps`; Manual: ML-7, ML-9.

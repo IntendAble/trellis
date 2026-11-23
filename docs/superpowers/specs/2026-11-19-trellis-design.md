@@ -241,7 +241,7 @@ In both modes completed descendants still count toward parent progress. The popo
 | ↑ / ↓ | list focused | move selection |
 | ← / → | row selected | collapse / expand |
 | Cmd+Z / Cmd+Shift+Z | popover | undo / redo |
-| Delete (⌫) | row selected, not editing | delete (with confirmation rule above) |
+| Delete (⌫) or ⌘⌫ | row selected, not editing | delete (with confirmation rule above) |
 | Escape | editing → cancel edit; search → clear; otherwise → dismiss popover | |
 | Cmd+, | popover | settings |
 

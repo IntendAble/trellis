@@ -118,6 +118,9 @@ private struct ReadyContent: View {
                 .keyboardShortcut("n", modifiers: .command)
             Button("Add subtask") { _ = model.handle(.newSubtask, textFieldFocused: model.isEditingText) }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
+            Button("Delete") { _ = model.handle(.delete, textFieldFocused: false) }
+                .keyboardShortcut(.delete, modifiers: .command)
+                .disabled(model.isEditingText || model.selection == nil)
             Button("Undo") { _ = model.handle(.undo, textFieldFocused: false) }
                 .keyboardShortcut("z", modifiers: .command)
                 .disabled(model.isEditingText || !store.canUndo)
