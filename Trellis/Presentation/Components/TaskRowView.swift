@@ -29,13 +29,13 @@ struct TaskRowView: View {
     private var hasNotes: Bool { !row.task.notes.isEmpty }
 
     var body: some View {
-        HStack(spacing: Tokens.space1 + 2) {
+        HStack(spacing: Tokens.rowGap) {
             disclosure
             checkbox
             title
             Spacer(minLength: Tokens.space1)
                 .allowsHitTesting(false)
-            if hasNotes || isNotesOpen {
+            if hasNotes {
                 notesButton
             }
             if row.hasChildren, !row.isExpanded, let progress = row.progress {
@@ -101,6 +101,7 @@ struct TaskRowView: View {
                 .font(.system(size: Tokens.checkboxSize, weight: .regular))
                 .foregroundStyle(row.task.isCompleted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
                 .contentTransition(.symbolEffect(.replace))
+                .frame(width: Tokens.checkboxWidth)
         }
         .buttonStyle(.plain)
         .disabled(row.isContextOnly)
@@ -127,7 +128,7 @@ struct TaskRowView: View {
         }
     }
 
-    /// Shows that a task has notes, and opens or closes them. Add notes with ⌘I or the context menu.
+    /// Shown only when a task has saved notes; opens or closes them. Add notes with ⌘I or the context menu.
     private var notesButton: some View {
         Button(action: onToggleNotes) {
             Image(systemName: "note.text")
@@ -137,8 +138,8 @@ struct TaskRowView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(hasNotes ? Text("Show notes") : Text("Add notes"))
-        .accessibilityLabel(hasNotes ? Text("Show notes") : Text("Add notes"))
+        .help(isNotesOpen ? Text("Hide notes") : Text("Show notes"))
+        .accessibilityLabel(isNotesOpen ? Text("Hide notes") : Text("Show notes"))
     }
 
     private var titleFont: Font {

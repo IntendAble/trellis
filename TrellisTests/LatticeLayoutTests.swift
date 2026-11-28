@@ -67,4 +67,9 @@ extension LatticeLayoutTests {
         let segment = try XCTUnwrap(LatticeLayout.segments(for: visible).first { $0.parentRow == 0 })
         XCTAssertEqual(segment.branches, [LatticeBranch(row: 1, isComplete: true), LatticeBranch(row: 3, isComplete: false)])
     }
+
+    func test_titleX_stepsByIndentPerLevel() {
+        XCTAssertEqual(Tokens.titleX(forDepth: 1), Tokens.rowLeading + Tokens.disclosureWidth + 2 * Tokens.rowGap + Tokens.checkboxWidth)
+        XCTAssertEqual(Tokens.titleX(forDepth: 3) - Tokens.titleX(forDepth: 1), 2 * Tokens.indent)
+    }
 }

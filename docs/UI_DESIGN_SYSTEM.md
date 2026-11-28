@@ -266,10 +266,10 @@ Centered `.callout` text in `inkMuted`, one sentence of direction, optional sing
 Right-clicking a row selects it first. Order: Add subtask · Edit · Notes · Priority ▸ · Category ▸ · Pin / Unpin · Hide · Indent · Outdent · Delete… (destructive, last, separated). Items that are unavailable are disabled, not removed, so the menu keeps its shape.
 
 ### Task editor (inline)
-Opens under the row. M4 holds notes only; priority, category, pin and hide join it in M5/M6. The notes box grows with its text up to six lines, has a "Notes" placeholder and no Done button: Escape, ⌘I, the row's notes icon, a click elsewhere, closing the popover or quitting all save and close it.
+Opens under the row. M4 holds notes only; priority, category, pin and hide join it in M5/M6. The notes box grows with its text up to six lines, has a "Notes" placeholder, starts at the same x as the task's title (`Tokens.titleX`), and has no Done button: Escape, ⌘I, the row's notes icon, a click elsewhere, closing the popover or quitting all save and close it.
 
 ### Notes indicator
-Trailing icon on the row, shown only when the task has notes: `note.text`, accent-tinted while the editor is open. Click toggles the editor. Tasks without notes show no icon; notes are added with ⌘I or the context menu.
+Trailing icon on the row, shown only when the task has notes: `note.text`, accent-tinted while the editor is open. Click toggles the editor. Tasks without saved notes show no icon, even while their editor is open; notes are added with ⌘I or the context menu.
 
 ### Hidden items
 

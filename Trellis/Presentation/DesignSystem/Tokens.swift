@@ -17,6 +17,10 @@ enum Tokens {
     /// Width reserved for the disclosure triangle; the lattice guide runs through its center.
     static let disclosureWidth: CGFloat = 12
     static let checkboxSize: CGFloat = 15
+    /// Fixed width of the checkbox column, so the title starts at a known x.
+    static let checkboxWidth: CGFloat = 18
+    /// Gap between the disclosure, checkbox and title in a row.
+    static let rowGap: CGFloat = space1 + 2
     static let ringSize: CGFloat = 12
     /// Leading padding of row content inside the popover.
     static let rowLeading: CGFloat = space2
@@ -24,6 +28,11 @@ enum Tokens {
     /// Leading inset of a row's content at `depth` (root = 1).
     static func inset(forDepth depth: Int) -> CGFloat {
         CGFloat(max(depth - 1, 0)) * indent
+    }
+
+    /// x where a row's title text starts at `depth`; the notes editor lines up with it.
+    static func titleX(forDepth depth: Int) -> CGFloat {
+        rowLeading + inset(forDepth: depth) + disclosureWidth + rowGap + checkboxWidth + rowGap
     }
 
     /// x of the lattice guide that hangs under a parent at `depth`.

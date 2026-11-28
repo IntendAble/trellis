@@ -33,7 +33,7 @@ struct TaskListView: View {
                                 taskID: row.id,
                                 onClose: { model.closeNotesEditor() }
                             )
-                            .padding(.leading, Tokens.inset(forDepth: row.depth + 1))
+                            .padding(.leading, Tokens.titleX(forDepth: row.depth))
                         }
                     }
                     if model.draftRowIndex == rows.count { draftRow }
