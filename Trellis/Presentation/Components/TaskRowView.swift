@@ -25,7 +25,6 @@ struct TaskRowView: View {
     var onToggleNotes: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isHovering = false
 
     private var hasNotes: Bool { !row.task.notes.isEmpty }
 
@@ -36,7 +35,7 @@ struct TaskRowView: View {
             title
             Spacer(minLength: Tokens.space1)
                 .allowsHitTesting(false)
-            if hasNotes || isNotesOpen || isSelected || isHovering {
+            if hasNotes || isNotesOpen {
                 notesButton
             }
             if row.hasChildren, !row.isExpanded, let progress = row.progress {
@@ -71,7 +70,6 @@ struct TaskRowView: View {
                     }
             }
         }
-        .onHover { isHovering = $0 }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(row.task.title))
         .accessibilityValue(accessibilityValue)
@@ -129,10 +127,10 @@ struct TaskRowView: View {
         }
     }
 
-    /// Shows that a task has notes, and opens or closes them. Appears on hover or selection to add notes.
+    /// Shows that a task has notes, and opens or closes them. Add notes with ⌘I or the context menu.
     private var notesButton: some View {
         Button(action: onToggleNotes) {
-            Image(systemName: hasNotes ? "note.text" : "square.and.pencil")
+            Image(systemName: "note.text")
                 .font(.system(size: 11))
                 .foregroundStyle(isNotesOpen ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
                 .frame(width: 18, height: Tokens.rowHeight)

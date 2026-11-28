@@ -7,8 +7,8 @@ enum KeyMapping {
         if characters == "\u{19}" || key.character == "\u{19}" { return .shiftTab }
         if characters == "\u{7F}" || key.character == "\u{7F}" { return .delete }
         switch key {
-        case .upArrow: return .up
-        case .downArrow: return .down
+        case .upArrow: return modifiers.contains(.shift) ? .moveUp : .up
+        case .downArrow: return modifiers.contains(.shift) ? .moveDown : .down
         case .leftArrow: return .left
         case .rightArrow: return .right
         case .space: return .space

@@ -13,6 +13,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // LSUIElement already makes Trellis an accessory app; keep it explicit so
         // running from Xcode behaves the same as a launched bundle.
         NSApp.setActivationPolicy(.accessory)
+        installEditMenu()
+    }
+
+    /// Text fields get ⌘X/⌘C/⌘V/⌘A/⌘Z through the main menu's Edit items. A menu-bar-only app shows no
+    /// menu bar, but the (hidden) main menu still dispatches these key equivalents, so make sure it has them.
+    private func installEditMenu() {
+        let mainMenu = NSApp.mainMenu ?? NSMenu()
+        if mainMenu.items.contains(where: { $0.submenu?.items.contains { $0.action == #selector(NSText.paste(_:)) } == true }) {
+            NSApp.mainMenu = mainMenu
+            return
+        }
+        let edit = NSMenu(title: String(localized: "Edit"))
+        edit.addItem(withTitle: String(localized: "Undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = edit.addItem(withTitle: String(localized: "Redo"), action: Selector(("redo:")), keyEquivalent: "z")
+        redo.keyEquivalentModifierMask = [.command, .shift]
+        edit.addItem(.separator())
+        edit.addItem(withTitle: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let editItem = NSMenuItem(title: String(localized: "Edit"), action: nil, keyEquivalent: "")
+        editItem.submenu = edit
+        mainMenu.addItem(editItem)
+        NSApp.mainMenu = mainMenu
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

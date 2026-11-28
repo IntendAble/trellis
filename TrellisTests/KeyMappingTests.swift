@@ -20,3 +20,11 @@ final class KeyMappingTests: XCTestCase {
         XCTAssertNil(KeyMapping.command(key: KeyEquivalent("a"), characters: "a", modifiers: []))
     }
 }
+
+extension KeyMappingTests {
+    func test_keyMapping_shiftArrowsMoveTask() {
+        XCTAssertEqual(KeyMapping.command(key: .upArrow, characters: "", modifiers: .shift), .moveUp)
+        XCTAssertEqual(KeyMapping.command(key: .downArrow, characters: "", modifiers: .shift), .moveDown)
+        XCTAssertEqual(KeyMapping.command(key: .upArrow, characters: "", modifiers: []), .up)
+    }
+}

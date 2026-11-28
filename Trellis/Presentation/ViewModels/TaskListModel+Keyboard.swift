@@ -3,7 +3,7 @@ import TrellisDomain
 
 extension TaskListModel {
     enum KeyCommand: Equatable {
-        case up, down, left, right, space, tab, shiftTab, returnKey, delete, escape
+        case up, down, left, right, space, tab, shiftTab, returnKey, delete, escape, moveUp, moveDown
         case newTask, newSubtask, undo, redo, toggleNotes
     }
 
@@ -36,6 +36,12 @@ extension TaskListModel {
         guard !textFieldFocused else { return false }
 
         switch command {
+        case .moveUp:
+            guard let selection else { return false }
+            moveAmongSiblings(selection, by: -1)
+        case .moveDown:
+            guard let selection else { return false }
+            moveAmongSiblings(selection, by: 1)
         case .up:
             moveSelection(by: -1)
         case .down:

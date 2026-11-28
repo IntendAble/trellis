@@ -216,8 +216,9 @@ struct TaskListView: View {
         guard let command = KeyMapping.command(key: press.key, characters: press.characters, modifiers: press.modifiers) else {
             return .ignored
         }
-        // This handler only runs while the list itself has focus, so no text field is focused.
-        return model.handle(command, textFieldFocused: false) ? .handled : .ignored
+        // Key presses from a focused text field bubble up to this handler too, so row keys
+        // (Return, Space, arrows…) act only when the list itself has focus.
+        return model.handle(command, textFieldFocused: focus != .list) ? .handled : .ignored
     }
 }
 

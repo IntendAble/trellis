@@ -120,3 +120,25 @@ final class TaskListKeyboardFeedbackTests: XCTestCase {
         XCTAssertNil(model.notesEditorID)
     }
 }
+
+@MainActor
+final class TaskListMoveKeyTests: XCTestCase {
+    func test_key_moveUpDown_reordersAmongSiblings() async throws {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let b = await fixture.add("B")
+        let c = await fixture.add("C")
+        let model = fixture.makeModel()
+        model.select(c)
+        XCTAssertTrue(model.handle(.moveUp, textFieldFocused: false))
+        XCTAssertEqual(fixture.store.tree.children(of: nil).map(\.id), [a, c, b])
+        XCTAssertTrue(model.handle(.moveUp, textFieldFocused: false))
+        XCTAssertEqual(fixture.store.tree.children(of: nil).map(\.id), [c, a, b])
+        XCTAssertTrue(model.handle(.moveUp, textFieldFocused: false))         // already first: no change
+        XCTAssertEqual(fixture.store.tree.children(of: nil).map(\.id), [c, a, b])
+        XCTAssertTrue(model.handle(.moveDown, textFieldFocused: false))
+        XCTAssertEqual(fixture.store.tree.children(of: nil).map(\.id), [a, c, b])
+        XCTAssertEqual(model.selection, c)
+        XCTAssertFalse(model.handle(.moveDown, textFieldFocused: true))       // typing: ignored
+    }
+}

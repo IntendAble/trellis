@@ -269,7 +269,7 @@ Right-clicking a row selects it first. Order: Add subtask · Edit · Notes · Pr
 Opens under the row. M4 holds notes only; priority, category, pin and hide join it in M5/M6. The notes box grows with its text up to six lines, has a "Notes" placeholder and no Done button: Escape, ⌘I, the row's notes icon, a click elsewhere, closing the popover or quitting all save and close it.
 
 ### Notes indicator
-Trailing icon on the row: `note.text` when the task has notes (always visible), `square.and.pencil` on hover or selection when it has none. Accent-tinted while the editor is open. Click toggles the editor.
+Trailing icon on the row, shown only when the task has notes: `note.text`, accent-tinted while the editor is open. Click toggles the editor. Tasks without notes show no icon; notes are added with ⌘I or the context menu.
 
 ### Hidden items
 
@@ -311,6 +311,7 @@ Slim bar under the header: `exclamationmark.triangle` + one sentence + dismiss. 
 | ← / → | row selected | collapse / expand (← on a child selects its parent) |
 | Delete (⌫) or ⌘⌫ | row selected, no text field focused | delete (confirmation for parents) |
 | ⌘I | row selected | open or close notes |
+| Shift+↑ / Shift+↓ | row selected, no text field focused | move the task up / down among its siblings |
 | Cmd+Z / Cmd+Shift+Z | anywhere | undo / redo |
 | Escape | editing → cancel; search → clear; otherwise | close popover |
 | Cmd+, | anywhere | open Settings |

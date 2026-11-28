@@ -249,6 +249,15 @@ final class TaskListModel {
         revealParent(of: id)
     }
 
+    /// Shift+↑/↓: moves a task one place among its siblings. Does nothing at either end.
+    func moveAmongSiblings(_ id: UUID, by offset: Int) {
+        guard query.allowsStructuralEdits, let task = store.tree.task(id) else { return }
+        let siblingCount = store.tree.children(of: task.parentID).count
+        let target = task.sortIndex + offset
+        guard target >= 0, target < siblingCount else { return }
+        store.mutateTasks { tree, now in try tree.move(id, toParent: task.parentID, at: target, now: now) }
+    }
+
     // MARK: - Deleting
 
     /// Tasks without subtasks are deleted at once; parents wait for `confirmDelete()` (BC-DEL-1/2).
