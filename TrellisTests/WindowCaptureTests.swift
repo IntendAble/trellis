@@ -52,13 +52,15 @@ final class WindowCaptureTests: XCTestCase {
         let a = await fixture.add("A")
         let b = await fixture.add("B", under: a)
         let c = await fixture.add("Second child", under: a)
-        await fixture.add("Another root")
+        let other = await fixture.add("Another root")
         fixture.store.mutateTasks { tree, now in
+            try tree.setNotes(other, "Ask Dana about the hero image.", now: now)
             try tree.setCompleted(b, true, now: now)
             try tree.setCompleted(c, true, now: now)
         }
         let model = fixture.makeModel()
         model.setExpanded(a, true)
+        model.select(b)
         for scheme in [ColorScheme.dark, .light] {
             let rep = try Self.capture("window-popover", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
             XCTAssertGreaterThan(rep.pixelsWide, 0)

@@ -70,7 +70,7 @@ final class RenderSnapshotTests: XCTestCase {
                 ("delete-bar", AnyView(DeleteConfirmationBar(
                     pending: .init(id: UUID(), title: "Plan trip", descendantCount: 6), onConfirm: {}, onCancel: {}))),
                 ("error-banner", AnyView(ErrorBanner(message: "Couldn't save your last change. Trellis reloaded your saved tasks.", onDismiss: {}))),
-                ("notes", AnyView(NotesEditor(text: .constant("Ask Dana about the hero image."), focus: $focus, taskID: UUID(), onDone: {}))),
+                ("notes", AnyView(NotesEditor(text: .constant("Ask Dana about the hero image."), focus: $focus, taskID: UUID(), onClose: {}))),
             ] {
                 let image = try Self.render(name, view, scheme: scheme)
                 XCTAssertGreaterThanOrEqual(image.size.width, Tokens.popoverWidth)

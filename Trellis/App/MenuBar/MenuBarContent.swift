@@ -121,6 +121,8 @@ private struct ReadyContent: View {
             Button("Delete") { _ = model.handle(.delete, textFieldFocused: false) }
                 .keyboardShortcut(.delete, modifiers: .command)
                 .disabled(model.isEditingText || model.selection == nil)
+            Button("Notes") { _ = model.handle(.toggleNotes, textFieldFocused: model.isEditingText) }
+                .keyboardShortcut("i", modifiers: .command)
             Button("Undo") { _ = model.handle(.undo, textFieldFocused: false) }
                 .keyboardShortcut("z", modifiers: .command)
                 .disabled(model.isEditingText || !store.canUndo)

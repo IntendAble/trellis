@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import TrellisDomain
 
@@ -18,8 +19,15 @@ struct TaskRowView: View {
     var onSelect: () -> Void = {}
     /// Double click on the row.
     var onEdit: () -> Void = {}
+    /// Whether this row's notes editor is open.
+    var isNotesOpen = false
+    /// Opens or closes the notes editor.
+    var onToggleNotes: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isHovering = false
+
+    private var hasNotes: Bool { !row.task.notes.isEmpty }
 
     var body: some View {
         HStack(spacing: Tokens.space1 + 2) {
@@ -27,30 +35,43 @@ struct TaskRowView: View {
             checkbox
             title
             Spacer(minLength: Tokens.space1)
+                .allowsHitTesting(false)
+            if hasNotes || isNotesOpen || isSelected || isHovering {
+                notesButton
+            }
             if row.hasChildren, !row.isExpanded, let progress = row.progress {
                 ProgressRing(progress: progress)
+                    .allowsHitTesting(false)
             }
         }
         .padding(.leading, Tokens.rowLeading + Tokens.inset(forDepth: row.depth))
         .padding(.trailing, Tokens.space3)
         .frame(minHeight: Tokens.rowHeight)
         .background {
-            // Row clicks live on a layer *behind* the content, so the checkbox and disclosure
-            // buttons on top receive their own clicks. A gesture on the row itself would swallow them.
+            // Row clicks live on a layer *behind* the content, so the checkbox, disclosure and notes
+            // buttons on top receive their own clicks. Title text and spacing don't take hits, so clicks
+            // on them fall through to this layer.
             ZStack {
                 if isSelected {
                     RoundedRectangle(cornerRadius: Tokens.selectionRadius)
                         .fill(Color.accentColor.opacity(0.16))
                         .padding(.horizontal, Tokens.space1)
                 }
-                // Select on the first click without waiting out the double-click interval;
-                // a double click then also opens rename (selecting first is harmless).
+                // One tap gesture, using AppKit's click count: the first click selects at once,
+                // the second click of a double click renames. Two competing tap gestures either
+                // delayed selection or never recognized the double click.
                 Color.clear
                     .contentShape(Rectangle())
-                    .onTapGesture(count: 1, perform: onSelect)
-                    .simultaneousGesture(TapGesture(count: 2).onEnded(onEdit))
+                    .onTapGesture {
+                        if (NSApp.currentEvent?.clickCount ?? 1) >= 2 {
+                            onEdit()
+                        } else {
+                            onSelect()
+                        }
+                    }
             }
         }
+        .onHover { isHovering = $0 }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(row.task.title))
         .accessibilityValue(accessibilityValue)
@@ -104,7 +125,22 @@ struct TaskRowView: View {
                 .foregroundStyle(row.task.isCompleted || row.isContextOnly ? .secondary : .primary)
                 .lineLimit(2)
                 .truncationMode(.tail)
+                .allowsHitTesting(false)
         }
+    }
+
+    /// Shows that a task has notes, and opens or closes them. Appears on hover or selection to add notes.
+    private var notesButton: some View {
+        Button(action: onToggleNotes) {
+            Image(systemName: hasNotes ? "note.text" : "square.and.pencil")
+                .font(.system(size: 11))
+                .foregroundStyle(isNotesOpen ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                .frame(width: 18, height: Tokens.rowHeight)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(hasNotes ? Text("Show notes") : Text("Add notes"))
+        .accessibilityLabel(hasNotes ? Text("Show notes") : Text("Add notes"))
     }
 
     private var titleFont: Font {

@@ -8,7 +8,7 @@ enum Tokens {
     static let space3: CGFloat = 12
     static let space4: CGFloat = 16
     /// Horizontal step per hierarchy level.
-    static let indent: CGFloat = 18
+    static let indent: CGFloat = 14
     static let rowHeight: CGFloat = 28
     static let selectionRadius: CGFloat = 6
     static let fieldRadius: CGFloat = 5

@@ -55,14 +55,15 @@ Terms:
 - **Tests:** `test_rename_updatesTitleAndTimestamp`, `test_rename_toWhitespace_throwsAndKeepsTitle`, `test_commitTitle_whitespace_revertsSilently`, `test_commitTitle_renamesAndEndsEditing`.
 
 ### BC-EDIT-3 Typed text is kept
-- **Behavior:** text being typed (a new task, a title, notes) is saved, not discarded, when another editor opens, when a row is clicked, when the draft's parent is collapsed, when the popover closes and before quitting. Escape is the only way to throw typed text away. No editor stays open without keyboard focus.
-- **Tests:** `test_commitOpenEditors_savesDraftTitleAndNotes`, `test_startingAnotherEditor_keepsTypedWork`, `test_popoverDidClose_closesNotesAfterSaving`, `test_collapsingDraftParent_commitsDraft`, `test_terminate_savesOpenEditorsBeforeWaiting`, `test_focusTarget_followsWhatIsBeingEdited`; Manual: ML-9 (typing goes straight into a new task after ⌘N, also from an empty list).
+- **Behavior:** text being typed (a new task, a title, notes) is saved, not discarded, when another editor opens, when a row is clicked, when the draft's parent is collapsed, when the popover closes and before quitting. Escape on a new task keeps what was typed (an empty new task just closes); Escape while renaming restores the old title, which is the only way to throw typed text away. No editor stays open without keyboard focus. *(Changed 2026-11-28 after manual testing: Escape used to discard a typed new task, which surprised the user.)*
+- **Tests:** `test_commitOpenEditors_savesDraftTitleAndNotes`, `test_startingAnotherEditor_keepsTypedWork`, `test_popoverDidClose_closesNotesAfterSaving`, `test_collapsingDraftParent_commitsDraft`, `test_terminate_savesOpenEditorsBeforeWaiting`, `test_focusTarget_followsWhatIsBeingEdited`, `test_commitDraft_nextDraftIsNewFocusTarget`, `test_escape_onDraftWithText_savesIt`; Manual: ML-9 (typing goes straight into a new task after ⌘N, also from an empty list).
 
 ### BC-EDIT-2 Notes
 
 - **Preconditions:** task exists.
 - **Behavior:** notes replaced (stored as entered; empty string means no notes); `updatedAt` = now.
 - **Persistence:** one record updated.
+- **UI:** rows with notes show a notes icon; on hover or selection, rows without notes show an add-notes icon. Clicking the icon, ⌘I or the context menu opens and closes the editor. The editor grows with its text (up to six lines) and saves when it closes: Escape, ⌘I, the icon, a click elsewhere, closing the popover or quitting. Empty notes remove the icon.
 - **Tests:** `test_setNotes_storesNotesAndBumpsUpdatedAt`, `test_commitNotes_unchanged_isNoOp`.
 
 ## 3. Hierarchy
@@ -280,5 +281,5 @@ Terms:
 
 ### BC-KEY-1 Keyboard
 
-- **Behavior:** shortcuts per the design spec §9, plus ⌘⌫ as an alternative to ⌫ for deleting the selected task (user request, 2026-11-24). Tab, Shift+Tab, Space, ⌫ and ⌘⌫ act on the selected row only when no text field has focus, so text editing is never affected.
-- **Tests:** `test_key_tabAndSpace_ignoredWhileTextFieldFocused`, `test_key_tabIndents_shiftTabOutdents`, `test_key_leftOnChild_selectsParent_rightExpands`, `test_key_escape_cancelsInOrder_thenReturnsFalse`, `test_key_return_confirmsPendingDelete`, `test_key_newTaskAndSubtask`, `test_moveSelection_downUpAndClamps`; Manual: ML-7, ML-9.
+- **Behavior:** shortcuts per the design spec §9, plus ⌘⌫ as an alternative to ⌫ for deleting the selected task (user request, 2026-11-24) and ⌘I to open or close the selected task's notes. Shift+Tab is recognized as macOS delivers it (the back-tab character). Right-clicking a row selects it before its context menu opens. Tab, Shift+Tab, Space, ⌫ and ⌘⌫ act on the selected row only when no text field has focus, so text editing is never affected.
+- **Tests:** `test_key_tabAndSpace_ignoredWhileTextFieldFocused`, `test_key_tabIndents_shiftTabOutdents`, `test_key_leftOnChild_selectsParent_rightExpands`, `test_key_escape_cancelsInOrder_thenReturnsFalse`, `test_key_return_confirmsPendingDelete`, `test_key_newTaskAndSubtask`, `test_key_toggleNotes_opensAndClosesForSelection`, `test_keyMapping_shiftTabArrivesAsBacktabCharacter`, `test_keyMapping_macBackspaceCharacterDeletes`, `test_keyMapping_unrelatedKeysIgnored`, `test_moveSelection_downUpAndClamps`; Manual: ML-7, ML-9.

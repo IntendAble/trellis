@@ -4,7 +4,7 @@ import TrellisDomain
 extension TaskListModel {
     enum KeyCommand: Equatable {
         case up, down, left, right, space, tab, shiftTab, returnKey, delete, escape
-        case newTask, newSubtask, undo, redo
+        case newTask, newSubtask, undo, redo, toggleNotes
     }
 
     /// Routes a key press. Returns false when the key should fall through (to a text field, or to close the popover).
@@ -20,6 +20,11 @@ extension TaskListModel {
         case .newSubtask:
             guard let selection else { return false }
             beginSubtaskDraft(under: selection)
+            return true
+        case .toggleNotes:
+            // ⌘I works while typing notes too, so the same key closes what it opened.
+            guard let id = notesEditorID ?? selection else { return false }
+            toggleNotesEditor(id)
             return true
         case .returnKey where pendingDelete != nil:
             confirmDelete()
@@ -64,7 +69,7 @@ extension TaskListModel {
         case .delete:
             guard let selection else { return false }
             requestDelete(selection)
-        case .escape, .newTask, .newSubtask:
+        case .escape, .newTask, .newSubtask, .toggleNotes:
             return false
         }
         return true
@@ -82,7 +87,7 @@ extension TaskListModel {
         } else if editingTitleID != nil {
             cancelEditingTitle()
         } else if draft != nil {
-            cancelDraft()
+            finishDraft()
         } else if notesEditorID != nil, let id = notesEditorID {
             toggleNotesEditor(id)
         } else {

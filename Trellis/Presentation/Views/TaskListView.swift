@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import TrellisDomain
 
@@ -11,6 +12,9 @@ struct TaskListView: View {
     @State private var rowFrames: [Int: CGRect] = [:]
     @State private var contentHeight: CGFloat = Tokens.rowHeight
     @State private var draggingID: UUID?
+    /// Origin of the row stack in window coordinates (top-left), for mapping right clicks to rows.
+    @State private var listOrigin: CGPoint = .zero
+    @State private var rightClickMonitor: Any?
     @State private var dropIndicator: DropIndicator?
 
     var body: some View {
@@ -27,7 +31,7 @@ struct TaskListView: View {
                                 text: Binding(get: { model.notesText }, set: { model.updateNotes($0) }),
                                 focus: $focus,
                                 taskID: row.id,
-                                onDone: { model.closeNotesEditor() }
+                                onClose: { model.closeNotesEditor() }
                             )
                             .padding(.leading, Tokens.inset(forDepth: row.depth + 1))
                         }
@@ -64,6 +68,11 @@ struct TaskListView: View {
                 } action: { height in
                     contentHeight = height
                 }
+                .onGeometryChange(for: CGPoint.self) { proxy in
+                    proxy.frame(in: .global).origin
+                } action: { origin in
+                    listOrigin = origin
+                }
             }
             .frame(height: min(contentHeight, maxHeight))
             .onChange(of: model.selection) { _, selection in
@@ -81,6 +90,8 @@ struct TaskListView: View {
         .onChange(of: model.focusTarget, initial: true) { _, target in
             applyFocus(target)
         }
+        .onAppear(perform: installRightClickSelection)
+        .onDisappear(perform: removeRightClickSelection)
         .onChange(of: focus) { _, newFocus in
             // Focus moved to the list while something was being typed (row click, Tab out):
             // keep the typed text and close the editor, so no editor is left open without focus.
@@ -106,7 +117,9 @@ struct TaskListView: View {
                 model.commitOpenEditors()
                 model.select(row.id)
             },
-            onEdit: { model.beginEditingTitle(row.id) }
+            onEdit: { model.beginEditingTitle(row.id) },
+            isNotesOpen: model.notesEditorID == row.id,
+            onToggleNotes: { model.toggleNotesEditor(row.id) }
         )
         // onGeometryChange reports every change, including position-only moves; the GeometryReader +
         // preference pattern did not, which left stale frames (and a wrong lattice) after loading at launch.
@@ -137,7 +150,7 @@ struct TaskListView: View {
                 focus: $focus,
                 draftID: draft.id,
                 onCommit: { model.commitDraft() },
-                onCancel: { model.cancelDraft() }
+                onCancel: { model.finishDraft() }
             )
         }
     }
@@ -157,6 +170,36 @@ struct TaskListView: View {
         Button("Delete…", role: .destructive) { model.requestDelete(row.id) }
     }
 
+    // MARK: - Right click
+
+    /// SwiftUI's context menu doesn't select its row. Watch right mouse downs, select the row under the
+    /// pointer, and pass the event on so the menu still opens.
+    private func installRightClickSelection() {
+        guard rightClickMonitor == nil else { return }
+        rightClickMonitor = NSEvent.addLocalMonitorForEvents(matching: .rightMouseDown) { event in
+            MainActor.assumeIsolated { selectRow(at: event) }
+            return event
+        }
+    }
+
+    private func removeRightClickSelection() {
+        if let rightClickMonitor { NSEvent.removeMonitor(rightClickMonitor) }
+        rightClickMonitor = nil
+    }
+
+    private func selectRow(at event: NSEvent) {
+        guard let height = event.window?.contentView?.bounds.height else { return }
+        let point = CGPoint(
+            x: event.locationInWindow.x - listOrigin.x,
+            y: height - event.locationInWindow.y - listOrigin.y
+        )
+        let rows = model.rows
+        guard let index = rowFrames.first(where: { $0.key < rows.count && $0.value.contains(point) })?.key,
+              !rows[index].isContextOnly else { return }
+        model.commitOpenEditors()
+        model.select(rows[index].id)
+    }
+
     // MARK: - Focus
 
     /// Applies the model's focus target on the next run-loop turn. A field asked to take focus in the same
@@ -170,20 +213,9 @@ struct TaskListView: View {
     // MARK: - Keyboard
 
     private func handleKeyPress(_ press: KeyPress) -> KeyPress.Result {
-        let command: TaskListModel.KeyCommand?
-        switch press.key {
-        case .upArrow: command = .up
-        case .downArrow: command = .down
-        case .leftArrow: command = .left
-        case .rightArrow: command = .right
-        case .space: command = .space
-        case .tab: command = press.modifiers.contains(.shift) ? .shiftTab : .tab
-        case .return: command = .returnKey
-        case .delete, .deleteForward: command = .delete
-        case .escape: command = .escape
-        default: command = nil
+        guard let command = KeyMapping.command(key: press.key, characters: press.characters, modifiers: press.modifiers) else {
+            return .ignored
         }
-        guard let command else { return .ignored }
         // This handler only runs while the list itself has focus, so no text field is focused.
         return model.handle(command, textFieldFocused: false) ? .handled : .ignored
     }

@@ -65,7 +65,7 @@ Numerals in counts use `.monospacedDigit()` so they don't jitter.
 | `space2` | 8 | row vertical padding, chip padding |
 | `space3` | 12 | popover side padding |
 | `space4` | 16 | section gaps |
-| `indent` | 18 | horizontal step per hierarchy level |
+| `indent` | 14 | horizontal step per hierarchy level (reduced from 18 after manual testing) |
 | `rowHeight` | 28 (min) | single-line row; grows with Dynamic Type |
 
 **Corner radii by hierarchy** (not one radius everywhere): popover — system; selection highlight — 6; filter chips — capsule; inline editor field — 5; checkboxes — system.
@@ -263,11 +263,13 @@ Centered `.callout` text in `inkMuted`, one sentence of direction, optional sing
 
 ### Context menu
 
-Order: Add subtask · Edit · Priority ▸ · Category ▸ · Pin / Unpin · Hide · Indent · Outdent · Delete… (destructive, last, separated). Items that are unavailable are disabled, not removed, so the menu keeps its shape.
+Right-clicking a row selects it first. Order: Add subtask · Edit · Notes · Priority ▸ · Category ▸ · Pin / Unpin · Hide · Indent · Outdent · Delete… (destructive, last, separated). Items that are unavailable are disabled, not removed, so the menu keeps its shape.
 
 ### Task editor (inline)
+Opens under the row. M4 holds notes only; priority, category, pin and hide join it in M5/M6. The notes box grows with its text up to six lines, has a "Notes" placeholder and no Done button: Escape, ⌘I, the row's notes icon, a click elsewhere, closing the popover or quitting all save and close it.
 
-Expands under the row with a 0.2 s height animation. Fields: notes, priority picker, category picker, Pin and Hide toggles, Done button (or Return in a single-line field / Cmd+Return in notes). Escape closes without discarding saved changes (edits save as they are made).
+### Notes indicator
+Trailing icon on the row: `note.text` when the task has notes (always visible), `square.and.pencil` on hover or selection when it has none. Accent-tinted while the editor is open. Click toggles the editor.
 
 ### Hidden items
 
@@ -308,6 +310,7 @@ Slim bar under the header: `exclamationmark.triangle` + one sentence + dismiss. 
 | ↑ / ↓ | list | move selection (skips context rows) |
 | ← / → | row selected | collapse / expand (← on a child selects its parent) |
 | Delete (⌫) or ⌘⌫ | row selected, no text field focused | delete (confirmation for parents) |
+| ⌘I | row selected | open or close notes |
 | Cmd+Z / Cmd+Shift+Z | anywhere | undo / redo |
 | Escape | editing → cancel; search → clear; otherwise | close popover |
 | Cmd+, | anywhere | open Settings |

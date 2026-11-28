@@ -95,3 +95,28 @@ final class TaskListKeyboardTests: XCTestCase {
         XCTAssertEqual(model.draft?.parentID, a)
     }
 }
+
+@MainActor
+final class TaskListKeyboardFeedbackTests: XCTestCase {
+    func test_escape_onDraftWithText_savesIt() async throws {
+        let fixture = await StoreFixture()
+        let model = fixture.makeModel()
+        model.beginRootDraft()
+        model.updateDraft("Milk")
+        XCTAssertTrue(model.handle(.escape, textFieldFocused: true))
+        XCTAssertNil(model.draft)
+        XCTAssertEqual(fixture.store.tree.allTasks.map(\.title), ["Milk"])
+    }
+
+    func test_key_toggleNotes_opensAndClosesForSelection() async throws {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let model = fixture.makeModel()
+        XCTAssertFalse(model.handle(.toggleNotes, textFieldFocused: false))   // nothing selected
+        model.select(a)
+        XCTAssertTrue(model.handle(.toggleNotes, textFieldFocused: false))
+        XCTAssertEqual(model.notesEditorID, a)
+        XCTAssertTrue(model.handle(.toggleNotes, textFieldFocused: true))     // ⌘I closes even while typing notes
+        XCTAssertNil(model.notesEditorID)
+    }
+}

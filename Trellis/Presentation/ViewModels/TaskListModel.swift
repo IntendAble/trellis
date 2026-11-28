@@ -205,6 +205,13 @@ final class TaskListModel {
         closeNotesEditor()
     }
 
+    /// Escape on a draft: keeps typed text as a task (BC-EDIT-3) and stops drafting; an empty draft just closes.
+    func finishDraft() {
+        guard let draft else { return }
+        self.draft = nil
+        _ = createTask(from: draft)
+    }
+
     /// Called when the popover closes: keeps typed work, ends editing, forgets session-only visibility.
     func popoverDidClose() {
         commitOpenEditors()
