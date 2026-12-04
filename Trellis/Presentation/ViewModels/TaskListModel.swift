@@ -29,6 +29,12 @@ final class TaskListModel {
     private(set) var draft: Draft?
     private(set) var editingTitleID: UUID?
     private(set) var notesEditorID: UUID?
+    /// The task whose due date popover is open. Changed only through `openDueEditor` / `finishDueEditor`.
+    var dueEditorID: UUID?
+    /// Called after a task gets a due date (reminders use it to ask for notification permission).
+    @ObservationIgnored var onDueDateSet: (() -> Void)?
+    /// Calendar for due dates; tests inject a fixed one.
+    @ObservationIgnored var calendar: Calendar = .autoupdatingCurrent
 
     /// A parent waiting for the user to confirm deleting its branch.
     struct PendingDelete: Equatable {

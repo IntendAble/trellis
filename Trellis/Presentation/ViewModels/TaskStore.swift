@@ -53,6 +53,9 @@ final class TaskStore {
         self.now = now
     }
 
+    /// The store's clock (injected in tests).
+    func currentDate() -> Date { now() }
+
     // MARK: - Loading
 
     func load() async {

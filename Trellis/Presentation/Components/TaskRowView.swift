@@ -25,6 +25,18 @@ struct TaskRowView: View {
     var onToggleNotes: () -> Void = {}
     /// The task's category, if it has one that exists.
     var category: TrellisDomain.Category?
+    /// The due date label, when the task has a date.
+    var due: TaskListModel.DueDisplay?
+    /// Whether this row's due date popover is open.
+    var isDueEditorOpen = false
+    /// Opens the due date popover.
+    var onEditDue: () -> Void = {}
+    /// The popover's content, built by the list (it owns the model).
+    var dueEditor: () -> AnyView = { AnyView(EmptyView()) }
+    /// The popover was dismissed (click outside, Escape).
+    var onDueEditorDismissed: () -> Void = {}
+
+    @State private var isHovered = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -45,6 +57,7 @@ struct TaskRowView: View {
                 .allowsHitTesting(false)
             PriorityMark(priority: row.task.priority)
                 .allowsHitTesting(false)
+            dueSlot
             if hasNotes {
                 notesButton
             }
@@ -80,9 +93,11 @@ struct TaskRowView: View {
                     }
             }
         }
+        .onHover { isHovered = $0 }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(row.task.title))
-        .accessibilityValue(Text(Self.accessibilityValue(task: row.task, progress: row.progress, depth: row.depth, category: category)))
+        .accessibilityValue(Text(Self.accessibilityValue(task: row.task, progress: row.progress, depth: row.depth,
+                                                         category: category, dueDescription: due?.spoken)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -138,6 +153,45 @@ struct TaskRowView: View {
         }
     }
 
+    /// The date label, or (no date) a calendar button while the row is hovered or selected. The slot always
+    /// exists so the popover has an anchor when opened from the keyboard or the context menu.
+    private var dueSlot: some View {
+        Group {
+            if let due {
+                Button(action: onEditDue) {
+                    DueLabel(display: due, isCompleted: row.task.isCompleted, isDimmed: row.isContextOnly)
+                        .frame(height: Tokens.rowHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(row.isContextOnly)
+                .help(Text("Change due date"))
+            } else if showsAddDate {
+                Button(action: onEditDue) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 11))
+                        .foregroundStyle(isDueEditorOpen ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                        .frame(width: 18, height: Tokens.rowHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(Text("Add due date"))
+                .accessibilityLabel(Text("Add due date"))
+            } else {
+                Color.clear.frame(width: 0, height: Tokens.rowHeight)
+            }
+        }
+        .popover(isPresented: Binding(get: { isDueEditorOpen }, set: { if !$0 { onDueEditorDismissed() } }),
+                 arrowEdge: .bottom) {
+            dueEditor()
+        }
+    }
+
+    private var showsAddDate: Bool {
+        guard !row.isContextOnly, !isEditing else { return false }
+        return isHovered || isSelected || isDueEditorOpen
+    }
+
     /// Shown only when a task has saved notes; opens or closes them. Add notes with ⌘I or the context menu.
     private var notesButton: some View {
         Button(action: onToggleNotes) {
@@ -156,10 +210,13 @@ struct TaskRowView: View {
         row.depth == 1 ? .body.weight(.medium) : .body
     }
 
-    static func accessibilityValue(task: TaskItem, progress: TaskProgress?, depth: Int, category: TrellisDomain.Category?) -> String {
+    static func accessibilityValue(
+        task: TaskItem, progress: TaskProgress?, depth: Int, category: TrellisDomain.Category?, dueDescription: String? = nil
+    ) -> String {
         var parts = [task.isCompleted ? String(localized: "Completed") : String(localized: "Not completed")]
         if let priority = PriorityMark.label(for: task.priority) { parts.append(priority) }
         if let category { parts.append(category.name) }
+        if let dueDescription { parts.append(dueDescription) }
         if let progress {
             parts.append(String(localized: "subtasks done: \(progress.completed) of \(progress.total), level \(depth)"))
         }
