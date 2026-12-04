@@ -10,11 +10,12 @@
 | M3 | **Done.** Persistence repositories, schema V1, store with undo and recovery |
 | M4 | Core UI: list, create/edit, hierarchy, expand/collapse, completion, progress, delete with undo, drag and drop, keyboard — **done** |
 | M5 | Categories and priority |
-| M6 | Pinning and hiding |
-| M7 | Search, filtering, sorting |
-| M8 | Settings: appearance, completed tasks, launch at login, default sort, shortcuts, about |
-| M9 | UI polish, dark mode, animation, empty states, accessibility |
-| M10 | Final quality pass, documentation check, v0.1.0 tag (source-only release) |
+| M6 | Due dates, local reminders, menu bar due count ([design](superpowers/specs/2026-12-03-due-dates-reminders-design.md), [ADR 0007](decisions/0007-local-reminders.md)) |
+| M7 | Pinning and hiding |
+| M8 | Search, filtering, sorting (incl. "Due date" sort and "Due" filter) |
+| M9 | Settings: appearance, completed tasks, launch at login, default sort, shortcuts, about |
+| M10 | UI polish, dark mode, animation, empty states, accessibility |
+| M11 | Final quality pass, documentation check, v0.1.0 tag (source-only release) |
 
 ## Future possibilities
 
@@ -24,7 +25,6 @@ These are ideas, not commitments, in no particular order. None are being built.
 - iCloud / CloudKit synchronization
 - Import and export
 - Downloadable signed (and possibly notarized) builds
-- Reminders and notifications
 - Widgets
 - Translations
 - More customization (themes, row density)

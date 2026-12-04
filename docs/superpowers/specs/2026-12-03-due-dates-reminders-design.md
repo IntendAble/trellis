@@ -1,6 +1,6 @@
 # Due dates, reminders and menu bar count — design
 
-Status: draft for approval · 2026-12-03, review answers 2026-12-04
+Status: Approved 2026-12-04
 
 ## Intent
 
@@ -23,7 +23,7 @@ Settings, with the sound they chose; the menu bar shows how many tasks are due t
 ## Non-goals
 
 - Per-task reminder rules (all tasks share the Settings rules; may come later).
-- Sorting/filtering by date inside M6 (added to M7 instead — see Milestones).
+- Sorting/filtering by date inside M6 (added to M8, search/filter/sort, after renumbering — see Milestones).
 - Recurring tasks, start dates, calendar view, EventKit / Apple Reminders / Calendar integration.
 - Badges on the Dock (Trellis has no Dock icon).
 - Categories — already planned as M5 (named colour palette, dot on the row); unchanged by this design.
@@ -185,11 +185,11 @@ later milestones shift by one. Within M6:
 3. Menu bar count + setting.
 4. Reminder plan, scheduler, Settings tab, actions, sounds — kept separable so it can be cut cleanly.
 
-**M7 additions (search, filter, sort), decided 2026-12-04:** a "Due date" sort (dated tasks first, soonest first;
+**M8 additions (search, filter, sort; M7 before renumbering), decided 2026-12-04:** a "Due date" sort (dated tasks first, soonest first;
 undated after, in custom order; per sibling group like the other sorts) and a "Due" filter (active tasks due today or
 overdue, with ancestors as context, like the other filters). The menu bar icon and count are one button, so a
 click on the count can't be told apart from a normal open; instead the popover header shows a small "3 due" chip when
-the due count is above 0, and clicking it turns the Due filter on. Contracts `BC-SORT`/`BC-FILTER` gain these entries in M7.
+the due count is above 0, and clicking it turns the Due filter on. Contracts `BC-SORT`/`BC-FILTER` gain these entries in M8.
 
 ## Risks
 

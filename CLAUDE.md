@@ -72,4 +72,4 @@ Local-only: no network code, no telemetry. Trellis does not encrypt task content
 
 ## Out of MVP scope (do not build without approval)
 
-Protected tasks, iCloud/CloudKit or any sync, accounts/auth, backend/remote APIs, App Store/notarization, payments, collaboration, AI features, reminders/notifications, widgets, import/export.
+Protected tasks, iCloud/CloudKit or any sync, accounts/auth, backend/remote APIs, App Store/notarization, payments, collaboration, AI features, widgets, import/export. (Due dates and local reminders are in scope since ADR 0007.)

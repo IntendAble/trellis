@@ -34,7 +34,7 @@ It is built as a real open-source product, not a prototype: documented behavior,
 - Accounts, backend, remote APIs.
 - App Store, notarization, payments.
 - Collaboration, AI features.
-- Reminders/notifications, widgets, import/export.
+- Widgets, import/export. (Due dates and local reminders were brought into the MVP on 2026-12-04 — see ADR 0007 and the 2026-12-03 design.)
 
 ### Anti-goals (failure even if it works)
 - Feels like a web/dashboard app: cards, heavy shadows, gradients, big headers, mobile navigation.
