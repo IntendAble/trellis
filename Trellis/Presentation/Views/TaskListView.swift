@@ -27,12 +27,21 @@ struct TaskListView: View {
                         rowView(row, index: index)
                             .id(row.id)
                         if model.notesEditorID == row.id {
-                            NotesEditor(
-                                text: Binding(get: { model.notesText }, set: { model.updateNotes($0) }),
-                                focus: $focus,
-                                taskID: row.id,
-                                onClose: { model.closeNotesEditor() }
-                            )
+                            VStack(alignment: .leading, spacing: 0) {
+                                NotesEditor(
+                                    text: Binding(get: { model.notesText }, set: { model.updateNotes($0) }),
+                                    focus: $focus,
+                                    taskID: row.id,
+                                    onClose: { model.closeNotesEditor() }
+                                )
+                                TaskDetailsBar(
+                                    task: row.task,
+                                    category: model.category(for: row.task),
+                                    categories: model.categories,
+                                    onPriority: { model.setPriority(row.id, $0) },
+                                    onCategory: { model.setCategory(row.id, $0) }
+                                )
+                            }
                             .padding(.leading, Tokens.titleX(forDepth: row.depth))
                         }
                     }
@@ -162,6 +171,12 @@ struct TaskListView: View {
             .disabled(!model.store.tree.canAddChild(to: row.id))
         Button("Edit") { model.beginEditingTitle(row.id) }
         Button("Notes") { model.toggleNotesEditor(row.id) }
+        Menu("Priority") {
+            PriorityMenuContent(current: row.task.priority) { model.setPriority(row.id, $0) }
+        }
+        Menu("Category") {
+            CategoryMenuContent(categories: model.categories, current: row.task.categoryID) { model.setCategory(row.id, $0) }
+        }
         Divider()
         Button("Indent") { model.indent(row.id) }
             .disabled(!model.canIndent(row.id))

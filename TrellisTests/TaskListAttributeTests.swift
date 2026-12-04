@@ -67,4 +67,16 @@ final class TaskListAttributeTests: XCTestCase {
         let model = fixture.makeModel()
         XCTAssertEqual(model.categories.map(\.name), ["Personal", "Work", "Projects", "Learning", "Ideas"])
     }
+
+    func test_categoryMenuItems_noneFirstThenCatalogOrder() async throws {
+        let fixture = await StoreFixture()
+        let items = CategoryMenuContent.items(categories: fixture.store.catalog.ordered)
+        XCTAssertEqual(items.map(\.title), ["No category", "Personal", "Work", "Projects", "Learning", "Ideas"])
+        XCTAssertNil(items.first?.id)
+        XCTAssertEqual(items.dropFirst().map(\.id), fixture.store.catalog.ordered.map(\.id))
+    }
+
+    func test_priorityMenuOrder_urgentFirst() {
+        XCTAssertEqual(PriorityMenuContent.order, [.urgent, .high, .medium, .low, .none])
+    }
 }

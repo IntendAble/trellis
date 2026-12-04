@@ -1,0 +1,84 @@
+import AppKit
+import SwiftUI
+import TrellisDomain
+
+/// Priority choices for the context menu and the details bar, Urgent first.
+struct PriorityMenuContent: View {
+    let current: TaskPriority
+    let onPick: (TaskPriority) -> Void
+
+    static let order: [TaskPriority] = [.urgent, .high, .medium, .low, .none]
+
+    static func title(for priority: TaskPriority) -> String {
+        switch priority {
+        case .none: String(localized: "None")
+        case .low: String(localized: "Low")
+        case .medium: String(localized: "Medium")
+        case .high: String(localized: "High")
+        case .urgent: String(localized: "Urgent")
+        }
+    }
+
+    var body: some View {
+        Picker("Priority", selection: Binding(get: { current }, set: { onPick($0) })) {
+            ForEach(Self.order, id: \.self) { priority in
+                Text(Self.title(for: priority)).tag(priority)
+            }
+        }
+        .pickerStyle(.inline)
+        .labelsHidden()
+    }
+}
+
+/// Category choices: "No category", then each category with its Finder-style colour dot.
+struct CategoryMenuContent: View {
+    let categories: [TrellisDomain.Category]
+    let current: UUID?
+    let onPick: (UUID?) -> Void
+
+    struct Item: Equatable {
+        let id: UUID?
+        let title: String
+        let color: CategoryColor?
+    }
+
+    static func items(categories: [TrellisDomain.Category]) -> [Item] {
+        [Item(id: nil, title: String(localized: "No category"), color: nil)]
+            + categories.map { Item(id: $0.id, title: $0.name, color: $0.color) }
+    }
+
+    var body: some View {
+        Picker("Category", selection: Binding(get: { current }, set: { onPick($0) })) {
+            ForEach(Self.items(categories: categories), id: \.id) { item in
+                if let color = item.color {
+                    Label { Text(verbatim: item.title) } icon: { Image(nsImage: MenuDotImage.image(for: color)) }
+                        .tag(item.id)
+                } else {
+                    Text(item.title).tag(item.id)
+                }
+            }
+        }
+        .pickerStyle(.inline)
+        .labelsHidden()
+    }
+}
+
+/// Coloured dots for menu items. Menus draw SF Symbols and SwiftUI shapes as monochrome templates,
+/// so the dot is a non-template bitmap drawn once per colour.
+@MainActor
+enum MenuDotImage {
+    private static var cache: [CategoryColor: NSImage] = [:]
+
+    static func image(for color: CategoryColor) -> NSImage {
+        if let cached = cache[color] { return cached }
+        let size = NSSize(width: 10, height: 10)
+        let image = NSImage(size: size, flipped: false) { rect in
+            NSColor(color.color).setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1)).fill()
+            return true
+        }
+        image.isTemplate = false
+        cache[color] = image
+        return image
+    }
+}
