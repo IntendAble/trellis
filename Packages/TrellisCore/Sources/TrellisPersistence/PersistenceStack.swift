@@ -11,7 +11,7 @@ public enum PersistenceStack {
 
     /// - Parameter storeURL: on-disk location, or nil for an in-memory store.
     public static func makeContainer(storeURL: URL?) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: TrellisSchemaV1.self)
+        let schema = Schema(versionedSchema: TrellisSchemaV2.self)
         let configuration: ModelConfiguration
         if let storeURL {
             try FileManager.default.createDirectory(

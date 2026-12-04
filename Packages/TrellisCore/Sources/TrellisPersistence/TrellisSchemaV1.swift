@@ -118,5 +118,3 @@ public enum TrellisSchemaV1: VersionedSchema {
     }
 }
 
-public typealias TaskRecord = TrellisSchemaV1.TaskRecord
-public typealias CategoryRecord = TrellisSchemaV1.CategoryRecord

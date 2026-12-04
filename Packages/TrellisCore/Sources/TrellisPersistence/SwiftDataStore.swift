@@ -1,6 +1,9 @@
 import Foundation
 import SwiftData
 import TrellisDomain
+import OSLog
+
+private let logger = Logger(subsystem: "app.trellis", category: "SwiftDataStore")
 
 /// SwiftData implementation of the repositories. Each write is one `save()`; on failure the
 /// context is rolled back so no partial change survives.
@@ -9,7 +12,12 @@ public actor SwiftDataStore: TaskRepository, CategoryRepository {
     // MARK: Tasks
 
     public func fetchTasks() async throws -> [TaskItem] {
-        try modelContext.fetch(FetchDescriptor<TaskRecord>()).map(\.item)
+        let records = try modelContext.fetch(FetchDescriptor<TaskRecord>())
+        let repaired = records.filter(\.hasInvalidDue).count
+        if repaired > 0 {
+            logger.notice("Read \(repaired, privacy: .public) task(s) with invalid due fields; repaired on read")
+        }
+        return records.map(\.item)
     }
 
     public func apply(_ changes: TaskChangeSet) async throws {
