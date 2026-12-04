@@ -67,6 +67,7 @@ private struct ReadyContent: View {
             footer
         }
         .background { shortcuts }
+        .defaultAppStorage(store.defaults)
         .onDisappear { model.popoverDidClose() }
     }
 

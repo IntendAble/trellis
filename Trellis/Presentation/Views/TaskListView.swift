@@ -16,6 +16,8 @@ struct TaskListView: View {
     @State private var listOrigin: CGPoint = .zero
     @State private var rightClickMonitor: Any?
     @State private var dropIndicator: DropIndicator?
+    /// Where rows draw the category colour (Settings → General). The store's defaults are injected above.
+    @AppStorage(SettingsKeys.categoryIndicator) private var categoryStyleRaw = CategoryIndicatorStyle.trailingDot.rawValue
 
     var body: some View {
         let rows = model.rows
@@ -134,7 +136,8 @@ struct TaskListView: View {
             isDueEditorOpen: model.dueEditorID == row.id,
             onEditDue: { model.openDueEditor(row.id) },
             dueEditor: { AnyView(dueEditor(for: row)) },
-            onDueEditorDismissed: { if model.dueEditorID == row.id { model.dueEditorID = nil } }
+            onDueEditorDismissed: { if model.dueEditorID == row.id { model.dueEditorID = nil } },
+            categoryStyle: CategoryIndicatorStyle(rawValue: categoryStyleRaw) ?? .trailingDot
         )
         // onGeometryChange reports every change, including position-only moves; the GeometryReader +
         // preference pattern did not, which left stale frames (and a wrong lattice) after loading at launch.

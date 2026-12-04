@@ -5,6 +5,7 @@ enum SettingsKeys {
     static let defaultSort = "defaultSort"
     static let expandedTaskIDs = "expandedTaskIDs"
     static let menuBarCount = "menuBarCount"
+    static let categoryIndicator = "categoryIndicator"
     static let remindersEnabled = "remindersEnabled"
     /// Three minute offsets; -1 means "none".
     static let reminderOffsets = "reminderOffsets"

@@ -224,7 +224,7 @@ Every component below lives in `Trellis/Presentation/Components/` and reads toke
 
 ### Task row
 
-- **Anatomy:** disclosure triangle (parents only, otherwise spacer) · checkbox · title · category dot (right after the title, Finder-style) · trailing marks (priority mark, due date label — or, with no date, a `calendar` button while hovered or selected — notes icon, progress ring when collapsed).
+- **Anatomy:** disclosure triangle (parents only, otherwise spacer) · checkbox · title · trailing marks (priority mark in a 12-pt column, set as caption text so it shares the date's center line; due date label — or, with no date, a `calendar` button while hovered or selected — notes icon, progress ring when collapsed, category dot column). The category colour may instead tint the checkbox or appear as a bar at the left edge (see Category indicator). The popover background is the opaque window background, not the translucent menu bar material.
 - **States:** default; hover (subtle `.quaternary` fill); selected (`accent` highlight, radius 6); editing (title becomes a text field); completed (strikethrough, `inkMuted`); context-only (`inkMuted`, checkbox disabled, not selectable); drop target (accent insertion line, indented to the target level; forbidden drop shows no line and a "not allowed" cursor).
 - **Keyboard:** see §7.
 - **Accessibility:** label = title; value = "Completed" / "Not completed", then priority ("High priority"), category name and due date ("due 5 December 2026", ", overdue"), then "subtasks done: 3 of 5, level n" for parents; traits: button; custom actions for the context menu items.
@@ -243,7 +243,7 @@ None → nothing. Low → `arrow.down` in `inkMuted`. Medium → `minus` in `ink
 
 ### Category indicator
 
-A 7-pt dot in the category color directly after the title, like a Finder tag; at 50% opacity on completed and context-only rows. In menus (Category ▸, details bar): a non-template 10-pt dot bitmap + name, because menus draw SF Symbols and SwiftUI shapes as monochrome templates. Finder's inline row of circles in the context menu was not tried (menus can't be checked offscreen); revisit after hand testing. In Settings: color chosen from a popover of 12 circles, icon from a popover grid of 40 curated symbols.
+Three styles, chosen in Settings → General → "Category colour": **Dot at the right** (default) — a 7-pt dot in an 8-pt column reserved at the far right of every row, so dots, dates and marks line up like Finder's tags column; **Checkbox colour** — the checkbox ring (and the filled check when completed) in the category color instead of tertiary/accent; **Bar at the left** — a 3-pt capsule at the row's left edge, the full row height minus 8 pt, at every depth. All at 50% opacity on completed and context-only rows (the checkbox style keeps full colour once checked). In menus (Category ▸, details bar): a non-template 10-pt dot bitmap + name, because menus draw SF Symbols and SwiftUI shapes as monochrome templates. Finder's inline row of circles in the context menu was not tried (menus can't be checked offscreen); revisit after hand testing. In Settings: color chosen from a popover of 12 circles, icon from a popover grid of 40 curated symbols.
 
 ### Pinned section
 
@@ -285,7 +285,7 @@ List of hidden roots with breadcrumb, "Restore" button and a "⋯" menu with "De
 
 ### Settings
 
-Standard `Settings` scene, `TabView` with toolbar tabs, `Form` with `.grouped` style. General tab: "Menu bar count" picker (Due today and overdue / All open tasks / Off). Categories tab: a `List` with drag reordering, inline rename, symbol picker popover (curated grid of ~40 symbols), color menu with the 12 tokens. Notifications tab (grouped form): Reminders switch; Reminder 1–3 pickers; "Date-only tasks remind at" time picker; Sound picker with a play button; "Show task titles in notifications" switch with the lock-screen note; a Permission row ("Allowed", "Not allowed" + "Open System Settings", or "Trellis asks the first time you set a due date.").
+Standard `Settings` scene, `TabView` with toolbar tabs, `Form` with `.grouped` style. General tab: "Category colour" picker (Dot at the right / Checkbox colour / Bar at the left) and "Menu bar count" picker (Due today and overdue / All open tasks / Off). Categories tab: a `List` with drag reordering, inline rename, symbol picker popover (curated grid of ~40 symbols), color menu with the 12 tokens. Notifications tab (grouped form): Reminders switch; Reminder 1–3 pickers; "Date-only tasks remind at" time picker; Sound picker with a play button; "Show task titles in notifications" switch with the lock-screen note; a Permission row ("Allowed", "Not allowed" + "Open System Settings", or "Trellis asks the first time you set a due date.").
 
 ### Error banner
 

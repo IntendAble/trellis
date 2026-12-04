@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Delete with an inline confirmation for tasks with subtasks; undo and redo (⌘Z, ⌘⇧Z).
 - Header menu with Settings… and Quit Trellis; quitting waits for any pending save.
 - Priorities (Low, Medium, High, Urgent) and categories on any task, set from the context menu or under the notes box; rows show a priority mark and a Finder-style category dot.
+- Category colour can show as a dot at the right (default), the checkbox colour, or a bar at the left (Settings → General).
 - Due dates (a day, or a day and time) on any task: a label on the row (red when overdue), a calendar button on hover or selection, a date popover (⌘D or "Due date…").
 - Menu bar count of tasks due today or overdue (or all open tasks, or off) in Settings → General.
 - Local reminders: up to three per task (at due time to 1 week before), time for date-only tasks, sound (Default or the bundled Chime, Pluck, Bell), titles on or off; Mark done and Snooze 10 min actions; clicking a reminder opens Trellis on the task. Permission is asked the first time a date is set.

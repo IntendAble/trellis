@@ -36,6 +36,9 @@ struct TaskRowView: View {
     /// The popover was dismissed (click outside, Escape).
     var onDueEditorDismissed: () -> Void = {}
 
+    /// Where the category colour is drawn.
+    var categoryStyle: CategoryIndicatorStyle = .trailingDot
+
     @State private var isHovered = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -47,12 +50,6 @@ struct TaskRowView: View {
             disclosure
             checkbox
             title
-            if let category, !isEditing {
-                CategoryDot(color: category.color)
-                    .opacity(row.task.isCompleted || row.isContextOnly ? 0.5 : 1)
-                    .accessibilityHidden(true)
-                    .allowsHitTesting(false)
-            }
             Spacer(minLength: Tokens.space1)
                 .allowsHitTesting(false)
             PriorityMark(priority: row.task.priority)
@@ -65,6 +62,20 @@ struct TaskRowView: View {
                 ProgressRing(progress: progress)
                     .allowsHitTesting(false)
             }
+            if categoryStyle == .trailingDot {
+                // The slot is always reserved so dates, marks and dots line up from row to row.
+                Group {
+                    if let category {
+                        CategoryDot(color: category.color)
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(width: CategoryDot.columnWidth)
+                .opacity(categoryDimmed ? 0.5 : 1)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+            }
         }
         .padding(.leading, Tokens.rowLeading + Tokens.inset(forDepth: row.depth))
         .padding(.trailing, Tokens.space3)
@@ -73,7 +84,16 @@ struct TaskRowView: View {
             // Row clicks live on a layer *behind* the content, so the checkbox, disclosure and notes
             // buttons on top receive their own clicks. Title text and spacing don't take hits, so clicks
             // on them fall through to this layer.
-            ZStack {
+            ZStack(alignment: .leading) {
+                if categoryStyle == .leadingBar, let category {
+                    Capsule()
+                        .fill(category.color.color)
+                        .opacity(categoryDimmed ? 0.5 : 1)
+                        .frame(width: CategoryDot.barWidth)
+                        .padding(.vertical, Tokens.space2)
+                        .padding(.leading, Tokens.space1 + 1)
+                        .accessibilityHidden(true)
+                }
                 if isSelected {
                     RoundedRectangle(cornerRadius: Tokens.selectionRadius)
                         .fill(Color.accentColor.opacity(0.16))
@@ -124,7 +144,7 @@ struct TaskRowView: View {
         Button(action: onToggle) {
             Image(systemName: row.task.isCompleted ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: Tokens.checkboxSize, weight: .regular))
-                .foregroundStyle(row.task.isCompleted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
+                .foregroundStyle(checkboxStyle)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: Tokens.checkboxWidth)
         }
@@ -132,6 +152,16 @@ struct TaskRowView: View {
         .disabled(row.isContextOnly)
         .accessibilityLabel(row.task.isCompleted ? Text("Mark as not completed") : Text("Mark as completed"))
     }
+
+    /// Accent when completed and grey when open, unless the checkbox carries the category colour.
+    private var checkboxStyle: AnyShapeStyle {
+        if categoryStyle == .checkbox, let category {
+            return AnyShapeStyle(category.color.color.opacity(categoryDimmed && !row.task.isCompleted ? 0.5 : 1))
+        }
+        return row.task.isCompleted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary)
+    }
+
+    private var categoryDimmed: Bool { row.task.isCompleted || row.isContextOnly }
 
     @ViewBuilder
     private var title: some View {

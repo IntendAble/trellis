@@ -123,6 +123,12 @@ final class WindowCaptureTests: XCTestCase {
             let rep = try Self.capture("window-indicators", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
             XCTAssertGreaterThan(rep.pixelsWide, 0)
         }
+        for style in [CategoryIndicatorStyle.checkbox, .leadingBar] {
+            fixture.defaults.set(style.rawValue, forKey: SettingsKeys.categoryIndicator)
+            let rep = try Self.capture("window-indicators-\(style.rawValue)",
+                                       MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
+            XCTAssertGreaterThan(rep.pixelsWide, 0)
+        }
     }
 
     func test_capture_dueLabels() async throws {
