@@ -12,7 +12,7 @@ extension TaskListModel {
 
     func dueDisplay(for task: TaskItem) -> DueDisplay? {
         guard let due = task.due else { return nil }
-        let now = store.currentDate()
+        let now = clock?.now ?? store.currentDate()
         let status = due.status(now: now, calendar: calendar)
         let locale = Locale.autoupdatingCurrent
         return DueDisplay(
@@ -70,7 +70,7 @@ struct DueDraft: Equatable {
         case .moment(let date)?:
             return DueDraft(date: date, hasTime: true)
         case let .day(year, month, day)?:
-            let date = calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 9)) ?? now
+            let date = calendar.dueDates.date(from: DateComponents(year: year, month: month, day: day, hour: 9)) ?? now
             return DueDraft(date: date, hasTime: false)
         case nil:
             let hour = calendar.dateInterval(of: .hour, for: now)?.end ?? now
@@ -80,7 +80,7 @@ struct DueDraft: Equatable {
 
     func dueDate(calendar: Calendar) -> DueDate {
         if hasTime { return .moment(date) }
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        let parts = calendar.dueDates.dateComponents([.year, .month, .day], from: date)
         return .day(year: parts.year ?? 1, month: parts.month ?? 1, day: parts.day ?? 1)
     }
 

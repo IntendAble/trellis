@@ -7,15 +7,18 @@ struct TrellisApp: App {
     /// Owned by the app so selection, expansion and undo survive closing the popover.
     private let listModel: TaskListModel?
     /// Refreshes day-relative values (the menu bar count) at midnight, on clock changes and after wake.
-    private let clock = DayClock(workspaceCenter: NSWorkspace.shared.notificationCenter)
+    private let clock: DayClock
     /// Local reminders; nil in the unit test host and when storage failed.
     private let scheduler: ReminderScheduler?
 
     init() {
         let bootstrap = AppBootstrap.forCurrentProcess()
         self.bootstrap = bootstrap
+        let clock = DayClock(workspaceCenter: NSWorkspace.shared.notificationCenter)
+        self.clock = clock
         if case .ready(let store) = bootstrap {
             let listModel = TaskListModel(store: store, expansion: ExpansionStore(defaults: store.defaults))
+            listModel.clock = clock
             self.listModel = listModel
             if AppBootstrap.isTestHost {
                 scheduler = nil

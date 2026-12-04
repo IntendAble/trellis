@@ -7,6 +7,9 @@ final class FakeNotificationCenter: NotificationCenterClient {
     var state: AuthorizationState = .allowed
     var pendingByID: [String: PendingReminder] = [:]
     var delivered: Set<String> = []
+    /// Mimics a center that refuses requests until permission is granted.
+    var failAddUnlessAllowed = false
+    struct NotAllowed: Error {}
     private(set) var added: [String] = []
     private(set) var removed: [String] = []
     private(set) var removedDelivered: [String] = []
@@ -31,6 +34,7 @@ final class FakeNotificationCenter: NotificationCenterClient {
     }
 
     func add(_ reminder: PendingReminder) async throws {
+        if failAddUnlessAllowed, state != .allowed { throw NotAllowed() }
         added.append(reminder.id)
         pendingByID[reminder.id] = reminder
     }

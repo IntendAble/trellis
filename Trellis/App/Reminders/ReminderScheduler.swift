@@ -47,6 +47,8 @@ final class ReminderScheduler {
         observeStore()
         let system: [(NotificationCenter, Notification.Name)] = [
             (.default, UserDefaults.didChangeNotification),
+            // Permission may have been granted in System Settings meanwhile.
+            (.default, NSApplication.didBecomeActiveNotification),
             (.default, .NSCalendarDayChanged),
             (.default, .NSSystemClockDidChange),
             (.default, .NSSystemTimeZoneDidChange),
@@ -206,6 +208,9 @@ final class ReminderScheduler {
     /// Asks for notification permission the first time a date is set (only while undecided).
     func dueDateWasSet() async {
         guard await center.authorization() == .notDetermined else { return }
-        _ = await center.requestAuthorization()
+        // Requests added while the prompt was up may have been refused; schedule them now.
+        if await center.requestAuthorization() {
+            await reconcile()
+        }
     }
 }

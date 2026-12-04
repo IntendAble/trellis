@@ -23,6 +23,8 @@ struct PendingReminder: Equatable, Sendable {
     let dueKey: String
 
     var isSnooze: Bool { id.hasPrefix("snooze.") }
+    /// True for a date-only task (its `dueKey` is a `yyyy-MM-dd` day, not epoch seconds).
+    var isDateOnly: Bool { dueKey.contains("-") }
 }
 
 /// The parts of `UNUserNotificationCenter` the scheduler uses, so tests can substitute a fake.
@@ -88,7 +90,7 @@ struct SystemNotificationCenter: NotificationCenterClient {
         if reminder.isSnooze {
             trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, reminder.fireDate.timeIntervalSinceNow), repeats: false)
         } else {
-            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: reminder.fireDate)
+            let parts = Self.triggerComponents(for: reminder, calendar: .current)
             trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
         }
         try await center.add(UNNotificationRequest(identifier: reminder.id, content: content, trigger: trigger))
@@ -106,6 +108,14 @@ struct SystemNotificationCenter: NotificationCenterClient {
     func removeDelivered(_ ids: [String]) async {
         guard !ids.isEmpty else { return }
         center.removeDeliveredNotifications(withIdentifiers: ids)
+    }
+
+    /// A timed task's reminder is pinned to its time zone so it fires at the same instant even if Trellis isn't
+    /// running when the zone changes. A date-only task's reminder floats: "09:00" in whatever zone the Mac is in.
+    static func triggerComponents(for reminder: PendingReminder, calendar: Calendar) -> DateComponents {
+        var parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: reminder.fireDate)
+        if !reminder.isDateOnly { parts.timeZone = calendar.timeZone }
+        return parts
     }
 
     private static func reminder(from request: UNNotificationRequest) -> PendingReminder? {

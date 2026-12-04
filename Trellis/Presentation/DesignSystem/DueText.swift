@@ -56,7 +56,7 @@ enum DueText {
         case .moment(let date):
             return date
         case let .day(year, month, day):
-            return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? .distantPast
+            return calendar.dueDates.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? .distantPast
         }
     }
 

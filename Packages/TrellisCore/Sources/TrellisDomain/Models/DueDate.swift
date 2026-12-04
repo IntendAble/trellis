@@ -25,7 +25,7 @@ public enum DueDate: Sendable, Hashable {
     public func isValid(calendar: Calendar) -> Bool {
         guard case let .day(year, month, day) = self else { return true }
         let components = DateComponents(year: year, month: month, day: day)
-        guard components.isValidDate(in: calendar) else { return false }
+        guard components.isValidDate(in: calendar.dueDates) else { return false }
         return (1...12).contains(month) && day >= 1
     }
 
@@ -35,12 +35,22 @@ public enum DueDate: Sendable, Hashable {
             if date < now { return .overdue }
             return calendar.isDate(date, inSameDayAs: now) ? .today : .upcoming
         case let .day(year, month, day):
-            let today = calendar.dateComponents([.year, .month, .day], from: now)
+            let today = calendar.dueDates.dateComponents([.year, .month, .day], from: now)
             let due = (year, month, day)
             let current = (today.year ?? 0, today.month ?? 0, today.day ?? 0)
             if due < current { return .overdue }
             return due == current ? .today : .upcoming
         }
+    }
+}
+
+extension Calendar {
+    /// The Gregorian calendar in this calendar's time zone. `DueDate.day` values are always Gregorian, whatever
+    /// calendar the user has chosen; that calendar is used only for display.
+    public var dueDates: Calendar {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = timeZone
+        return gregorian
     }
 }
 

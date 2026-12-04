@@ -35,6 +35,8 @@ final class TaskListModel {
     @ObservationIgnored var onDueDateSet: (() -> Void)?
     /// Calendar for due dates; tests inject a fixed one.
     @ObservationIgnored var calendar: Calendar = .autoupdatingCurrent
+    /// "Now" for due labels, refreshed at midnight; nil falls back to the store's clock.
+    @ObservationIgnored var clock: DayClock?
 
     /// A parent waiting for the user to confirm deleting its branch.
     struct PendingDelete: Equatable {

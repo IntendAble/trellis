@@ -17,7 +17,7 @@
 | `sortIndex` | `Int` | position | contiguous `0..<n` among siblings |
 | `pinnedAt` | `Date?` | `nil` | non-nil = pinned; orders the pinned section |
 | `hiddenAt` | `Date?` | `nil` | non-nil = hidden by itself (not via an ancestor) |
-| `due` | `DueDate?` | `nil` | `.day(year:month:day:)` (a calendar day, independent of time zone) or `.moment(Date)` (an instant); never inherited; kept when completed |
+| `due` | `DueDate?` | `nil` | `.day(year:month:day:)` (a Gregorian calendar day, independent of time zone and of the user's chosen calendar) or `.moment(Date)` (an instant); never inherited; kept when completed |
 | `createdAt` | `Date` | now | immutable |
 | `updatedAt` | `Date` | now | bumped by every change to this task |
 
