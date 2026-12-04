@@ -52,6 +52,12 @@ Run on the latest macOS available, and on macOS 14 when a machine is available.
 | ML-14 | Right-click → Priority → each level; open notes (⌘I) and change priority and category from the bar under the notes box | Mark changes (↓, –, orange !, red !!); None shows nothing; the notes box stays open; VoiceOver reads "High priority" |
 | ML-15 | ⌘, → Categories: press + twice, rename one to "work" (case clash), drag to reorder, change color and icon | Second add is "New category 2"; the clash shows the error and the name reverts; order, dots and icons update in the popover at once |
 | ML-16 | Delete a category used by 3 tasks (one hidden, one completed): select it, press −, confirm; open the popover; ⌘Z | Dialog says "3 tasks will become uncategorized."; dots disappear; ⌘Z restores the category and the dots |
+| ML-17 | Hover a task without a date, click the calendar button, press Tomorrow; select another task, ⌘D, turn on Add time, pick 17:00, click outside; reopen and press Remove date; ⌘Z | The button appears only on hover/selection; labels read "Tomorrow" and "Today 17:00" (or the weekday); Remove date clears it; ⌘Z brings it back |
+| ML-18 | Give one task today's date and one yesterday's; complete one; change Settings → General → Menu bar count to each option | The count next to the icon shows 2, then 1 after completing; "All open tasks" counts all open tasks; Off and a count of 0 show no number |
+| ML-19 | With Reminder 1 = At due time and Reminder 2 = 5 minutes before, set a subtask due in 3 minutes; wait; repeat with titles off | One notification at the due minute (the 5-minute one was already past, so it is skipped), with the chosen sound and the parent breadcrumb; with titles off it says "A task is due" and no breadcrumb |
+| ML-20 | Fresh install (or `tccutil reset All app.trellis.Trellis`): set the first due date | macOS asks for notification permission once; refusing still keeps dates; Settings → Notifications shows "Not allowed" with Open System Settings |
+| ML-21 | From a delivered reminder: press Snooze 10 min; later press Mark done; click the body of another | Snooze re-notifies 10 minutes later; Mark done completes the task (⌘Z undoes); clicking opens the popover with the task selected and its parents expanded |
+| ML-22 | Settings → Notifications: play each sound | Default beeps; Chime, Pluck and Bell play the bundled sounds |
 
 ## Render snapshots
 

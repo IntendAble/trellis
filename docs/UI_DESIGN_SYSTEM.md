@@ -224,10 +224,10 @@ Every component below lives in `Trellis/Presentation/Components/` and reads toke
 
 ### Task row
 
-- **Anatomy:** disclosure triangle (parents only, otherwise spacer) · checkbox · title · category dot (right after the title, Finder-style) · trailing marks (priority mark, notes icon, progress ring when collapsed; M6 adds the due date label before the notes icon).
+- **Anatomy:** disclosure triangle (parents only, otherwise spacer) · checkbox · title · category dot (right after the title, Finder-style) · trailing marks (priority mark, due date label — or, with no date, a `calendar` button while hovered or selected — notes icon, progress ring when collapsed).
 - **States:** default; hover (subtle `.quaternary` fill); selected (`accent` highlight, radius 6); editing (title becomes a text field); completed (strikethrough, `inkMuted`); context-only (`inkMuted`, checkbox disabled, not selectable); drop target (accent insertion line, indented to the target level; forbidden drop shows no line and a "not allowed" cursor).
 - **Keyboard:** see §7.
-- **Accessibility:** label = title; value = "Completed" / "Not completed", then priority ("High priority") and category name, then "subtasks done: 3 of 5, level n" for parents; traits: button; custom actions for the context menu items.
+- **Accessibility:** label = title; value = "Completed" / "Not completed", then priority ("High priority"), category name and due date ("due 5 December 2026", ", overdue"), then "subtasks done: 3 of 5, level n" for parents; traits: button; custom actions for the context menu items.
 
 ### Nested task row
 
@@ -263,7 +263,7 @@ Centered `.callout` text in `inkMuted`, one sentence of direction, optional sing
 
 ### Context menu
 
-Right-clicking a row selects it first. Order: Add subtask · Edit · Notes · Priority ▸ · Category ▸ · Pin / Unpin · Hide · Indent · Outdent · Delete… (destructive, last, separated). Items that are unavailable are disabled, not removed, so the menu keeps its shape.
+Right-clicking a row selects it first. Order: Add subtask · Edit · Notes · Priority ▸ · Category ▸ · Due date… · Pin / Unpin · Hide · Indent · Outdent · Delete… (destructive, last, separated). Items that are unavailable are disabled, not removed, so the menu keeps its shape.
 
 ### Task editor (inline)
 Opens under the row. Notes box, then a details bar (`.callout`, secondary): "Priority: ‹level›" and "Category: ‹name›" borderless menus, the category's dot beside its menu. Pin and hide join it in M7. The notes box grows with its text up to six lines, has a "Notes" placeholder, starts at the same x as the task's title (`Tokens.titleX`), and has no Done button: Escape, ⌘I, the row's notes icon, a click elsewhere, closing the popover or quitting all save and close it.
@@ -271,13 +271,21 @@ Opens under the row. Notes box, then a details bar (`.callout`, secondary): "Pri
 ### Notes indicator
 Trailing icon on the row, shown only when the task has notes: `note.text`, accent-tinted while the editor is open. Click toggles the editor. Tasks without saved notes show no icon, even while their editor is open; notes are added with ⌘I or the context menu.
 
+### Due date label and popover
+Label: `.caption` with monospaced digits, after the priority mark; text per BC-DUE-2; `systemRed` when overdue and open, tertiary when completed or context-only, else secondary. It is a plain button that opens the popover (help "Change due date"). Without a date, an 11-pt `calendar` symbol in the same slot appears on hover or selection (help "Add due date"), accent-tinted while the popover is open.
+
+Popover (260 pt wide, arrow to the slot): a row of small buttons Today · Tomorrow · Next week (each applies and closes), the graphical date picker, an "Add time" switch revealing a time picker, then "Remove date" (destructive, only when a date is set) and "Done" (default button). Changes apply on close as one undo step.
+
+### Menu bar count
+The menu bar item is the lattice glyph followed by the count in the system menu bar font with monospaced digits, template-coloured like the glyph; no number when the count is 0 or off.
+
 ### Hidden items
 
 List of hidden roots with breadcrumb, "Restore" button and a "⋯" menu with "Delete…". Back button returns to the main list.
 
 ### Settings
 
-Standard `Settings` scene, `TabView` with toolbar tabs, `Form` with `.grouped` style. Categories tab: a `List` with drag reordering, inline rename, symbol picker popover (curated grid of ~40 symbols), color menu with the 12 tokens.
+Standard `Settings` scene, `TabView` with toolbar tabs, `Form` with `.grouped` style. General tab: "Menu bar count" picker (Due today and overdue / All open tasks / Off). Categories tab: a `List` with drag reordering, inline rename, symbol picker popover (curated grid of ~40 symbols), color menu with the 12 tokens. Notifications tab (grouped form): Reminders switch; Reminder 1–3 pickers; "Date-only tasks remind at" time picker; Sound picker with a play button; "Show task titles in notifications" switch with the lock-screen note; a Permission row ("Allowed", "Not allowed" + "Open System Settings", or "Trellis asks the first time you set a due date.").
 
 ### Error banner
 
@@ -311,6 +319,7 @@ Slim bar under the header: `exclamationmark.triangle` + one sentence + dismiss. 
 | ← / → | row selected | collapse / expand (← on a child selects its parent) |
 | Delete (⌫) or ⌘⌫ | row selected, no text field focused | delete (confirmation for parents) |
 | ⌘I | row selected | open or close notes |
+| ⌘D | row selected, no text field focused | open the due date popover |
 | Shift+↑ / Shift+↓ | row selected, no text field focused | move the task up / down among its siblings |
 | Cmd+Z / Cmd+Shift+Z | anywhere | undo / redo |
 | Escape | editing → cancel; search → clear; otherwise | close popover |

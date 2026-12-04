@@ -28,3 +28,10 @@ but this is unverified.
   Documentation must not describe notification content as private.
 - Bundled reminder sounds are original files under the project licence; macOS system sounds are not copied.
 - Notification delivery is a manual test; scheduling logic is unit-tested with a fake notification center.
+
+## Spike result (2026-12-04)
+
+The throwaway check ran as a hosted test inside the ad-hoc-signed app (`Signature=adhoc`, bundle id
+`app.trellis.Trellis`): it read the notification settings (`notDetermined`), registered a category with an action and
+added and removed a pending calendar-triggered request without error. Reminders therefore shipped in M6. Delivery after
+permission is granted is checked by hand (TESTING ML-19 to ML-21).

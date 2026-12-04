@@ -10,7 +10,7 @@
 | M3 | **Done.** Persistence repositories, schema V1, store with undo and recovery |
 | M4 | Core UI: list, create/edit, hierarchy, expand/collapse, completion, progress, delete with undo, drag and drop, keyboard — **done** |
 | M5 | Categories and priority — **done** |
-| M6 | Due dates, local reminders, menu bar due count ([design](superpowers/specs/2026-12-03-due-dates-reminders-design.md), [ADR 0007](decisions/0007-local-reminders.md)) |
+| M6 | Due dates, local reminders, menu bar due count — **done** ([design](superpowers/specs/2026-12-03-due-dates-reminders-design.md), [ADR 0007](decisions/0007-local-reminders.md)) |
 | M7 | Pinning and hiding |
 | M8 | Search, filtering, sorting (incl. "Due date" sort and "Due" filter; refuse priority/category changes on context-only rows — BC-PRI-1, BC-CAT-3) |
 | M9 | Settings: appearance, completed tasks, launch at login, default sort, shortcuts, about |
