@@ -66,6 +66,39 @@ final class WindowCaptureTests: XCTestCase {
             XCTAssertGreaterThan(rep.pixelsWide, 0)
         }
     }
+
+    /// Every priority level, three categories, a long title and a completed task with a category.
+    func test_capture_rowIndicators() async throws {
+        let fixture = await StoreFixture()
+        let catalog = fixture.store.catalog.ordered
+        let work = try XCTUnwrap(catalog.first { $0.name == "Work" })
+        let ideas = try XCTUnwrap(catalog.first { $0.name == "Ideas" })
+        let learning = try XCTUnwrap(catalog.first { $0.name == "Learning" })
+        let launch = await fixture.add("Launch website")
+        let copy = await fixture.add("Write the landing page copy and get it reviewed by the whole team", under: launch)
+        let photos = await fixture.add("Pick photos", under: launch)
+        let low = await fixture.add("Read a book")
+        let medium = await fixture.add("Plan weekend")
+        let none = await fixture.add("Water plants")
+        fixture.store.mutateTasks { tree, now in
+            try tree.setPriority(launch, .urgent, now: now)
+            try tree.setCategory(launch, work.id, now: now)
+            try tree.setPriority(copy, .high, now: now)
+            try tree.setCategory(copy, ideas.id, now: now)
+            try tree.setCategory(photos, work.id, now: now)
+            try tree.setCompleted(photos, true, now: now)
+            try tree.setPriority(low, .low, now: now)
+            try tree.setCategory(low, learning.id, now: now)
+            try tree.setPriority(medium, .medium, now: now)
+            _ = none
+        }
+        let model = fixture.makeModel()
+        model.setExpanded(launch, true)
+        for scheme in [ColorScheme.dark, .light] {
+            let rep = try Self.capture("window-indicators", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
+            XCTAssertGreaterThan(rep.pixelsWide, 0)
+        }
+    }
 }
 
 extension WindowCaptureTests {

@@ -119,7 +119,8 @@ struct TaskListView: View {
             },
             onEdit: { model.beginEditingTitle(row.id) },
             isNotesOpen: model.notesEditorID == row.id,
-            onToggleNotes: { model.toggleNotesEditor(row.id) }
+            onToggleNotes: { model.toggleNotesEditor(row.id) },
+            category: model.category(for: row.task)
         )
         // onGeometryChange reports every change, including position-only moves; the GeometryReader +
         // preference pattern did not, which left stale frames (and a wrong lattice) after loading at launch.

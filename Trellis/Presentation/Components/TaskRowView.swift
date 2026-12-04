@@ -23,6 +23,8 @@ struct TaskRowView: View {
     var isNotesOpen = false
     /// Opens or closes the notes editor.
     var onToggleNotes: () -> Void = {}
+    /// The task's category, if it has one that exists.
+    var category: TrellisDomain.Category?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -33,7 +35,15 @@ struct TaskRowView: View {
             disclosure
             checkbox
             title
+            if let category, !isEditing {
+                CategoryDot(color: category.color)
+                    .opacity(row.task.isCompleted || row.isContextOnly ? 0.5 : 1)
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+            }
             Spacer(minLength: Tokens.space1)
+                .allowsHitTesting(false)
+            PriorityMark(priority: row.task.priority)
                 .allowsHitTesting(false)
             if hasNotes {
                 notesButton
@@ -72,7 +82,7 @@ struct TaskRowView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(row.task.title))
-        .accessibilityValue(accessibilityValue)
+        .accessibilityValue(Text(Self.accessibilityValue(task: row.task, progress: row.progress, depth: row.depth, category: category)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -146,9 +156,13 @@ struct TaskRowView: View {
         row.depth == 1 ? .body.weight(.medium) : .body
     }
 
-    private var accessibilityValue: Text {
-        let state = row.task.isCompleted ? Text("Completed") : Text("Not completed")
-        guard let progress = row.progress else { return state }
-        return Text("\(state), subtasks done: \(progress.completed) of \(progress.total), level \(row.depth)")
+    static func accessibilityValue(task: TaskItem, progress: TaskProgress?, depth: Int, category: TrellisDomain.Category?) -> String {
+        var parts = [task.isCompleted ? String(localized: "Completed") : String(localized: "Not completed")]
+        if let priority = PriorityMark.label(for: task.priority) { parts.append(priority) }
+        if let category { parts.append(category.name) }
+        if let progress {
+            parts.append(String(localized: "subtasks done: \(progress.completed) of \(progress.total), level \(depth)"))
+        }
+        return parts.joined(separator: ", ")
     }
 }
