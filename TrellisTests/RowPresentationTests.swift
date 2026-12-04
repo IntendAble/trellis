@@ -3,6 +3,7 @@ import XCTest
 import TrellisDomain
 @testable import Trellis
 
+@MainActor
 final class RowPresentationTests: XCTestCase {
     func test_prioritySymbol_matchesDesignSystem() {
         XCTAssertNil(PriorityMark.symbol(for: .none))

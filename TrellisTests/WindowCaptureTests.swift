@@ -67,6 +67,17 @@ final class WindowCaptureTests: XCTestCase {
         }
     }
 
+    func test_capture_categoriesSettings() async throws {
+        let fixture = await StoreFixture()
+        let model = CategoriesSettingsModel(store: fixture.store)
+        model.add()
+        for scheme in [ColorScheme.dark, .light] {
+            let view = CategoriesSettingsView(model: model).frame(width: 360, height: 360)
+            let rep = try Self.capture("window-settings-categories", view, scheme: scheme)
+            XCTAssertGreaterThan(rep.pixelsWide, 0)
+        }
+    }
+
     /// Every priority level, three categories, a long title and a completed task with a category.
     func test_capture_rowIndicators() async throws {
         let fixture = await StoreFixture()

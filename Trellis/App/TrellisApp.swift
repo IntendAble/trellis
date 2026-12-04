@@ -33,7 +33,7 @@ struct TrellisApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView()
+            SettingsView(store: bootstrap.store)
         }
     }
 }

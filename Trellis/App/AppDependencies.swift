@@ -9,6 +9,12 @@ enum AppBootstrap {
     case ready(TaskStore)
     case failed(message: String, storeURL: URL)
 
+    /// The store when ready; nil after a launch failure.
+    var store: TaskStore? {
+        if case .ready(let store) = self { return store }
+        return nil
+    }
+
     /// Never deletes, moves or recreates an existing store file.
     @MainActor
     static func make(
