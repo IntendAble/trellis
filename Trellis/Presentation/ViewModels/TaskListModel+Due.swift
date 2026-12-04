@@ -35,6 +35,15 @@ extension TaskListModel {
         if due != nil, store.tree.task(id)?.due == due { onDueDateSet?() }
     }
 
+    /// Selects a task and expands its ancestors so its row is visible (a reminder was clicked).
+    func reveal(_ id: UUID) {
+        guard store.tree.task(id) != nil else { return }
+        for ancestor in store.tree.ancestors(of: id) {
+            setExpanded(ancestor.id, true)
+        }
+        select(id)
+    }
+
     func openDueEditor(_ id: UUID) {
         guard store.tree.task(id) != nil else { return }
         commitOpenEditors()

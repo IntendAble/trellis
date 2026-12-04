@@ -31,10 +31,16 @@ enum AppBootstrap {
         }
     }
 
+    /// True when the app is hosting unit tests. The test host shares the app's bundle id, so it must never touch
+    /// real data or the real pending notifications.
+    static var isTestHost: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
     /// The bootstrap for the running app. Hosted unit tests get a throwaway store so they never touch real data.
     @MainActor
     static func forCurrentProcess() -> AppBootstrap {
-        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil else { return make() }
+        guard isTestHost else { return make() }
         let scratch = FileManager.default.temporaryDirectory
             .appendingPathComponent("TrellisTestHost-\(UUID().uuidString)")
             .appendingPathComponent("Trellis.store")
