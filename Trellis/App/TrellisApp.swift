@@ -6,6 +6,8 @@ struct TrellisApp: App {
     private let bootstrap: AppBootstrap
     /// Owned by the app so selection, expansion and undo survive closing the popover.
     private let listModel: TaskListModel?
+    /// Refreshes day-relative values (the menu bar count) at midnight, on clock changes and after wake.
+    private let clock = DayClock(workspaceCenter: NSWorkspace.shared.notificationCenter)
 
     init() {
         let bootstrap = AppBootstrap.forCurrentProcess()
@@ -21,8 +23,7 @@ struct TrellisApp: App {
         MenuBarExtra {
             MenuBarContent(bootstrap: bootstrap, listModel: listModel)
         } label: {
-            Image("MenuBarIcon")
-                .accessibilityLabel("Trellis")
+            MenuBarLabel(store: bootstrap.store, clock: clock, defaults: bootstrap.store?.defaults ?? .standard)
                 .task {
                     guard case .ready(let store) = bootstrap else { return }
                     appDelegate.store = store

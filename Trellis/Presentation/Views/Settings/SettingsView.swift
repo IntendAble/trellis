@@ -1,14 +1,13 @@
 import SwiftUI
 
-/// Settings window. General settings arrive in the settings milestone (M9).
+/// Settings window. More general settings arrive in the settings milestone.
 struct SettingsView: View {
     /// Nil when the task data couldn't be opened.
     let store: TaskStore?
 
     var body: some View {
         TabView {
-            Text("General settings arrive in a later milestone.")
-                .padding()
+            GeneralSettingsView(defaults: store?.defaults ?? .standard)
                 .tabItem { Label("General", systemImage: "gearshape") }
             Group {
                 if let store {
