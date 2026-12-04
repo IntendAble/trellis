@@ -160,27 +160,30 @@ Terms:
 ### BC-CAT-2 Create, rename, change icon or color, reorder
 
 - **Behavior:** names are normalized like titles and must be unique ignoring case. New categories go last. Reordering renumbers `sortIndex` `0…n-1`. Every change bumps that category's `updatedAt`.
-- **Failure:** empty name → `emptyTitle`; duplicate name → `duplicateCategoryName`; unknown id → `categoryNotFound`. Nothing changes.
-- **Tests:** `test_catalog_addDuplicateNameCaseInsensitive_throws`, `test_catalog_renameAndReorder_renumbersSortIndex`, `test_categories_applyAndFetch_preserveOrder`.
+- **UI:** Settings → Categories. "+" adds "New category" (then "New category 2", "New category 3", …) at the end with the `tag` symbol and the next colour. Names are edited in place and saved on Return or when the field loses focus. Colour and icon are chosen from popovers (12 Finder-style circles; 40 curated symbols). Rows reorder by drag.
+- **Failure:** empty name → `emptyTitle`; duplicate name → `duplicateCategoryName`; unknown id → `categoryNotFound`. Nothing changes. In Settings the name field reverts and the tab shows "Category names can't be empty." or "A category with this name already exists."; the popover's error banner is not used.
+- **Tests:** `test_catalog_addDuplicateNameCaseInsensitive_throws`, `test_catalog_renameAndReorder_renumbersSortIndex`, `test_categories_applyAndFetch_preserveOrder`, `test_add_twice_namesAreUnique`, `test_rename_duplicateIgnoringCase_refusedWithMessage`, `test_rename_whitespace_refusedWithMessage`, `test_move_onMoveSemantics_renumbers`, `test_setColorAndSymbol_update`.
 
 ### BC-CAT-3 Assign a category
 
-- **Behavior:** every task, nested or not, has its own optional category. Subtasks never inherit their parent's category.
-- **Tests:** `test_parentAndChild_canHaveDifferentCategories`.
+- **Behavior:** every task, nested or not, has its own optional category. Subtasks never inherit their parent's category. Set from the row's context menu (Category ▸, "No category" first) or the details bar under the notes box. A row shows a 7-pt dot in the category colour right after its title (Finder-style); a task whose category no longer exists shows no dot.
+- **Tests:** `test_parentAndChild_canHaveDifferentCategories`, `test_setCategory_childKeepsOwnCategory`, `test_setCategory_nilClearsAssignment`, `test_categoryFor_missingCategory_returnsNil`, `test_categoryMenuItems_noneFirstThenCatalogOrder`.
 
 ### BC-CAT-4 Delete a category
 
 - **Preconditions:** the user confirms "Delete "‹name›"? N tasks will become uncategorized." (no dialog text about tasks when N = 0).
 - **Behavior:** the category is removed; every task assigned to it — including hidden and completed tasks — becomes uncategorized. No task is deleted.
 - **Persistence:** the category deletion and all task updates happen in one transaction.
-- **Tests:** `test_clearCategory_unassignsAllIncludingHiddenAndCompleted`, `test_deleteCategory_clearsAssignmentsAtomically`, `test_deleteCategory_clearsTasksInOneRepositoryCall`.
+- **UI:** Settings → Categories, "−" with a category selected; a confirmation dialog with "Delete" and "Cancel". Undo (⌘Z in the popover) restores the category and its assignments.
+- **Tests:** `test_clearCategory_unassignsAllIncludingHiddenAndCompleted`, `test_deleteCategory_clearsAssignmentsAtomically`, `test_deleteCategory_clearsTasksInOneRepositoryCall`, `test_assignedTaskCount_includesHiddenAndCompleted`, `test_delete_uncategorizesTasks_andUndoRestores`.
 
 ## 7. Priority
 
 ### BC-PRI-1 Priority levels
 
 - **Behavior:** None (default), Low, Medium, High, Urgent. Changing priority affects only that task. Indicators appear only for Low and above, Urgent most prominent.
-- **Tests:** `test_setPriority_changesOnlyThatTask`; indicator rendering: UI plan.
+- **UI:** set from the context menu (Priority ▸, Urgent first) or the details bar under the notes box. Setting the current value records no undo step.
+- **Tests:** `test_setPriority_changesOnlyThatTask`, `test_setPriority_changesOnlyThatTaskAndIsUndoable`, `test_setPriority_sameValue_recordsNoUndoStep`, `test_priorityMenuOrder_urgentFirst`, `test_prioritySymbol_matchesDesignSystem`, `test_priorityLabel_namesLevel`, `test_accessibilityValue_includesPriorityAndCategory`.
 
 ### BC-PRI-2 Priority sort order
 

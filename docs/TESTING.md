@@ -48,6 +48,10 @@ Run on the latest macOS available, and on macOS 14 when a machine is available.
 | ML-10 | Delete a task with subtasks (⌫, ⌘⌫ or context menu "Delete…"); press Cancel; delete again and press Delete; press ⌘Z | The inline bar shows the subtask count; Cancel keeps everything; Delete removes the branch; ⌘Z brings it back |
 | ML-11 | Make a change, choose "Quit Trellis" from the header menu (or ⌘Q), relaunch | The app exits; after relaunch the change is there |
 | ML-12 | Drag a root task between two others; drag a task right, under a row; drag a parent onto its own child; drag a 3-level branch under a level-2 row | Reorders; nests under the row; no insertion line and nothing happens; no insertion line and nothing happens |
+| ML-13 | Right-click a subtask → Category → Work; right-click its parent → Category → Ideas | Each row shows its own dot right after the title; the child keeps Work |
+| ML-14 | Right-click → Priority → each level; open notes (⌘I) and change priority and category from the bar under the notes box | Mark changes (↓, –, orange !, red !!); None shows nothing; the notes box stays open; VoiceOver reads "High priority" |
+| ML-15 | ⌘, → Categories: press + twice, rename one to "work" (case clash), drag to reorder, change color and icon | Second add is "New category 2"; the clash shows the error and the name reverts; order, dots and icons update in the popover at once |
+| ML-16 | Delete a category used by 3 tasks (one hidden, one completed): select it, press −, confirm; open the popover; ⌘Z | Dialog says "3 tasks will become uncategorized."; dots disappear; ⌘Z restores the category and the dots |
 
 ## Render snapshots
 

@@ -19,8 +19,8 @@ Coming with the first UI milestone.
 | Menu bar popover, no Dock icon | Implemented |
 | Tasks with nested subtasks (up to 4 levels), drag and drop | Implemented |
 | Independent completion with parent progress | Implemented |
-| Categories (name, icon, color, order) | Planned |
-| Five priority levels | Planned |
+| Categories (name, icon, color, order) | Implemented (filtering by category arrives with search and filters) |
+| Five priority levels | Implemented (sorting by priority arrives with search and filters) |
 | Pinned tasks section | Planned |
 | Hidden tasks area | Planned |
 | Search, filtering and sorting | Planned |

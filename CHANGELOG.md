@@ -19,3 +19,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Indent and outdent (Tab, Shift+Tab), reorder and nest by drag and drop, full keyboard navigation.
 - Delete with an inline confirmation for tasks with subtasks; undo and redo (⌘Z, ⌘⇧Z).
 - Header menu with Settings… and Quit Trellis; quitting waits for any pending save.
+- Priorities (Low, Medium, High, Urgent) and categories on any task, set from the context menu or under the notes box; rows show a priority mark and a Finder-style category dot.
+- Settings → Categories: add, rename, reorder, color and icon; deleting asks first and leaves tasks uncategorized, with undo.

@@ -224,10 +224,10 @@ Every component below lives in `Trellis/Presentation/Components/` and reads toke
 
 ### Task row
 
-- **Anatomy:** disclosure triangle (parents only, otherwise spacer) · checkbox · title · trailing marks (priority mark, category dot, progress ring when collapsed).
+- **Anatomy:** disclosure triangle (parents only, otherwise spacer) · checkbox · title · category dot (right after the title, Finder-style) · trailing marks (priority mark, notes icon, progress ring when collapsed; M6 adds the due date label before the notes icon).
 - **States:** default; hover (subtle `.quaternary` fill); selected (`accent` highlight, radius 6); editing (title becomes a text field); completed (strikethrough, `inkMuted`); context-only (`inkMuted`, checkbox disabled, not selectable); drop target (accent insertion line, indented to the target level; forbidden drop shows no line and a "not allowed" cursor).
 - **Keyboard:** see §7.
-- **Accessibility:** label = title; value = "Completed" / "Not completed", plus "3 of 5 subtasks done" for parents, priority and category names; traits: button; custom actions for the context menu items.
+- **Accessibility:** label = title; value = "Completed" / "Not completed", then priority ("High priority") and category name, then "subtasks done: 3 of 5, level n" for parents; traits: button; custom actions for the context menu items.
 
 ### Nested task row
 
@@ -243,7 +243,7 @@ None → nothing. Low → `arrow.down` in `inkMuted`. Medium → `minus` in `ink
 
 ### Category indicator
 
-A 7-pt dot in the category color after the title. In chips and menus: SF Symbol tinted with the category color + name.
+A 7-pt dot in the category color directly after the title, like a Finder tag; at 50% opacity on completed and context-only rows. In menus (Category ▸, details bar): a non-template 10-pt dot bitmap + name, because menus draw SF Symbols and SwiftUI shapes as monochrome templates. Finder's inline row of circles in the context menu was not tried (menus can't be checked offscreen); revisit after hand testing. In Settings: color chosen from a popover of 12 circles, icon from a popover grid of 40 curated symbols.
 
 ### Pinned section
 
@@ -266,7 +266,7 @@ Centered `.callout` text in `inkMuted`, one sentence of direction, optional sing
 Right-clicking a row selects it first. Order: Add subtask · Edit · Notes · Priority ▸ · Category ▸ · Pin / Unpin · Hide · Indent · Outdent · Delete… (destructive, last, separated). Items that are unavailable are disabled, not removed, so the menu keeps its shape.
 
 ### Task editor (inline)
-Opens under the row. M4 holds notes only; priority, category, pin and hide join it in M5/M6. The notes box grows with its text up to six lines, has a "Notes" placeholder, starts at the same x as the task's title (`Tokens.titleX`), and has no Done button: Escape, ⌘I, the row's notes icon, a click elsewhere, closing the popover or quitting all save and close it.
+Opens under the row. Notes box, then a details bar (`.callout`, secondary): "Priority: ‹level›" and "Category: ‹name›" borderless menus, the category's dot beside its menu. Pin and hide join it in M7. The notes box grows with its text up to six lines, has a "Notes" placeholder, starts at the same x as the task's title (`Tokens.titleX`), and has no Done button: Escape, ⌘I, the row's notes icon, a click elsewhere, closing the popover or quitting all save and close it.
 
 ### Notes indicator
 Trailing icon on the row, shown only when the task has notes: `note.text`, accent-tinted while the editor is open. Click toggles the editor. Tasks without saved notes show no icon, even while their editor is open; notes are added with ⌘I or the context menu.
