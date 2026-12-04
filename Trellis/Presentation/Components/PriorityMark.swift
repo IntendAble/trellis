@@ -5,6 +5,9 @@ import TrellisDomain
 struct PriorityMark: View {
     let priority: TaskPriority
 
+    /// Fixed width so the date column lines up whether or not a row has a mark.
+    static let width: CGFloat = 12
+
     static func symbol(for priority: TaskPriority) -> String? {
         switch priority {
         case .none: nil
@@ -35,9 +38,11 @@ struct PriorityMark: View {
 
     var body: some View {
         if let symbol = Self.symbol(for: priority) {
-            Image(systemName: symbol)
-                .font(.system(size: 11, weight: .semibold))
+            // Set as text in the due label's font so the two share a line box and sit on the same center line.
+            Text(Image(systemName: symbol))
+                .font(.caption.weight(.bold))
                 .foregroundStyle(style)
+                .frame(minWidth: Self.width)
                 .accessibilityLabel(Text(Self.label(for: priority) ?? ""))
         }
     }

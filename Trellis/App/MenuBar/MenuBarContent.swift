@@ -19,6 +19,8 @@ struct MenuBarContent: View {
             }
         }
         .frame(width: Tokens.popoverWidth)
+        // The menu bar window is translucent by default; whatever is behind it made rows hard to read.
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 
     private var header: some View {
