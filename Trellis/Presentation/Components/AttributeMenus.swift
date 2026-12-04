@@ -47,8 +47,17 @@ struct CategoryMenuContent: View {
             + categories.map { Item(id: $0.id, title: $0.name, color: $0.color) }
     }
 
+    /// The checked item: `current` when it still exists, otherwise "No category".
+    static func selection(current: UUID?, categories: [TrellisDomain.Category]) -> UUID? {
+        guard let current, categories.contains(where: { $0.id == current }) else { return nil }
+        return current
+    }
+
     var body: some View {
-        Picker("Category", selection: Binding(get: { current }, set: { onPick($0) })) {
+        Picker("Category", selection: Binding(
+            get: { Self.selection(current: current, categories: categories) },
+            set: { onPick($0) }
+        )) {
             ForEach(Self.items(categories: categories), id: \.id) { item in
                 if let color = item.color {
                     Label { Text(verbatim: item.title) } icon: { Image(nsImage: MenuDotImage.image(for: color)) }

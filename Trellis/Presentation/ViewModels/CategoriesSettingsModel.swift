@@ -9,6 +9,8 @@ import TrellisDomain
 final class CategoriesSettingsModel {
     let store: TaskStore
     private(set) var errorMessage: String?
+    /// Names being typed, not saved yet. Saved on Return, focus loss, or when Settings closes.
+    private(set) var editedNames: [UUID: String] = [:]
 
     init(store: TaskStore) {
         self.store = store
@@ -53,6 +55,28 @@ final class CategoriesSettingsModel {
     @discardableResult
     func rename(_ id: UUID, to name: String) -> Bool {
         apply { catalog, now in try catalog.rename(id, to: name, now: now) }
+    }
+
+    /// What the name field shows: the typed name, or the stored one.
+    func displayName(_ id: UUID) -> String {
+        editedNames[id] ?? store.catalog.category(id)?.name ?? ""
+    }
+
+    func editName(_ id: UUID, _ text: String) {
+        editedNames[id] = text
+    }
+
+    /// Saves the typed name. Either way the field then shows the stored name (reverted when refused).
+    @discardableResult
+    func commitName(_ id: UUID) -> Bool {
+        guard let text = editedNames.removeValue(forKey: id) else { return true }
+        guard text != store.catalog.category(id)?.name else { return true }
+        return rename(id, to: text)
+    }
+
+    /// Called when Settings closes, so typed names are never lost.
+    func commitPendingNames() {
+        for id in Array(editedNames.keys) { commitName(id) }
     }
 
     func setSymbol(_ id: UUID, _ symbol: String) {

@@ -99,4 +99,34 @@ final class CategoriesSettingsModelTests: XCTestCase {
             XCTAssertNotNil(NSImage(systemSymbolName: name, accessibilityDescription: nil), name)
         }
     }
+
+    func test_commitPendingNames_savesTypedNamesWhenSettingsClose() async throws {
+        let fixture = await StoreFixture()
+        let model = CategoriesSettingsModel(store: fixture.store)
+        let work = try XCTUnwrap(model.categories.first { $0.name == "Work" })
+        model.editName(work.id, "Office")
+        XCTAssertEqual(model.displayName(work.id), "Office")
+        model.commitPendingNames()
+        XCTAssertEqual(fixture.store.catalog.category(work.id)?.name, "Office")
+        XCTAssertTrue(model.editedNames.isEmpty)
+    }
+
+    func test_commitName_refused_revertsField() async throws {
+        let fixture = await StoreFixture()
+        let model = CategoriesSettingsModel(store: fixture.store)
+        let personal = try XCTUnwrap(model.categories.first { $0.name == "Personal" })
+        model.editName(personal.id, "work")
+        XCTAssertFalse(model.commitName(personal.id))
+        XCTAssertEqual(model.displayName(personal.id), "Personal")
+        XCTAssertEqual(model.errorMessage, "A category with this name already exists.")
+    }
+
+    func test_commitName_normalizesToSame_showsStoredName() async throws {
+        let fixture = await StoreFixture()
+        let model = CategoriesSettingsModel(store: fixture.store)
+        let work = try XCTUnwrap(model.categories.first { $0.name == "Work" })
+        model.editName(work.id, "  Work ")
+        XCTAssertTrue(model.commitName(work.id))
+        XCTAssertEqual(model.displayName(work.id), "Work")
+    }
 }

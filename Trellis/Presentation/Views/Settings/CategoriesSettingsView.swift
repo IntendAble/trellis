@@ -45,6 +45,8 @@ struct CategoriesSettingsView: View {
             }
         }
         .padding(Tokens.space4)
+        // Closing the window or switching tabs may not end editing; keep what was typed.
+        .onDisappear { model.commitPendingNames() }
         .confirmationDialog(
             pendingDelete.map { Text("Delete \"\($0.name)\"?") } ?? Text(""),
             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
@@ -68,7 +70,6 @@ struct CategoriesSettingsView: View {
 private struct CategorySettingsRow: View {
     let category: TrellisDomain.Category
     let model: CategoriesSettingsModel
-    @State private var name = ""
     @State private var showsColors = false
     @State private var showsSymbols = false
     @FocusState private var nameFocused: Bool
@@ -106,19 +107,14 @@ private struct CategorySettingsRow: View {
                 }
             }
 
-            TextField("Name", text: $name)
-                .textFieldStyle(.plain)
-                .focused($nameFocused)
-                .onSubmit(commit)
-                .onChange(of: nameFocused) { _, focused in if !focused { commit() } }
+            TextField("Name", text: Binding(
+                get: { model.displayName(category.id) },
+                set: { model.editName(category.id, $0) }
+            ))
+            .textFieldStyle(.plain)
+            .focused($nameFocused)
+            .onSubmit { model.commitName(category.id) }
+            .onChange(of: nameFocused) { _, focused in if !focused { model.commitName(category.id) } }
         }
-        .onAppear { name = category.name }
-        .onChange(of: category.name) { _, stored in name = stored }
-    }
-
-    /// Saves the name, or puts the stored name back when it was refused.
-    private func commit() {
-        guard name != category.name else { return }
-        if !model.rename(category.id, to: name) { name = category.name }
     }
 }

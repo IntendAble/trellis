@@ -160,14 +160,14 @@ Terms:
 ### BC-CAT-2 Create, rename, change icon or color, reorder
 
 - **Behavior:** names are normalized like titles and must be unique ignoring case. New categories go last. Reordering renumbers `sortIndex` `0…n-1`. Every change bumps that category's `updatedAt`.
-- **UI:** Settings → Categories. "+" adds "New category" (then "New category 2", "New category 3", …) at the end with the `tag` symbol and the next colour. Names are edited in place and saved on Return or when the field loses focus. Colour and icon are chosen from popovers (12 Finder-style circles; 40 curated symbols). Rows reorder by drag.
+- **UI:** Settings → Categories. "+" adds "New category" (then "New category 2", "New category 3", …) at the end with the `tag` symbol and the next colour. Names are edited in place and saved on Return, when the field loses focus, or when Settings closes; the field then shows the stored (normalized) name. Colour and icon are chosen from popovers (12 Finder-style circles; 40 curated symbols). Rows reorder by drag.
 - **Failure:** empty name → `emptyTitle`; duplicate name → `duplicateCategoryName`; unknown id → `categoryNotFound`. Nothing changes. In Settings the name field reverts and the tab shows "Category names can't be empty." or "A category with this name already exists."; the popover's error banner is not used.
-- **Tests:** `test_catalog_addDuplicateNameCaseInsensitive_throws`, `test_catalog_renameAndReorder_renumbersSortIndex`, `test_categories_applyAndFetch_preserveOrder`, `test_add_twice_namesAreUnique`, `test_rename_duplicateIgnoringCase_refusedWithMessage`, `test_rename_whitespace_refusedWithMessage`, `test_move_onMoveSemantics_renumbers`, `test_setColorAndSymbol_update`.
+- **Tests:** `test_catalog_addDuplicateNameCaseInsensitive_throws`, `test_catalog_renameAndReorder_renumbersSortIndex`, `test_categories_applyAndFetch_preserveOrder`, `test_add_twice_namesAreUnique`, `test_rename_duplicateIgnoringCase_refusedWithMessage`, `test_rename_whitespace_refusedWithMessage`, `test_move_onMoveSemantics_renumbers`, `test_setColorAndSymbol_update`, `test_commitPendingNames_savesTypedNamesWhenSettingsClose`, `test_commitName_refused_revertsField`, `test_commitName_normalizesToSame_showsStoredName`.
 
 ### BC-CAT-3 Assign a category
 
-- **Behavior:** every task, nested or not, has its own optional category. Subtasks never inherit their parent's category. Set from the row's context menu (Category ▸, "No category" first) or the details bar under the notes box. A row shows a 7-pt dot in the category colour right after its title (Finder-style); a task whose category no longer exists shows no dot.
-- **Tests:** `test_parentAndChild_canHaveDifferentCategories`, `test_setCategory_childKeepsOwnCategory`, `test_setCategory_nilClearsAssignment`, `test_categoryFor_missingCategory_returnsNil`, `test_categoryMenuItems_noneFirstThenCatalogOrder`.
+- **Behavior:** every task, nested or not, has its own optional category. Subtasks never inherit their parent's category. Set from the row's context menu (Category ▸, "No category" first) or the details bar under the notes box. A row shows a 7-pt dot in the category colour right after its title (Finder-style); a task whose category no longer exists shows no dot and its menus check "No category". **Open item:** on context-only rows (dimmed ancestors shown under filters or with "Hide" completed tasks) this change must be refused, like completion; no context rows exist before M8/M9, so the guard and its test land with whichever comes first.
+- **Tests:** `test_parentAndChild_canHaveDifferentCategories`, `test_setCategory_childKeepsOwnCategory`, `test_setCategory_nilClearsAssignment`, `test_categoryFor_missingCategory_returnsNil`, `test_categoryMenuItems_noneFirstThenCatalogOrder`, `test_categoryMenuSelection_missingCategory_isNoCategory`.
 
 ### BC-CAT-4 Delete a category
 
@@ -182,7 +182,7 @@ Terms:
 ### BC-PRI-1 Priority levels
 
 - **Behavior:** None (default), Low, Medium, High, Urgent. Changing priority affects only that task. Indicators appear only for Low and above, Urgent most prominent.
-- **UI:** set from the context menu (Priority ▸, Urgent first) or the details bar under the notes box. Setting the current value records no undo step.
+- **UI:** set from the context menu (Priority ▸, Urgent first) or the details bar under the notes box. Setting the current value records no undo step. **Open item:** on context-only rows (dimmed ancestors shown under filters or with "Hide" completed tasks) this change must be refused, like completion; no context rows exist before M8/M9, so the guard and its test land with whichever comes first.
 - **Tests:** `test_setPriority_changesOnlyThatTask`, `test_setPriority_changesOnlyThatTaskAndIsUndoable`, `test_setPriority_sameValue_recordsNoUndoStep`, `test_priorityMenuOrder_urgentFirst`, `test_prioritySymbol_matchesDesignSystem`, `test_priorityLabel_namesLevel`, `test_accessibilityValue_includesPriorityAndCategory`.
 
 ### BC-PRI-2 Priority sort order

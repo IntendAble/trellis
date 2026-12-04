@@ -79,4 +79,12 @@ final class TaskListAttributeTests: XCTestCase {
     func test_priorityMenuOrder_urgentFirst() {
         XCTAssertEqual(PriorityMenuContent.order, [.urgent, .high, .medium, .low, .none])
     }
+
+    func test_categoryMenuSelection_missingCategory_isNoCategory() async throws {
+        let fixture = await StoreFixture()
+        let catalog = fixture.store.catalog.ordered
+        XCTAssertNil(CategoryMenuContent.selection(current: UUID(), categories: catalog))
+        XCTAssertNil(CategoryMenuContent.selection(current: nil, categories: catalog))
+        XCTAssertEqual(CategoryMenuContent.selection(current: catalog[1].id, categories: catalog), catalog[1].id)
+    }
 }
