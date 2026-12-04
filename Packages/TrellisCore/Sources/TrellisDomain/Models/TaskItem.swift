@@ -16,6 +16,8 @@ public struct TaskItem: Identifiable, Sendable, Equatable, Hashable {
     public var pinnedAt: Date?
     /// Non-nil when this task itself is hidden (not via an ancestor).
     public var hiddenAt: Date?
+    /// Optional due date; never inherited by subtasks.
+    public var due: DueDate?
     public let createdAt: Date
     public var updatedAt: Date
 
@@ -31,6 +33,7 @@ public struct TaskItem: Identifiable, Sendable, Equatable, Hashable {
         sortIndex: Int = 0,
         pinnedAt: Date? = nil,
         hiddenAt: Date? = nil,
+        due: DueDate? = nil,
         createdAt: Date,
         updatedAt: Date
     ) {
@@ -45,6 +48,7 @@ public struct TaskItem: Identifiable, Sendable, Equatable, Hashable {
         self.sortIndex = sortIndex
         self.pinnedAt = pinnedAt
         self.hiddenAt = hiddenAt
+        self.due = due
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
