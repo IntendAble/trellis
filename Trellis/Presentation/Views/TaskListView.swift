@@ -104,6 +104,9 @@ struct TaskListView: View {
         .onChange(of: model.focusTarget, initial: true) { _, target in
             applyFocus(target)
         }
+        .onChange(of: model.listFocusRequest) { _, _ in
+            applyFocus(model.focusTarget)
+        }
         .onAppear(perform: installRightClickSelection)
         .onDisappear(perform: removeRightClickSelection)
         .onChange(of: focus) { _, newFocus in
@@ -196,9 +199,11 @@ struct TaskListView: View {
         Menu("Priority") {
             PriorityMenuContent(current: row.task.priority) { model.setPriority(row.id, $0) }
         }
+        .disabled(row.isContextOnly)
         Menu("Category") {
             CategoryMenuContent(categories: model.categories, current: row.task.categoryID) { model.setCategory(row.id, $0) }
         }
+        .disabled(row.isContextOnly)
         Button("Due date…") { model.openDueEditor(row.id) }
             .disabled(row.isContextOnly)
         Button(row.task.isPinned ? "Unpin" : "Pin") { model.setPinned(row.id, !row.task.isPinned) }
@@ -281,7 +286,7 @@ private struct OutlineDropDelegate: DropDelegate {
     @Binding var indicator: DropIndicator?
 
     func validateDrop(info: DropInfo) -> Bool {
-        draggingID != nil && model.query.allowsStructuralEdits
+        draggingID != nil && model.allowsStructuralEdits
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
@@ -308,7 +313,7 @@ private struct OutlineDropDelegate: DropDelegate {
     }
 
     private func resolve(_ info: DropInfo) -> (target: DropTarget, indicator: DropIndicator)? {
-        guard let id = draggingID, model.query.allowsStructuralEdits else { return nil }
+        guard let id = draggingID, model.allowsStructuralEdits else { return nil }
         let location = info.location
         let gap = DropGeometry.gap(forY: location.y, frames: rowFrames, rowCount: rows.count)
         let proposedDepth = 1 + Int(max(0, location.x - Tokens.rowLeading) / Tokens.indent)

@@ -53,6 +53,7 @@ extension TaskListModel {
 
     /// Shows the Hidden tasks area in place of the list. Typed text is kept.
     func showHidden() {
+        clearSearch()
         commitOpenEditors()
         dueEditorID = nil
         isShowingHidden = true
@@ -60,6 +61,7 @@ extension TaskListModel {
 
     /// Leaves the Hidden tasks area; a delete confirmation started there is dropped with it.
     func showList() {
+        clearSearch()
         cancelDelete()
         isShowingHidden = false
     }

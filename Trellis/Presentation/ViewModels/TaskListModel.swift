@@ -62,6 +62,8 @@ final class TaskListModel {
     var notice: String?
     /// Bumped by ⌘F; the search field takes focus when it changes.
     var searchFocusRequest = 0
+    /// Bumped when the search field hands focus back to the list.
+    var listFocusRequest = 0
 
     init(store: TaskStore, expansion: ExpansionStore) {
         self.store = store

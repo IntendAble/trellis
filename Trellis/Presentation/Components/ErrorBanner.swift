@@ -3,14 +3,16 @@ import SwiftUI
 /// Slim message under the header. Dismisses itself after 6 seconds unless the pointer is over it.
 struct ErrorBanner: View {
     let message: String
+    var symbol = "exclamationmark.triangle.fill"
+    var tint: Color = .orange
     let onDismiss: () -> Void
 
     @State private var isHovering = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Tokens.space2) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
+            Image(systemName: symbol)
+                .foregroundStyle(tint)
                 .accessibilityHidden(true)
             Text(message)
                 .font(.callout)
@@ -25,7 +27,7 @@ struct ErrorBanner: View {
         }
         .padding(.horizontal, Tokens.space3)
         .padding(.vertical, Tokens.space2)
-        .background(Color.orange.opacity(0.1))
+        .background(tint.opacity(0.1))
         .onHover { isHovering = $0 }
         .task(id: message) {
             repeat {

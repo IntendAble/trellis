@@ -181,7 +181,15 @@ final class TaskListFilterTests: XCTestCase {
         XCTAssertEqual(model.searchResults.map(\.id), [invoice])
         XCTAssertEqual(model.searchResults.first?.breadcrumb, ["Work"])
         model.showHidden()
+        XCTAssertFalse(model.isSearching, "switching areas starts a fresh search")
+        model.updateSearch("invoice")
         XCTAssertEqual(model.searchResults.map(\.id), [hidden])
+        XCTAssertTrue(model.handle(.escape, textFieldFocused: false))
+        XCTAssertFalse(model.isSearching)
+        XCTAssertTrue(model.isShowingHidden, "the first Escape only clears the search")
+        model.updateSearch("invoice")
+        model.showList()
+        XCTAssertFalse(model.isSearching)
     }
 
     func test_clearSearch_restoresPreviousSelection() async {

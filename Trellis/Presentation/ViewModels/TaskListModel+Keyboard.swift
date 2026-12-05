@@ -110,7 +110,13 @@ extension TaskListModel {
     private func handleInHiddenArea(_ command: KeyCommand) -> Bool {
         switch command {
         case .escape:
-            if pendingDelete != nil { cancelDelete() } else { showList() }
+            if pendingDelete != nil {
+                cancelDelete()
+            } else if isSearching {
+                clearSearch()
+            } else {
+                showList()
+            }
         case .returnKey where pendingDelete != nil:
             confirmDelete()
         case .newTask:

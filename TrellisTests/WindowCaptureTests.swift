@@ -235,3 +235,48 @@ extension WindowCaptureTests {
         _ = try Self.capture("window-hidden-empty", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
     }
 }
+
+extension WindowCaptureTests {
+    /// Search field, filter chips and menu, the due chip, filtered list with context rows, search results,
+    /// the empty filter result and the rearrange hint.
+    func test_capture_searchAndFilters() async throws {
+        let fixture = await StoreFixture()
+        let catalog = fixture.store.catalog.ordered
+        let work = try XCTUnwrap(catalog.first { $0.name == "Work" })
+        let now = fixture.store.currentDate()
+        let launch = await fixture.add("Launch website")
+        let copy = await fixture.add("Write the landing page copy", under: launch)
+        let invoice = await fixture.add("Send invoice", under: launch)
+        let rent = await fixture.add("Pay rent")
+        await fixture.add("Plan weekend")
+        fixture.store.mutateTasks { tree, t in
+            try tree.setCategory(copy, work.id, now: t)
+            try tree.setCategory(invoice, work.id, now: t)
+            try tree.setNotes(rent, "Invoice from the landlord", now: t)
+            try tree.setDue(rent, .moment(now.addingTimeInterval(-3_600)), now: t)
+            try tree.setDue(invoice, .moment(now.addingTimeInterval(3_600)), now: t)
+        }
+        let model = fixture.makeModel()
+        model.setExpanded(launch, true)
+        for scheme in [ColorScheme.dark, .light] {
+            _ = try Self.capture("window-filters-none", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
+        }
+        model.setCategoryFilter(.category(work.id))
+        _ = try Self.capture("window-filters-work", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
+        model.setMinimumPriority(.urgent)
+        _ = try Self.capture("window-filters-empty", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
+        model.clearFilters()
+        model.setSort(.alphabetical)
+        model.select(rent)
+        _ = model.handle(.tab, textFieldFocused: false)
+        _ = try Self.capture("window-filters-hint", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
+        model.setSort(.custom)
+        model.updateSearch("invoice")
+        model.moveSearchHighlight(by: 1)
+        for scheme in [ColorScheme.dark, .light] {
+            _ = try Self.capture("window-search", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
+        }
+        model.updateSearch("zebra")
+        _ = try Self.capture("window-search-none", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
+    }
+}
