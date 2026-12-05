@@ -66,8 +66,8 @@ final class TaskListModel {
     var listFocusRequest = 0
     /// The search field has keyboard focus (set by `SearchField`).
     var isSearchFieldFocused = false
-    /// Settings → General → Completed tasks; the popover keeps it in sync with the setting.
-    var completedDisplay: CompletedDisplay
+    /// Settings → General → Completed tasks; kept in sync by `syncSettings()`.
+    private(set) var completedDisplay: CompletedDisplay
     /// The footer's "N completed" shows completed tasks in Hide mode until the popover closes.
     private(set) var revealCompleted = false
 
@@ -263,6 +263,22 @@ final class TaskListModel {
     /// Completed tasks left out by the Hide setting ("N completed" in the footer); 0 when nothing is left out.
     var hiddenCompletedCount: Int {
         store.tree.hiddenCompletedCount(query)
+    }
+
+    /// Re-reads settings changed in the Settings window (called when the popover appears and when they change).
+    func syncSettings() {
+        let display = store.defaults.string(forKey: SettingsKeys.completedDisplay)
+            .flatMap(CompletedDisplay.init(rawValue:)) ?? .showInPlace
+        setCompletedDisplay(display)
+    }
+
+    /// Switching the setting ends a "N completed" reveal.
+    func setCompletedDisplay(_ display: CompletedDisplay) {
+        guard display != completedDisplay else { return }
+        changeKeepingSelection {
+            completedDisplay = display
+            revealCompleted = false
+        }
     }
 
     /// "N completed": shows or again leaves out completed tasks (Hide mode) until the popover closes.

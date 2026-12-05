@@ -16,18 +16,18 @@ struct ShortcutsSettingsView: View {
             Shortcut(keys: "Space", action: "Complete or reopen"),
             Shortcut(keys: "⌘I", action: "Notes"),
             Shortcut(keys: "⌘D", action: "Due date"),
-            Shortcut(keys: "⌫ or ⌘⌫", action: "Delete"),
+            Shortcut(keys: "⌫, ⌘⌫ or ⌦", action: "Delete (Return confirms a task with subtasks)"),
             Shortcut(keys: "⌘Z / ⇧⌘Z", action: "Undo / redo"),
         ]),
         ("Moving around", [
             Shortcut(keys: "↑ ↓", action: "Select the previous or next task"),
             Shortcut(keys: "← →", action: "Collapse or expand; ← on a subtask selects its parent"),
-            Shortcut(keys: "Tab / ⇧Tab", action: "Indent / outdent"),
-            Shortcut(keys: "⇧↑ ⇧↓", action: "Move up or down among siblings"),
+            Shortcut(keys: "Tab / ⇧Tab", action: "Indent / outdent (Custom order, no filters)"),
+            Shortcut(keys: "⇧↑ ⇧↓", action: "Move among siblings (Custom order, no filters)"),
         ]),
         ("Search and app", [
             Shortcut(keys: "⌘F", action: "Search"),
-            Shortcut(keys: "Escape", action: "Close what's open, clear the search, then close the popover"),
+            Shortcut(keys: "Escape", action: "Close what's open, clear the search, leave Hidden tasks, then close the popover"),
             Shortcut(keys: "⌘,", action: "Settings"),
             Shortcut(keys: "⌘Q", action: "Quit Trellis"),
         ]),
@@ -35,6 +35,8 @@ struct ShortcutsSettingsView: View {
 
     var body: some View {
         Form {
+            Text("Task keys work while the list has focus, not while you're typing.")
+                .foregroundStyle(.secondary)
             ForEach(Array(Self.sections.enumerated()), id: \.offset) { _, section in
                 Section(section.title) {
                     ForEach(section.items) { shortcut in

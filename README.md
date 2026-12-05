@@ -27,7 +27,7 @@ Coming with the first UI milestone.
 | Hidden tasks area | Done |
 | Search, filtering and sorting | Done |
 | Undo and redo | Implemented |
-| Keyboard shortcuts | Implemented (search shortcut arrives with search) |
+| Keyboard shortcuts (reference in Settings → Shortcuts) | Done |
 | Settings: appearance, completed tasks, open at login, default sort, category colour, menu bar count, categories, notifications, shortcuts, about | Done |
 
 The full scope and what comes later live in [docs/ROADMAP.md](docs/ROADMAP.md).

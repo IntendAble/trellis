@@ -34,7 +34,7 @@ final class SettingsTests: XCTestCase {
         }
         let model = fixture.makeModel()
         model.setExpanded(parent, true)
-        model.completedDisplay = .hide
+        model.setCompletedDisplay(.hide)
         XCTAssertEqual(model.rows.map(\.id), [open, parent, child])
         XCTAssertEqual(model.rows.first { $0.id == parent }?.isContextOnly, true)
         XCTAssertEqual(model.hiddenCompletedCount, 1, "Parent done stays on screen for its open child")
@@ -60,7 +60,7 @@ final class SettingsTests: XCTestCase {
         let a = await fixture.add("A")
         let b = await fixture.add("B")
         let model = fixture.makeModel()
-        model.completedDisplay = .hide
+        model.setCompletedDisplay(.hide)
         model.select(a)
         _ = model.handle(.space, textFieldFocused: false)
         XCTAssertEqual(model.selection, b)
@@ -76,10 +76,59 @@ final class SettingsTests: XCTestCase {
             try tree.setCompleted(done, true, now: now)
         }
         let model = fixture.makeModel()
-        model.completedDisplay = .hide
+        model.setCompletedDisplay(.hide)
         XCTAssertEqual(model.pinnedRows.map(\.id), [open])
         model.toggleRevealCompleted()
         XCTAssertEqual(Set(model.pinnedRows.map(\.id)), [done, open])
+    }
+
+    func test_completedHide_newTaskCompletedLeavesListAndMovesSelection() async {
+        let fixture = await StoreFixture()
+        let other = await fixture.add("Other")
+        let model = fixture.makeModel()
+        model.setCompletedDisplay(.hide)
+        model.beginRootDraft()
+        model.updateDraft("Buy milk")
+        model.finishDraft()
+        let milk = model.selection
+        _ = model.handle(.space, textFieldFocused: false)
+        XCTAssertFalse(model.rows.contains { $0.id == milk })
+        XCTAssertEqual(model.selection, other)
+        XCTAssertEqual(model.hiddenCompletedCount, 1)
+    }
+
+    func test_completedHide_completionFilterOverridesForPinned() async {
+        let fixture = await StoreFixture()
+        let done = await fixture.add("Done")
+        fixture.store.mutateTasks { tree, now in
+            try tree.setPinned(done, true, now: now)
+            try tree.setCompleted(done, true, now: now)
+        }
+        let model = fixture.makeModel()
+        model.setCompletedDisplay(.hide)
+        model.setCompletionFilter(.completed)
+        XCTAssertEqual(model.pinnedRows.map(\.id), [done])
+    }
+
+    func test_changingCompletedDisplay_endsReveal() async {
+        let fixture = await StoreFixture()
+        let model = fixture.makeModel()
+        model.setCompletedDisplay(.hide)
+        model.toggleRevealCompleted()
+        model.setCompletedDisplay(.showInPlace)
+        model.setCompletedDisplay(.hide)
+        XCTAssertFalse(model.revealCompleted)
+    }
+
+    func test_syncSettings_picksUpChangeMadeInSettingsWindow() async {
+        let fixture = await StoreFixture()
+        let done = await fixture.add("Done")
+        fixture.store.mutateTasks { tree, now in try tree.setCompleted(done, true, now: now) }
+        let model = fixture.makeModel()
+        XCTAssertEqual(model.rows.map(\.id), [done])
+        fixture.defaults.set(CompletedDisplay.hide.rawValue, forKey: SettingsKeys.completedDisplay)
+        model.syncSettings()
+        XCTAssertTrue(model.rows.isEmpty)
     }
 
     func test_completedDisplay_loadsFromSettings() async {

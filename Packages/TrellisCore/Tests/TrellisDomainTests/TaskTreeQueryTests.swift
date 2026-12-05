@@ -148,6 +148,36 @@ final class TaskTreeQueryTests: XCTestCase {
         XCTAssertEqual(tree.hiddenCompletedCount(query), 1, "the parent stays on screen for its open subtask")
     }
 
+    func test_completedHide_appliesToTasksKeptVisibleThisSession() throws {
+        var tree = TaskTree(tasks: [])
+        let fresh = try tree.add("Buy milk")
+        try tree.setCompleted(fresh, true, now: t0)
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        query.alwaysVisible = [fresh]
+        XCTAssertTrue(tree.visibleRows(query).isEmpty)
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 1)
+    }
+
+    func test_hiddenCompletedCount_matchesWhatIsOffScreen() throws {
+        var tree = TaskTree(tasks: [])
+        let grand = try tree.add("Grand")
+        let parent = try tree.add("Parent", under: grand)
+        try tree.add("Open grandchild", under: parent)
+        let lonely = try tree.add("Lonely")
+        let hiddenChild = try tree.add("Hidden open child", under: lonely)
+        try tree.setCompleted(grand, true, now: t0)
+        try tree.setCompleted(parent, true, now: t0)
+        try tree.setCompleted(lonely, true, now: t0)
+        try tree.setHidden(hiddenChild, true, now: t0)
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        // grand and parent stay as context for the open grandchild; lonely's only open child is hidden.
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 1)
+        query.completion = .open
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 0, "the completion filter overrides the setting")
+    }
+
     func test_hiddenCompletedCount_countsSuppressedCompleted() throws {
         var tree = TaskTree(tasks: [])
         let p = try tree.add("P")

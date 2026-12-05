@@ -108,12 +108,9 @@ private struct ReadyContent: View {
         }
         .background { shortcuts }
         .defaultAppStorage(store.defaults)
-        .onChange(of: completedDisplayRaw, initial: true) { _, raw in
-            let display = CompletedDisplay(rawValue: raw) ?? .showInPlace
-            if model.completedDisplay != display {
-                model.changeKeepingSelection { model.completedDisplay = display }
-            }
-        }
+        // The setting can change while the popover is closed (Settings takes focus): re-read it on appear too.
+        .onChange(of: completedDisplayRaw) { _, _ in model.syncSettings() }
+        .onAppear { model.syncSettings() }
         .onDisappear { model.popoverDidClose() }
     }
 
@@ -164,7 +161,8 @@ private struct ReadyContent: View {
                 .buttonStyle(.borderless)
                 .disabled(store.loadState != .ready)
                 Spacer()
-                if !model.isShowingHidden, !model.isSearching, model.completedDisplay == .hide {
+                if !model.isShowingHidden, !model.isSearching, model.completedDisplay == .hide,
+                   model.activeFilters.completion == .any {
                     let count = model.hiddenCompletedCount
                     if model.revealCompleted {
                         Button("Hide completed") { model.toggleRevealCompleted() }

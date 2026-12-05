@@ -36,19 +36,30 @@ extension TaskTree {
         return rows
     }
 
-    /// Completed tasks left out only because of the hide setting (for the footer "N completed").
+    /// Completed tasks left out only because of the hide setting (for the footer "N completed"): those the list
+    /// would show if completed tasks were revealed but doesn't show now. Uses the same rules as `visibleRows`.
     public func hiddenCompletedCount(_ query: TaskQuery) -> Int {
         guard query.completion == .any, query.completedDisplay == .hide, !query.revealCompleted else { return 0 }
-        // A completed task with an open subtask that is shown stays on screen as context, so it isn't counted.
-        func hasShownOpenDescendant(_ id: UUID) -> Bool {
-            descendants(of: id).contains {
-                !$0.isCompleted && !isEffectivelyHidden($0.id) && passesAttributeFilters($0, query)
+        var revealed = query
+        revealed.revealCompleted = true
+        let shown = relevantIDs(query)
+        return relevantIDs(revealed).count { id in !shown.contains(id) && task(id)?.isCompleted == true }
+    }
+
+    /// Tasks the list shows for `query` with every branch expanded (matches and their ancestors as context).
+    func relevantIDs(_ query: TaskQuery) -> Set<UUID> {
+        var relevant: [UUID: Bool] = [:]
+        func isRelevant(_ id: UUID) -> Bool {
+            if let cached = relevant[id] { return cached }
+            guard let task = task(id), !task.isHidden else {
+                relevant[id] = false
+                return false
             }
+            let result = matches(task, query) || (childIDs[id] ?? []).contains(where: isRelevant)
+            relevant[id] = result
+            return result
         }
-        return tasksByID.values.count {
-            $0.isCompleted && !isEffectivelyHidden($0.id) && passesAttributeFilters($0, query)
-                && !hasShownOpenDescendant($0.id)
-        }
+        return Set(tasksByID.keys.filter(isRelevant))
     }
 
     /// Case- and accent-insensitive search over titles, notes and category names, in tree order.
@@ -71,7 +82,10 @@ extension TaskTree {
     // MARK: - Private
 
     private func matches(_ task: TaskItem, _ query: TaskQuery) -> Bool {
-        if query.alwaysVisible.contains(task.id) { return true }
+        let hiddenAsCompleted = task.isCompleted && query.completion == .any
+            && query.completedDisplay == .hide && !query.revealCompleted
+        // Tasks created this session stay visible despite filters, but Hide mode still applies once completed.
+        if query.alwaysVisible.contains(task.id) { return !hiddenAsCompleted }
         guard passesAttributeFilters(task, query) else { return false }
         switch query.completion {
         case .open:
