@@ -59,6 +59,17 @@ struct DuePopover: View {
         .padding(Tokens.space3)
         .frame(width: 260)
         .environment(\.calendar, calendar)
+        // Escape reaches a key equivalent whatever has focus (onExitCommand alone needs a focused control).
+        .background {
+            Button("Cancel") {
+                cancelled = true
+                dismiss()
+            }
+            .keyboardShortcut(.cancelAction)
+            .opacity(0)
+            .frame(width: 0, height: 0)
+            .accessibilityHidden(true)
+        }
         .onExitCommand {
             cancelled = true
             dismiss()

@@ -97,7 +97,7 @@ struct TaskListView: View {
                 guard let selection else { return }
                 proxy.scrollTo(selection)
             }
-            .onChange(of: model.scrollRequest) { _, _ in
+            .onChange(of: model.scrollRequest, initial: true) { _, _ in
                 guard let selection = model.selection else { return }
                 DispatchQueue.main.async { proxy.scrollTo(selection) }
             }
@@ -231,9 +231,9 @@ struct TaskListView: View {
     /// VoiceOver's Actions rotor offers the context menu's commands (UI_DESIGN_SYSTEM §5, Task row).
     @ViewBuilder
     private func accessibilityActions(for row: VisibleRow) -> some View {
+        Button("Edit") { model.beginEditingTitle(row.id) }
+        Button("Notes") { model.toggleNotesEditor(row.id) }
         if !row.isContextOnly {
-            Button("Edit") { model.beginEditingTitle(row.id) }
-            Button("Notes") { model.toggleNotesEditor(row.id) }
             Button("Due date") { model.openDueEditor(row.id) }
             Button(row.task.isPinned ? "Unpin" : "Pin") { model.setPinned(row.id, !row.task.isPinned) }
             Button("Hide") { model.hide(row.id) }

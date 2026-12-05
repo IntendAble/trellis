@@ -39,10 +39,12 @@ extension TaskListModel {
 
         switch command {
         case .moveUp:
-            guard let selection else { return false }
+            // Only a row on screen: the selection can sit inside a collapsed branch.
+            guard let selection = selectedRow?.id else { return false }
             moveAmongSiblings(selection, by: -1)
         case .moveDown:
-            guard let selection else { return false }
+            // Only a row on screen: the selection can sit inside a collapsed branch.
+            guard let selection = selectedRow?.id else { return false }
             moveAmongSiblings(selection, by: 1)
         case .up:
             moveSelection(by: -1)
@@ -69,16 +71,20 @@ extension TaskListModel {
             guard let row = selectedRow, !row.isContextOnly else { return false }
             toggleCompleted(row.id)
         case .tab:
-            guard let selection else { return false }
+            // Only a row on screen: the selection can sit inside a collapsed branch.
+            guard let selection = selectedRow?.id else { return false }
             indent(selection)
         case .shiftTab:
-            guard let selection else { return false }
+            // Only a row on screen: the selection can sit inside a collapsed branch.
+            guard let selection = selectedRow?.id else { return false }
             outdent(selection)
         case .returnKey:
-            guard let selection else { return false }
+            // Only a row on screen: the selection can sit inside a collapsed branch.
+            guard let selection = selectedRow?.id else { return false }
             beginEditingTitle(selection)
         case .delete:
-            guard let selection else { return false }
+            // Only a row on screen: the selection can sit inside a collapsed branch.
+            guard let selection = selectedRow?.id else { return false }
             requestDelete(selection)
         case .escape, .newTask, .newSubtask, .toggleNotes:
             return false

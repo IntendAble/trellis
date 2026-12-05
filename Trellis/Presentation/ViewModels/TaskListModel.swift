@@ -73,6 +73,8 @@ final class TaskListModel {
     /// How long a just-completed row stays in Hide mode before it leaves (0.6 s in the app; nil = at once).
     @ObservationIgnored var completionLinger: Duration?
     private(set) var lingering: Set<UUID> = []
+    /// Each completion's linger has a generation, so an older timer can't end a newer linger early.
+    @ObservationIgnored private var lingerGeneration: [UUID: Int] = [:]
     /// Bumped by each hint, so a repeated hint restarts its timer.
     private(set) var noticeToken = 0
     /// Bumped by `reveal`, so the list scrolls to the selection even when it didn't change.
@@ -318,11 +320,14 @@ final class TaskListModel {
     /// Called when the popover closes: keeps typed work, ends editing, forgets session-only visibility.
     func popoverDidClose() {
         commitOpenEditors()
-        lingering = []
         clearSearch()
         notice = nil
-        alwaysVisible = []
-        revealCompleted = false
+        // Rows kept only for this session go away; the selection mustn't stay on one of them (⌫ would act unseen).
+        changeKeepingSelection {
+            lingering = []
+            alwaysVisible = []
+            revealCompleted = false
+        }
         isShowingHidden = false
     }
 
@@ -336,9 +341,11 @@ final class TaskListModel {
         if completing, let linger = completionLinger, completedDisplay == .hide, !revealCompleted,
            activeFilters.completion == .any {
             lingering.insert(id)
+            let generation = (lingerGeneration[id] ?? 0) + 1
+            lingerGeneration[id] = generation
             Task { [weak self] in
                 try? await Task.sleep(for: linger)
-                self?.endLinger(id)
+                self?.endLinger(id, generation: generation)
             }
         }
         changeKeepingSelection {
@@ -347,8 +354,9 @@ final class TaskListModel {
     }
 
     /// The just-completed row leaves now (Hide mode); the selection moves on if it was on it.
-    private func endLinger(_ id: UUID) {
-        guard lingering.contains(id) else { return }
+    private func endLinger(_ id: UUID, generation: Int) {
+        guard lingering.contains(id), lingerGeneration[id] == generation else { return }
+        lingerGeneration[id] = nil
         changeKeepingSelection { lingering.remove(id) }
     }
 

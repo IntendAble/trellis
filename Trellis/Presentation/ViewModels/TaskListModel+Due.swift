@@ -76,10 +76,12 @@ struct DueDraft: Equatable {
             let date = calendar.dueDates.date(from: DateComponents(year: year, month: month, day: day, hour: 9)) ?? now
             return DueDraft(date: date, hasTime: false)
         case nil:
-            // The next full hour, unless that is already tomorrow (23:xx): then today, so the default day is today.
+            // The next full hour, unless that is already tomorrow (23:xx): then 23:59 today, so the default day is
+            // today and a time, if added, isn't already past.
             let hour = calendar.dateInterval(of: .hour, for: now)?.end ?? now
-            let sameDay = calendar.dueDates.isDate(hour, inSameDayAs: now)
-            return DueDraft(date: sameDay ? hour : now, hasTime: false)
+            if calendar.dueDates.isDate(hour, inSameDayAs: now) { return DueDraft(date: hour, hasTime: false) }
+            let lastMinute = calendar.dueDates.date(bySettingHour: 23, minute: 59, second: 0, of: now) ?? now
+            return DueDraft(date: lastMinute, hasTime: false)
         }
     }
 
