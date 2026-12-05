@@ -30,8 +30,11 @@ struct MenuBarContent: View {
                 .accessibilityHidden(true)
             Text("Trellis").font(.headline)
             Spacer()
-            if case .ready(let store) = bootstrap, store.loadState == .ready, let listModel, listModel.dueCount > 0 {
-                DueChip(model: listModel)
+            if case .ready(let store) = bootstrap, store.loadState == .ready, let listModel {
+                let count = listModel.dueCount
+                if count > 0 || listModel.filters.dueOnly {
+                    DueChip(model: listModel, count: count)
+                }
             }
             Menu {
                 SettingsLink { Text("Settings…") }
@@ -112,7 +115,8 @@ private struct ReadyContent: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Tokens.space4 * 2)
         case .ready:
-            if model.rows.isEmpty, model.draft == nil, model.hasActiveFilters {
+            let isEmpty = model.rows.isEmpty
+            if isEmpty, model.draft == nil, model.hasActiveFilters {
                 VStack(spacing: Tokens.space2) {
                     Text("No tasks match these filters.")
                         .font(.callout)
@@ -121,7 +125,7 @@ private struct ReadyContent: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Tokens.space4 * 2)
-            } else if model.rows.isEmpty, model.draft == nil {
+            } else if isEmpty, model.draft == nil {
                 EmptyStateView()
                     .padding(.vertical, Tokens.space4 * 2)
             } else {
@@ -195,6 +199,7 @@ private struct ReadyContent: View {
 /// "3 due" in the header: open tasks due today or overdue. Clicking it toggles the Due filter.
 private struct DueChip: View {
     let model: TaskListModel
+    let count: Int
 
     var body: some View {
         let isOn = model.filters.dueOnly
@@ -203,7 +208,7 @@ private struct DueChip: View {
             model.showList()
             model.setDueOnly(!isOn)
         } label: {
-            Text("\(model.dueCount) due")
+            Text("\(count) due")
                 .font(.caption.weight(.medium).monospacedDigit())
                 .foregroundStyle(isOn ? Color.white : Color(nsColor: .systemRed))
                 .padding(.horizontal, Tokens.space2)
@@ -212,7 +217,7 @@ private struct DueChip: View {
         }
         .buttonStyle(.plain)
         .help(isOn ? Text("Show all tasks") : Text("Show tasks due today and overdue"))
-        .accessibilityLabel(Text("^[\(model.dueCount) task](inflect: true) due today or overdue"))
+        .accessibilityLabel(Text("^[\(count) task](inflect: true) due today or overdue"))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

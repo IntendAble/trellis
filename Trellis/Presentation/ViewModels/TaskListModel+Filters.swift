@@ -5,7 +5,14 @@ import TrellisDomain
 extension TaskListModel {
     static let rearrangeHint = String(localized: "Switch to Custom order to rearrange")
 
-    var hasActiveFilters: Bool { filters.isActive }
+    var hasActiveFilters: Bool { activeFilters.isActive }
+
+    /// The filters in effect: a remembered category that no longer exists counts as "All".
+    var activeFilters: ListFilters {
+        var active = filters
+        if case .category(let id) = active.category, store.catalog.category(id) == nil { active.category = .all }
+        return active
+    }
 
     /// True for a row shown only because a descendant matches; such rows refuse changes.
     func isContextOnly(_ id: UUID) -> Bool {
@@ -59,9 +66,13 @@ extension TaskListModel {
     }
 
     func updateSearch(_ text: String) {
+        // The field's binding can write the same text back when it ends editing; that changes nothing.
+        guard text != searchText else { return }
         let wasSearching = isSearching
         if !wasSearching {
             commitOpenEditors()
+            cancelDelete()
+            dueEditorID = nil
             selectionBeforeSearch = selection
         }
         searchText = text

@@ -255,6 +255,9 @@ struct TaskListView: View {
     /// update that inserts it isn't in the window yet, and AppKit would silently drop the request.
     private func applyFocus(_ target: TaskListModel.FocusTarget) {
         DispatchQueue.main.async {
+            // While the search field has focus the list doesn't take it back (it reappears when a search ends);
+            // drafts and editors still do.
+            if target == .list, model.isSearchFieldFocused { return }
             if focus != target { focus = target }
         }
     }

@@ -109,7 +109,8 @@ final class TaskListFilterTests: XCTestCase {
         fixture.store.mutateTasks { tree, now in try tree.setCategory(child, work.id, now: now) }
         let model = fixture.makeModel()
         model.setCategoryFilter(.category(work.id))
-        model.toggleCompleted(parent)
+        model.select(parent)
+        XCTAssertFalse(model.handle(.space, textFieldFocused: false))
         model.setPriority(parent, .high)
         model.setCategory(parent, work.id)
         let task = fixture.store.tree.task(parent)
@@ -253,5 +254,155 @@ final class TaskListFilterTests: XCTestCase {
         }
         XCTAssertEqual(fixture.store.tree.task(a)?.isCompleted, false)
         XCTAssertNotNil(fixture.store.tree.task(a))
+    }
+
+    // MARK: - Review fixes
+
+    func test_tabInCustomOrder_withNothingToIndent_showsNoHint() async {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let model = fixture.makeModel()
+        model.select(a)
+        _ = model.handle(.tab, textFieldFocused: false)
+        _ = model.handle(.shiftTab, textFieldFocused: false)
+        XCTAssertNil(model.notice)
+    }
+
+    func test_toggleCompleted_fromSearchResult_ignoresListFilters() async throws {
+        let fixture = await StoreFixture()
+        let work = try category("Work", in: fixture)
+        let parent = await fixture.add("Project")
+        let child = await fixture.add("Child", under: parent)
+        fixture.store.mutateTasks { tree, now in try tree.setCategory(child, work.id, now: now) }
+        let model = fixture.makeModel()
+        model.setCategoryFilter(.category(work.id))
+        model.updateSearch("project")
+        model.toggleCompleted(parent)
+        XCTAssertEqual(fixture.store.tree.task(parent)?.isCompleted, true)
+    }
+
+    func test_openSearchResult_underFilters_keepsTaskVisibleAndSelectable() async throws {
+        let fixture = await StoreFixture()
+        let work = try category("Work", in: fixture)
+        let other = await fixture.add("Groceries")
+        let match = await fixture.add("Work item")
+        fixture.store.mutateTasks { tree, now in try tree.setCategory(match, work.id, now: now) }
+        let model = fixture.makeModel()
+        model.setCategoryFilter(.category(work.id))
+        model.updateSearch("groc")
+        model.openSearchResult(other)
+        XCTAssertEqual(model.selection, other)
+        XCTAssertEqual(model.rows.first { $0.id == other }?.isContextOnly, false)
+    }
+
+    func test_filterOnDeletedCategory_actsAsAll_andNewTasksGetNoCategory() async throws {
+        let fixture = await StoreFixture()
+        let work = try category("Work", in: fixture)
+        let task = await fixture.add("A")
+        let model = fixture.makeModel()
+        model.setCategoryFilter(.category(work.id))
+        fixture.store.deleteCategory(work.id)
+        XCTAssertEqual(model.activeFilters.category, .all)
+        XCTAssertFalse(model.hasActiveFilters)
+        XCTAssertEqual(model.rows.map(\.id), [task])
+        model.beginRootDraft()
+        model.updateDraft("New")
+        model.finishDraft()
+        XCTAssertNil(fixture.store.tree.allTasks.first { $0.title == "New" }?.categoryID)
+    }
+
+    func test_completingUnderOpenFilter_movesSelectionToNextVisibleRow() async {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let b = await fixture.add("B")
+        let model = fixture.makeModel()
+        model.setCompletionFilter(.open)
+        model.select(a)
+        _ = model.handle(.space, textFieldFocused: false)
+        XCTAssertEqual(model.selection, b)
+        model.select(b)
+        _ = model.handle(.space, textFieldFocused: false)
+        XCTAssertNil(model.selection)
+        model.undo()
+        XCTAssertNil(model.selection)
+        XCTAssertFalse(model.handle(.returnKey, textFieldFocused: false))
+    }
+
+    func test_categoryChangeUnderFilter_closesNotesOfRowThatLeft() async throws {
+        let fixture = await StoreFixture()
+        let work = try category("Work", in: fixture)
+        let task = await fixture.add("A")
+        fixture.store.mutateTasks { tree, now in try tree.setCategory(task, work.id, now: now) }
+        let model = fixture.makeModel()
+        model.setCategoryFilter(.category(work.id))
+        model.toggleNotesEditor(task)
+        model.updateNotes("typed")
+        model.setCategory(task, nil)
+        XCTAssertNil(model.notesEditorID)
+        XCTAssertEqual(fixture.store.tree.task(task)?.notes, "typed")
+    }
+
+    func test_left_doesNotSelectContextOnlyParent() async throws {
+        let fixture = await StoreFixture()
+        let work = try category("Work", in: fixture)
+        let parent = await fixture.add("Parent")
+        let child = await fixture.add("Child", under: parent)
+        fixture.store.mutateTasks { tree, now in try tree.setCategory(child, work.id, now: now) }
+        let model = fixture.makeModel()
+        model.setCategoryFilter(.category(work.id))
+        model.select(child)
+        _ = model.handle(.left, textFieldFocused: false)
+        XCTAssertEqual(model.selection, child)
+    }
+
+    func test_updateSearch_unchangedText_hasNoSideEffects() async {
+        let fixture = await StoreFixture()
+        let model = fixture.makeModel()
+        model.beginRootDraft()
+        model.updateSearch("")
+        XCTAssertNotNil(model.draft)
+    }
+
+    func test_startingSearch_cancelsPendingDeleteAndDueEditor() async {
+        let fixture = await StoreFixture()
+        let parent = await fixture.add("P")
+        await fixture.add("C", under: parent)
+        let model = fixture.makeModel()
+        model.requestDelete(parent)
+        model.dueEditorID = parent
+        model.updateSearch("p")
+        XCTAssertNil(model.pendingDelete)
+        XCTAssertNil(model.dueEditorID)
+    }
+
+    func test_popoverClose_endsSearchAndNotice() async {
+        let fixture = await StoreFixture()
+        let model = fixture.makeModel()
+        model.showHidden()
+        model.updateSearch("x")
+        model.notice = "hint"
+        model.popoverDidClose()
+        XCTAssertFalse(model.isSearching)
+        XCTAssertNil(model.notice)
+        XCTAssertFalse(model.isShowingHidden)
+    }
+
+    func test_searchHighlight_clampedWhenResultsShrink() async {
+        let fixture = await StoreFixture()
+        await fixture.add("Task one")
+        await fixture.add("Task two")
+        let model = fixture.makeModel()
+        model.updateSearch("task")
+        model.moveSearchHighlight(by: 1)
+        model.undo()
+        XCTAssertEqual(model.searchHighlight, 0)
+    }
+
+    func test_searchFieldFocus_countsAsTyping() async {
+        let fixture = await StoreFixture()
+        let model = fixture.makeModel()
+        XCTAssertFalse(model.isEditingText)
+        model.isSearchFieldFocused = true
+        XCTAssertTrue(model.isEditingText, "⌘Z and ⌘⌫ belong to the search field while it has focus")
     }
 }

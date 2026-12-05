@@ -255,11 +255,11 @@ Plain `TextField` in a 5-pt rounded box (`controlBackgroundColor`, separator bor
 
 ### Filter bar
 
-Category chips (capsule, selected = `accent` fill at 15% opacity with `accent` text) and a trailing `line.3.horizontal.decrease` menu containing priority, completion and sort. Chips show the category's symbol in its colour; "All" first, "No category" last; the strip scrolls sideways and fades out over its last 16 pt. The menu (`line.3.horizontal.decrease.circle`) holds Priority, Show, "Due today and overdue", Sort by; it fills while a priority, completion or due filter is on, turns accent while sorting is not Custom, and offers "Clear filters" while any filter is on. Hidden while searching and in the Hidden area.
+Category chips (capsule, selected = `accent` fill at 15% opacity with `accent` text) and a trailing filter and sort menu. Chips show the category's symbol in its colour; "All" first, "No category" last; the strip scrolls sideways and fades out over its last 16 pt. The menu (`line.3.horizontal.decrease.circle`) holds Priority, Show, "Due today and overdue", Sort by; it fills while a priority, completion or due filter is on, turns accent while sorting is not Custom, and offers "Clear filters" while any filter is on. Hidden while searching and in the Hidden area.
 
 ### Due chip
 
-In the header before the settings button, when tasks are due today or overdue: "3 due" in `.caption` medium with monospaced digits, red text on a 12% red capsule; filled red with white text while the Due filter is on. Click toggles the filter.
+In the header before the settings button, when tasks are due today or overdue: "3 due" (also while the Due filter is on, even at 0) in `.caption` medium with monospaced digits, red text on a 12% red capsule; filled red with white text while the Due filter is on. Click toggles the filter.
 
 ### Notice
 

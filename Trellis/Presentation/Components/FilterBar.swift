@@ -33,7 +33,7 @@ struct FilterBar: View {
     }
 
     private func chip(_ title: Text, symbol: String?, color: Color?, filter: CategoryFilter) -> some View {
-        let isSelected = model.filters.category == filter
+        let isSelected = model.activeFilters.category == filter
         return Button { model.setCategoryFilter(filter) } label: {
             HStack(spacing: 3) {
                 if let symbol {

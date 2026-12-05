@@ -37,9 +37,22 @@ struct SearchField: View {
         .onChange(of: model.searchFocusRequest) { _, _ in
             DispatchQueue.main.async { isFocused = true }
         }
+        // The model knows the field has focus, so ⌘Z/⌘⌫ stay with the text and the list doesn't take focus back
+        // when it reappears after a search.
+        .onChange(of: isFocused) { _, focused in model.isSearchFieldFocused = focused }
+        .onDisappear { model.isSearchFieldFocused = false }
     }
 
     private func handleKey(_ press: KeyPress) -> KeyPress.Result {
+        // A delete confirmation in the footer answers Escape and Return first.
+        if model.pendingDelete != nil {
+            switch press.key {
+            case .escape: model.cancelDelete()
+            case .return: model.confirmDelete()
+            default: return .ignored
+            }
+            return .handled
+        }
         switch press.key {
         case .downArrow where model.isSearching:
             model.moveSearchHighlight(by: 1)
@@ -47,10 +60,10 @@ struct SearchField: View {
             model.moveSearchHighlight(by: -1)
         case .return where model.isSearching && !model.isShowingHidden:
             model.openHighlightedResult()
-            model.listFocusRequest += 1
+            focusList()
         case .escape:
             if model.searchText.isEmpty {
-                model.listFocusRequest += 1
+                focusList()
             } else {
                 model.clearSearch()
             }
@@ -58,5 +71,12 @@ struct SearchField: View {
             return .ignored
         }
         return .handled
+    }
+
+    /// Gives focus back to the list (or the Hidden area).
+    private func focusList() {
+        isFocused = false
+        model.isSearchFieldFocused = false
+        model.listFocusRequest += 1
     }
 }

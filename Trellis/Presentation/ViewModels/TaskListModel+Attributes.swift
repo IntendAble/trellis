@@ -15,12 +15,12 @@ extension TaskListModel {
 
     func setPriority(_ id: UUID, _ priority: TaskPriority) {
         guard let task = store.tree.task(id), task.priority != priority, !isContextOnly(id) else { return }
-        store.mutateTasks { tree, now in try tree.setPriority(id, priority, now: now) }
+        changeKeepingSelection { store.mutateTasks { tree, now in try tree.setPriority(id, priority, now: now) } }
     }
 
     /// Assigns a category to this task only; subtasks keep their own.
     func setCategory(_ id: UUID, _ categoryID: UUID?) {
         guard let task = store.tree.task(id), task.categoryID != categoryID, !isContextOnly(id) else { return }
-        store.mutateTasks { tree, now in try tree.setCategory(id, categoryID, now: now) }
+        changeKeepingSelection { store.mutateTasks { tree, now in try tree.setCategory(id, categoryID, now: now) } }
     }
 }

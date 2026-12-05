@@ -59,15 +59,15 @@ extension TaskListModel {
             guard let row = selectedRow else { return false }
             if row.hasChildren, row.isExpanded {
                 setExpanded(row.id, false)
-            } else if let parentID = row.task.parentID {
+            } else if let parentID = row.task.parentID, !isContextOnly(parentID) {
                 select(parentID)
             }
         case .right:
             guard let row = selectedRow, row.hasChildren else { return false }
             setExpanded(row.id, true)
         case .space:
-            guard let selection else { return false }
-            toggleCompleted(selection)
+            guard let row = selectedRow, !row.isContextOnly else { return false }
+            toggleCompleted(row.id)
         case .tab:
             guard let selection else { return false }
             indent(selection)

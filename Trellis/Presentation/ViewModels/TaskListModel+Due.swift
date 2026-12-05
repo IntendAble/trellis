@@ -31,7 +31,7 @@ extension TaskListModel {
     func setDue(_ id: UUID, _ due: DueDate?) {
         guard let task = store.tree.task(id), task.due != due else { return }
         let calendar = self.calendar
-        store.mutateTasks { tree, now in try tree.setDue(id, due, now: now, calendar: calendar) }
+        changeKeepingSelection { store.mutateTasks { tree, now in try tree.setDue(id, due, now: now, calendar: calendar) } }
         if due != nil, store.tree.task(id)?.due == due { onDueDateSet?() }
     }
 
@@ -41,6 +41,8 @@ extension TaskListModel {
         for ancestor in store.tree.ancestors(of: id) {
             setExpanded(ancestor.id, true)
         }
+        // Filters may leave it out (search results and pinned rows ignore them): keep it shown for now.
+        if !rows.contains(where: { $0.id == id && !$0.isContextOnly }) { keepVisible(id) }
         select(id)
     }
 

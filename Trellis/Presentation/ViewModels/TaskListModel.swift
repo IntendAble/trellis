@@ -64,6 +64,8 @@ final class TaskListModel {
     var searchFocusRequest = 0
     /// Bumped when the search field hands focus back to the list.
     var listFocusRequest = 0
+    /// The search field has keyboard focus (set by `SearchField`).
+    var isSearchFieldFocused = false
 
     init(store: TaskStore, expansion: ExpansionStore) {
         self.store = store
@@ -78,6 +80,7 @@ final class TaskListModel {
         var query = TaskQuery()
         query.expanded = expanded
         query.alwaysVisible = alwaysVisible
+        let filters = activeFilters
         query.category = filters.category
         query.minimumPriority = filters.minimumPriority
         query.completion = filters.completion
@@ -109,7 +112,7 @@ final class TaskListModel {
 
     /// True while the user is typing (title, draft or notes); row shortcuts and app undo stand aside.
     var isEditingText: Bool {
-        editingTitleID != nil || draft != nil || notesEditorID != nil
+        editingTitleID != nil || draft != nil || notesEditorID != nil || isSearchFieldFocused
     }
 
     // MARK: - Selection
@@ -254,18 +257,29 @@ final class TaskListModel {
         alwaysVisible = []
     }
 
+    /// Keeps a task shown in the current view even if the filters wouldn't (until the view changes).
+    func keepVisible(_ id: UUID) {
+        alwaysVisible.insert(id)
+    }
+
     /// Called when the popover closes: keeps typed work, ends editing, forgets session-only visibility.
     func popoverDidClose() {
         commitOpenEditors()
+        clearSearch()
+        notice = nil
         alwaysVisible = []
         isShowingHidden = false
     }
 
     // MARK: - Structure and completion
 
+    /// Context-only rows refuse completion at the outline (disabled checkbox, Space); pinned rows and search
+    /// results aren't filtered, so they may complete any task.
     func toggleCompleted(_ id: UUID) {
-        guard let task = store.tree.task(id), !isContextOnly(id) else { return }
-        store.mutateTasks { tree, now in try tree.setCompleted(id, !task.isCompleted, now: now) }
+        guard let task = store.tree.task(id) else { return }
+        changeKeepingSelection {
+            store.mutateTasks { tree, now in try tree.setCompleted(id, !task.isCompleted, now: now) }
+        }
     }
 
     /// Indent, outdent and drag need Custom order with no filter and no search (BC-HIER-4).
@@ -282,13 +296,15 @@ final class TaskListModel {
     }
 
     func indent(_ id: UUID) {
-        guard canIndent(id) else { return explainBlockedRearrange() }
+        guard allowsStructuralEdits else { return explainBlockedRearrange() }
+        guard store.tree.canIndent(id) else { return }
         store.mutateTasks { tree, now in try tree.indent(id, now: now) }
         revealParent(of: id)
     }
 
     func outdent(_ id: UUID) {
-        guard canOutdent(id) else { return explainBlockedRearrange() }
+        guard allowsStructuralEdits else { return explainBlockedRearrange() }
+        guard store.tree.canOutdent(id) else { return }
         store.mutateTasks { tree, now in try tree.outdent(id, now: now) }
     }
 
@@ -335,14 +351,32 @@ final class TaskListModel {
     /// A pending delete confirmation is dropped: the change may have moved or removed its task.
     func undo() {
         cancelDelete()
-        store.undo()
+        changeKeepingSelection { store.undo() }
         dropStaleReferences()
     }
 
     func redo() {
         cancelDelete()
-        store.redo()
+        changeKeepingSelection { store.redo() }
         dropStaleReferences()
+    }
+
+    /// Runs a task change, then keeps the selection and open editors on rows that are still shown: a filter can
+    /// drop a row the change touched (completing under "Open", recategorizing under a category filter).
+    func changeKeepingSelection(_ change: () -> Void) {
+        let before = rows.filter { !$0.isContextOnly }.map(\.id)
+        change()
+        guard !isSearching else { return }
+        let now = rows
+        let shown = Set(now.map(\.id))
+        let selectable = Set(now.filter { !$0.isContextOnly }.map(\.id))
+        if let id = notesEditorID, !shown.contains(id) { closeNotesEditor() }
+        if let id = editingTitleID, !shown.contains(id) { commitTitle(id, editingTitleText) }
+        if let id = dueEditorID, !shown.contains(id) { dueEditorID = nil }
+        guard let id = selection, !selectable.contains(id) else { return }
+        let position = before.firstIndex(of: id) ?? before.count
+        selection = before[min(position + 1, before.count)...].first(where: selectable.contains)
+            ?? before[..<position].last(where: selectable.contains)
     }
 
     // MARK: - Expansion
@@ -399,6 +433,7 @@ final class TaskListModel {
         if let id = notesEditorID, gone(id) { notesEditorID = nil }
         if let id = dueEditorID, gone(id) { dueEditorID = nil }
         if let parentID = draft?.parentID, gone(parentID) { draft = nil }
+        if isSearching { searchHighlight = min(searchHighlight, max(searchResults.count - 1, 0)) }
     }
 
     /// Returns true when a task was created.
@@ -407,7 +442,7 @@ final class TaskListModel {
         let id = UUID()
         // A root task created while one category is filtered gets that category (BC-CREATE-2).
         var categoryID: UUID?
-        if draft.parentID == nil, case .category(let filtered) = filters.category { categoryID = filtered }
+        if draft.parentID == nil, case .category(let filtered) = activeFilters.category { categoryID = filtered }
         store.mutateTasks { tree, now in
             try tree.create(title: draft.text, parentID: draft.parentID, categoryID: categoryID, id: id, now: now)
         }

@@ -57,7 +57,8 @@ struct HiddenTasksView: View {
         .focusable()
         .focused($isFocused)
         .focusEffectDisabled()
-        .onAppear { DispatchQueue.main.async { isFocused = true } }
+        .onAppear { DispatchQueue.main.async { if !model.isSearchFieldFocused { isFocused = true } } }
+        .onChange(of: model.listFocusRequest) { _, _ in DispatchQueue.main.async { isFocused = true } }
         .onKeyPress(phases: .down) { press in
             guard let command = KeyMapping.command(key: press.key, characters: press.characters, modifiers: press.modifiers)
             else { return .ignored }
