@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search titles, notes and category names (⌘F); results show the path to each task and open it in the list.
 - Filter by category (chips), minimum priority, open/completed, and "Due today and overdue"; filters are remembered. A "N due" chip in the header turns on the Due filter.
 - Sort by custom order, priority, due date, date created, date updated or title.
+- Settings → General: Appearance (System, Light, Dark), Open at login, Completed tasks (Show in place or Hide, with "N completed" in the popover footer), Default sort. New Shortcuts and About tabs.
 - Menu bar count of tasks due today or overdue (or all open tasks, or off) in Settings → General.
 - Local reminders: up to three per task (at due time to 1 week before), time for date-only tasks, sound (Default or the bundled Chime, Pluck, Bell), titles on or off; Mark done and Snooze 10 min actions; clicking a reminder opens Trellis on the task. Permission is asked the first time a date is set.
 

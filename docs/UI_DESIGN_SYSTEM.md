@@ -202,13 +202,17 @@ Inline rather than a system alert: alerts and dialogs inside a `MenuBarExtra` wi
 ### Settings window (standard macOS Settings, toolbar tabs)
 
 ```
-[ General ] [ Categories ] [ Shortcuts ] [ About ]
+[ General ] [ Categories ] [ Notifications ] [ Shortcuts ] [ About ]
 
 General
   Appearance        (System) Light  Dark
+  Open at login                      ◯
+  ───
   Completed tasks   [Show in place ⌄]
-  Default sort      [Custom ⌄]
-  ☐ Open Trellis at login
+  Default sort      [Custom order ⌄]
+  Category colour   [Dot at the right ⌄]
+  ───
+  Menu bar count    [Due today and overdue ⌄]
 
 Categories
   ┌──────────────────────────────────────┐
@@ -293,7 +297,7 @@ Replaces the pinned section and list. Top bar: "‹ Back" (borderless) at the le
 
 ### Settings
 
-Standard `Settings` scene, `TabView` with toolbar tabs, `Form` with `.grouped` style. General tab: "Category colour" picker (Dot at the right / Checkbox colour / Bar at the left) and "Menu bar count" picker (Due today and overdue / All open tasks / Off). Categories tab: a `List` with drag reordering, inline rename, symbol picker popover (curated grid of ~40 symbols), color menu with the 12 tokens. Notifications tab (grouped form): Reminders switch; Reminder 1–3 pickers; "Date-only tasks remind at" time picker; Sound picker with a play button; "Show task titles in notifications" switch with the lock-screen note; a Permission row ("Allowed", "Not allowed" + "Open System Settings", or "Trellis asks the first time you set a due date.").
+Standard `Settings` scene (480 × 480), `TabView` with toolbar tabs, `Form` with `.grouped` style. General tab, three sections: (1) "Appearance" segmented System / Light / Dark and an "Open at login" switch, with the approval row or error text under it; (2) "Completed tasks" (Show in place / Hide), "Default sort" (the sort menu's names), "Category colour" (Dot at the right / Checkbox colour / Bar at the left), with a footer explaining "N completed" and when the default sort applies; (3) "Menu bar count" (Due today and overdue / All open tasks / Off) with its footer. Shortcuts tab: grouped form, one `LabeledContent` per key, keys in monospaced secondary text. About tab: centred column — 72-pt app icon, name (`.title2` semibold), tagline, version, a short divider, licence line, storage line. Popover footer in Hide mode: trailing borderless secondary "N completed" / "Hide completed" before "Hidden (N)". Categories tab: a `List` with drag reordering, inline rename, symbol picker popover (curated grid of ~40 symbols), color menu with the 12 tokens. Notifications tab (grouped form): Reminders switch; Reminder 1–3 pickers; "Date-only tasks remind at" time picker; Sound picker with a play button; "Show task titles in notifications" switch with the lock-screen note; a Permission row ("Allowed", "Not allowed" + "Open System Settings", or "Trellis asks the first time you set a due date.").
 
 ### Error banner
 

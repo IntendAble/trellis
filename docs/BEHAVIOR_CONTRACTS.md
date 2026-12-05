@@ -148,6 +148,7 @@ Terms:
 - **Preconditions:** Settings → General → Completed tasks: *Show in place* (default) or *Hide*.
 - **Behavior:** *Show in place*: completed tasks stay at their position, struck through and dimmed. *Hide*: completed tasks are left out of the main list and pinned section, except a completed task that still has open descendants, which stays as a dimmed context row. The footer shows "N completed"; clicking it reveals them until the popover closes.
 - **Edge cases:** completed tasks count toward progress in both modes. The popover's completion filter overrides the setting while it is not "Any" (BC-FILTER-3).
+- **UI:** in Hide mode the footer shows "N completed" (N = completed tasks the list leaves out, computed with the same rules as the list) when N > 0 and Show is "All tasks"; clicking it shows them and the button becomes "Hide completed" until clicked again or the popover closes. Hide mode also leaves completed tasks out of the Pinned section unless revealed or Show isn't "All tasks" (the pinned list is flat, so the open-subtask exception doesn't apply there). A task created in this popover session stays visible despite filters, but Hide mode still applies once it is completed. Changing the setting ends a reveal. Completing the selected task in Hide mode moves the selection to the next row. The popover follows a change of the setting at once, and re-reads it each time it opens.
 - **Tests:** `test_completedDisplayHide_hidesCompletedLeaves`, `test_completedDisplayHide_keepsCompletedParentWithOpenChildAsContext`, `test_completedDisplayHide_revealShowsCompleted`, `test_hiddenCompletedCount_countsSuppressedCompleted`; pinned-section behavior and setting UI: UI plan.
 
 ## 6. Categories
@@ -287,7 +288,7 @@ Terms:
 
 ### BC-SORT-1 Sort options
 
-- **Behavior:** Custom (default; manual order), Priority (BC-PRI-2), Created (newest first), Updated (newest first), Alphabetical (natural order, so "Task 2" comes before "Task 10"). Due date (dated tasks first, soonest first, a date-only task at the start of its day; undated after). Ties keep custom order. Sorting applies within each group of siblings; the hierarchy is never flattened. Each launch starts from the default sort (Settings, M9; Custom until then); choosing another sort in the filter and sort menu ("Sort by": Custom order, Priority, Due date, Date created, Date updated, Title) lasts until quit.
+- **Behavior:** Custom (default; manual order), Priority (BC-PRI-2), Created (newest first), Updated (newest first), Alphabetical (natural order, so "Task 2" comes before "Task 10"). Due date (dated tasks first, soonest first, a date-only task at the start of its day; undated after). Ties keep custom order. Sorting applies within each group of siblings; the hierarchy is never flattened. Each launch starts from the default sort (Settings → General → Default sort; Custom order by default); choosing another sort in the filter and sort menu ("Sort by": Custom order, Priority, Due date, Date created, Date updated, Title) lasts until quit.
 - **Tests:** `test_sortPriority_ordersUrgentToNoneWithinSiblingsOnly`, `test_sortAlphabetical_usesLocalizedStandardCompare`, `test_sortCreated_newestFirst_tiesBySortIndex`, `test_sortDueDate_datedSoonestFirst_undatedAfterInCustomOrder`, `test_sortDueDate_dayTaskSortsAtStartOfItsDay`, `test_sortDueDate_withinSiblingsOnly`, `test_sort_startsFromDefaultSetting_notRemembered`.
 
 ## 13. Persistence and repair
@@ -326,6 +327,16 @@ Terms:
 - **Behavior:** icon in the menu bar; no Dock icon; not in Cmd+Tab; click toggles the popover; clicking outside or pressing Escape (when nothing is being edited) closes it; keyboard focus lands in the popover; Settings opens in front of other apps; state is kept between openings.
 - **Behavior (quit):** "Quit Trellis" (header menu or ⌘Q) waits for any pending save before the app exits.
 - **Tests:** `test_terminate_waitsForPendingWrites`; Manual: ML-1 to ML-8, ML-11.
+
+### BC-SET-1 General settings
+
+- **Behavior:** Settings → General holds Appearance (System, Light, Dark; default System), Open at login, Completed tasks (BC-DONE-2), Default sort (BC-SORT-1), Category colour (BC-CAT-3) and Menu bar count (BC-DUE-3). Appearance applies at once to the popover and the Settings window and at every launch. "Open at login" registers Trellis as a login item through `SMAppService`; the switch shows what macOS reports (re-read when the tab appears and when Trellis becomes active), not a stored preference. When macOS needs approval, "Allow Trellis in Login Items to finish." appears with an "Open Login Items" button. If registering fails: "Couldn't turn on Open at login. Add Trellis in System Settings → General → Login Items instead." (turning off: the matching "Couldn't turn off…" text).
+- **Tests:** `test_appearance_mapsToNSAppearance_defaultSystem`, `test_launchAtLogin_registersAndReflectsStatus`, `test_launchAtLogin_requiresApproval_showsHint`, `test_launchAtLogin_failure_showsErrorAndKeepsRealStatus`; Manual: ML-31.
+
+### BC-SET-2 Shortcuts and About
+
+- **Behavior:** Settings → Shortcuts lists the popover's keys (BC-KEY-1) in three groups (Tasks, Moving around, Search and app), noting that task keys need list focus and that indenting and moving need Custom order with no filters; it is a reference, not editable. Appearance's "applies at once" is checked by hand (ML-31); tests cover the mapping only. Settings → About shows the app icon, "Trellis", the tagline, "Version ‹version› (‹build›)" (selectable), "Open source under the MIT License." and "Your tasks are stored only on this Mac." It has no links: the project has no public repository address yet.
+- **Tests:** `test_aboutVersionText_showsVersionAndBuild`; Manual: ML-33.
 
 ### BC-KEY-1 Keyboard
 

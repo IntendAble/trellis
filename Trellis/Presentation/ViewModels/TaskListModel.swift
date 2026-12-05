@@ -66,6 +66,10 @@ final class TaskListModel {
     var listFocusRequest = 0
     /// The search field has keyboard focus (set by `SearchField`).
     var isSearchFieldFocused = false
+    /// Settings → General → Completed tasks; kept in sync by `syncSettings()`.
+    private(set) var completedDisplay: CompletedDisplay
+    /// The footer's "N completed" shows completed tasks in Hide mode until the popover closes.
+    private(set) var revealCompleted = false
 
     init(store: TaskStore, expansion: ExpansionStore) {
         self.store = store
@@ -74,6 +78,8 @@ final class TaskListModel {
         filterStore = FilterStore(defaults: store.defaults)
         filters = filterStore.load()
         sort = store.defaults.string(forKey: SettingsKeys.defaultSort).flatMap(TaskSort.init(rawValue:)) ?? .custom
+        completedDisplay = store.defaults.string(forKey: SettingsKeys.completedDisplay)
+            .flatMap(CompletedDisplay.init(rawValue:)) ?? .showInPlace
     }
 
     var query: TaskQuery {
@@ -86,6 +92,8 @@ final class TaskListModel {
         query.completion = filters.completion
         query.dueOnly = filters.dueOnly
         query.sort = sort
+        query.completedDisplay = completedDisplay
+        query.revealCompleted = revealCompleted
         query.now = clock?.now ?? store.currentDate()
         query.calendar = calendar
         return query
@@ -252,6 +260,32 @@ final class TaskListModel {
         _ = createTask(from: draft)
     }
 
+    /// Completed tasks left out by the Hide setting ("N completed" in the footer); 0 when nothing is left out.
+    var hiddenCompletedCount: Int {
+        store.tree.hiddenCompletedCount(query)
+    }
+
+    /// Re-reads settings changed in the Settings window (called when the popover appears and when they change).
+    func syncSettings() {
+        let display = store.defaults.string(forKey: SettingsKeys.completedDisplay)
+            .flatMap(CompletedDisplay.init(rawValue:)) ?? .showInPlace
+        setCompletedDisplay(display)
+    }
+
+    /// Switching the setting ends a "N completed" reveal.
+    func setCompletedDisplay(_ display: CompletedDisplay) {
+        guard display != completedDisplay else { return }
+        changeKeepingSelection {
+            completedDisplay = display
+            revealCompleted = false
+        }
+    }
+
+    /// "N completed": shows or again leaves out completed tasks (Hide mode) until the popover closes.
+    func toggleRevealCompleted() {
+        changeKeepingSelection { revealCompleted.toggle() }
+    }
+
     /// Tasks created in this view stop being kept visible (the view changed).
     func endSessionVisibility() {
         alwaysVisible = []
@@ -268,6 +302,7 @@ final class TaskListModel {
         clearSearch()
         notice = nil
         alwaysVisible = []
+        revealCompleted = false
         isShowingHidden = false
     }
 

@@ -5,6 +5,7 @@ enum SettingsKeys {
     static let defaultSort = "defaultSort"
     static let expandedTaskIDs = "expandedTaskIDs"
     static let menuBarCount = "menuBarCount"
+    static let appearance = "appearance"
     static let categoryIndicator = "categoryIndicator"
     /// The popover's Pinned section is collapsed.
     static let pinnedCollapsed = "pinnedSectionCollapsed"

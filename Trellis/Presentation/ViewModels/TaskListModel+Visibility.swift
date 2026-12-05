@@ -15,7 +15,12 @@ extension TaskListModel {
     /// Pinned tasks that are not effectively hidden, oldest pin first.
     var pinnedRows: [BreadcrumbRow] {
         let tree = store.tree
-        return tree.pinnedTasks().map { BreadcrumbRow(task: $0, breadcrumb: tree.breadcrumb(for: $0.id)) }
+        // Like the list: Hide mode applies only while Show is "All tasks" (BC-FILTER-3 overrides it). The list's
+        // context exception (a completed parent with open subtasks) doesn't apply: pinned rows are flat.
+        let leavesOutCompleted = completedDisplay == .hide && !revealCompleted && activeFilters.completion == .any
+        return tree.pinnedTasks()
+            .filter { !(leavesOutCompleted && $0.isCompleted) }
+            .map { BreadcrumbRow(task: $0, breadcrumb: tree.breadcrumb(for: $0.id)) }
     }
 
     /// Tasks hidden by themselves, most recently hidden first.
