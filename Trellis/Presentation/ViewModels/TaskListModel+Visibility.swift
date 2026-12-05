@@ -15,7 +15,10 @@ extension TaskListModel {
     /// Pinned tasks that are not effectively hidden, oldest pin first.
     var pinnedRows: [BreadcrumbRow] {
         let tree = store.tree
-        return tree.pinnedTasks().map { BreadcrumbRow(task: $0, breadcrumb: tree.breadcrumb(for: $0.id)) }
+        let leavesOutCompleted = completedDisplay == .hide && !revealCompleted
+        return tree.pinnedTasks()
+            .filter { !(leavesOutCompleted && $0.isCompleted) }
+            .map { BreadcrumbRow(task: $0, breadcrumb: tree.breadcrumb(for: $0.id)) }
     }
 
     /// Tasks hidden by themselves, most recently hidden first.

@@ -1,15 +1,16 @@
 import SwiftUI
 
-/// Settings window. More general settings arrive in the settings milestone.
+/// Settings window: General, Categories, Notifications, Shortcuts, About.
 struct SettingsView: View {
     /// Nil when the task data couldn't be opened.
     let store: TaskStore?
     /// Nil in the unit test host.
     var notifications: (any NotificationCenterClient)?
+    var loginItem: LoginItemClient = SystemLoginItem()
 
     var body: some View {
         TabView {
-            GeneralSettingsView(defaults: store?.defaults ?? .standard)
+            GeneralSettingsView(defaults: store?.defaults ?? .standard, loginItem: loginItem)
                 .tabItem { Label("General", systemImage: "gearshape") }
             Group {
                 if let store {
@@ -23,7 +24,11 @@ struct SettingsView: View {
             NotificationSettingsView(model: NotificationSettingsModel(defaults: store?.defaults ?? .standard,
                                                                       center: notifications))
                 .tabItem { Label("Notifications", systemImage: "bell") }
+            ShortcutsSettingsView()
+                .tabItem { Label("Shortcuts", systemImage: "keyboard") }
+            AboutSettingsView()
+                .tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 460, height: 440)
+        .frame(width: 480, height: 480)
     }
 }

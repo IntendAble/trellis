@@ -39,8 +39,15 @@ extension TaskTree {
     /// Completed tasks left out only because of the hide setting (for the footer "N completed").
     public func hiddenCompletedCount(_ query: TaskQuery) -> Int {
         guard query.completion == .any, query.completedDisplay == .hide, !query.revealCompleted else { return 0 }
+        // A completed task with an open subtask that is shown stays on screen as context, so it isn't counted.
+        func hasShownOpenDescendant(_ id: UUID) -> Bool {
+            descendants(of: id).contains {
+                !$0.isCompleted && !isEffectivelyHidden($0.id) && passesAttributeFilters($0, query)
+            }
+        }
         return tasksByID.values.count {
             $0.isCompleted && !isEffectivelyHidden($0.id) && passesAttributeFilters($0, query)
+                && !hasShownOpenDescendant($0.id)
         }
     }
 

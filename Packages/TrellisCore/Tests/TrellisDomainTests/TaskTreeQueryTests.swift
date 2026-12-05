@@ -136,6 +136,18 @@ final class TaskTreeQueryTests: XCTestCase {
         XCTAssertEqual(rows.map(\.isContextOnly), [true, false])
     }
 
+    func test_hiddenCompletedCount_skipsCompletedShownAsContext() throws {
+        var tree = TaskTree(tasks: [])
+        let parent = try tree.add("Plan trip")
+        try tree.add("Pack", under: parent)
+        let done = try tree.add("Book flights")
+        try tree.setCompleted(parent, true, now: t0)
+        try tree.setCompleted(done, true, now: t0)
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 1, "the parent stays on screen for its open subtask")
+    }
+
     func test_hiddenCompletedCount_countsSuppressedCompleted() throws {
         var tree = TaskTree(tasks: [])
         let p = try tree.add("P")

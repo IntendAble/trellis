@@ -280,3 +280,32 @@ extension WindowCaptureTests {
         _ = try Self.capture("window-search-none", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
     }
 }
+
+extension WindowCaptureTests {
+    /// Settings → General, Shortcuts and About, and the popover in Hide mode with "N completed".
+    func test_capture_settingsM9() async throws {
+        let fixture = await StoreFixture()
+        let login = FakeLoginItem()
+        login.status = .requiresApproval
+        for scheme in [ColorScheme.dark, .light] {
+            _ = try Self.capture("window-settings-general",
+                                 GeneralSettingsView(defaults: fixture.defaults, loginItem: login).frame(width: 480, height: 480),
+                                 scheme: scheme)
+        }
+        _ = try Self.capture("window-settings-shortcuts", ShortcutsSettingsView().frame(width: 480, height: 480), scheme: .light)
+        _ = try Self.capture("window-settings-about", AboutSettingsView().frame(width: 480, height: 480), scheme: .dark)
+
+        let done = await fixture.add("Book flights")
+        let parent = await fixture.add("Plan trip")
+        await fixture.add("Pack", under: parent)
+        await fixture.add("Water plants")
+        fixture.store.mutateTasks { tree, now in
+            try tree.setCompleted(done, true, now: now)
+            try tree.setCompleted(parent, true, now: now)
+        }
+        fixture.defaults.set(CompletedDisplay.hide.rawValue, forKey: SettingsKeys.completedDisplay)
+        let model = fixture.makeModel()
+        model.setExpanded(parent, true)
+        _ = try Self.capture("window-completed-hide", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
+    }
+}

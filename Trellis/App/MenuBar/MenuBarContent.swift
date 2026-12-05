@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import TrellisDomain
 
 /// Popover root: header, the task list (or a failure state), footer.
 struct MenuBarContent: View {
@@ -66,6 +67,15 @@ private struct ReadyContent: View {
     /// when the section empties.
     private var listMaxHeight: CGFloat { areaMaxHeight - (model.pinnedRows.isEmpty ? 0 : pinnedHeight) }
     @State private var pinnedHeight: CGFloat = 0
+    /// Settings → General → Completed tasks; mirrored into the model so the list follows the setting. Read from the
+    /// store's defaults explicitly: `.defaultAppStorage` below only reaches child views.
+    @AppStorage private var completedDisplayRaw: String
+
+    init(model: TaskListModel) {
+        self.model = model
+        _completedDisplayRaw = AppStorage(wrappedValue: CompletedDisplay.showInPlace.rawValue,
+                                          SettingsKeys.completedDisplay, store: model.store.defaults)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -98,6 +108,12 @@ private struct ReadyContent: View {
         }
         .background { shortcuts }
         .defaultAppStorage(store.defaults)
+        .onChange(of: completedDisplayRaw, initial: true) { _, raw in
+            let display = CompletedDisplay(rawValue: raw) ?? .showInPlace
+            if model.completedDisplay != display {
+                model.changeKeepingSelection { model.completedDisplay = display }
+            }
+        }
         .onDisappear { model.popoverDidClose() }
     }
 
@@ -148,6 +164,19 @@ private struct ReadyContent: View {
                 .buttonStyle(.borderless)
                 .disabled(store.loadState != .ready)
                 Spacer()
+                if !model.isShowingHidden, !model.isSearching, model.completedDisplay == .hide {
+                    let count = model.hiddenCompletedCount
+                    if model.revealCompleted {
+                        Button("Hide completed") { model.toggleRevealCompleted() }
+                            .buttonStyle(.borderless)
+                            .foregroundStyle(.secondary)
+                    } else if count > 0 {
+                        Button("\(count) completed") { model.toggleRevealCompleted() }
+                            .buttonStyle(.borderless)
+                            .foregroundStyle(.secondary)
+                            .help(Text("Show completed tasks until the popover closes"))
+                    }
+                }
                 if !model.isShowingHidden, model.hiddenCount > 0 {
                     Button("Hidden (\(model.hiddenCount))") { model.showHidden() }
                         .buttonStyle(.borderless)

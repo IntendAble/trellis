@@ -45,6 +45,9 @@ struct TrellisApp: App {
         } label: {
             MenuBarLabel(store: bootstrap.store, clock: clock, defaults: bootstrap.store?.defaults ?? .standard)
                 .task {
+                    if !AppBootstrap.isTestHost {
+                        AppearanceMode.load(bootstrap.store?.defaults ?? .standard).apply()
+                    }
                     guard case .ready(let store) = bootstrap else { return }
                     appDelegate.store = store
                     appDelegate.listModel = listModel
