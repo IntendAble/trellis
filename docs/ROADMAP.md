@@ -14,7 +14,7 @@
 | M7 | Pinning and hiding — **done** |
 | M8 | Search, filtering, sorting (incl. "Due date" sort and "Due" filter; refuse priority/category changes on context-only rows — BC-PRI-1, BC-CAT-3) — **done** |
 | M9 | Settings: appearance, completed tasks, launch at login, default sort, shortcuts, about — **done** |
-| M10 | UI polish, dark mode, animation, empty states, accessibility |
+| M10 | UI polish, dark mode, animation, empty states, accessibility — **done** |
 | M11 | Final quality pass, documentation check, v0.1.0 tag (source-only release) |
 
 ## Future possibilities

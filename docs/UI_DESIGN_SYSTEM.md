@@ -341,16 +341,17 @@ Focus rings use the system style. Opening the popover focuses the list with the 
 
 ## 8. Motion
 
-- Expand/collapse: rows slide and fade over 0.2 s (`.snappy`).
-- Completion: checkbox fills, title strikethrough draws, guide growth extends (0.25 s ease-out). In *Hide* mode the row then collapses away after 0.6 s so the change is visible before it disappears.
-- Delete: row collapses (0.2 s); undo reverses it.
-- No ambient or entrance animations. With Reduce Motion, all of the above become instant cross-fades.
+- List changes (expand/collapse, add, delete, hide, restore, filter): rows that come or go fade while the others slide, 0.2 s `.snappy`, driven by the list of row ids; undo reverses it the same way.
+- Completion: the checkbox symbol swaps with the system symbol transition. In *Hide* mode the row stays, struck through, for 0.6 s, then fades away.
+- Disclosure chevron rotates 0.2 s.
+- No ambient or entrance animations. With Reduce Motion, list changes happen without animation (the Hide-mode pause stays, so the change is still visible).
 
 ## 9. Dark mode and contrast
 
 - Only semantic colors and the paired `growth` values; no hard-coded grays.
 - Test both appearances and Increase Contrast (guides become `labelColor` at 50%, growth stroke 2 pt).
-- The popover material adapts to the desktop behind it; text must stay legible on both bright and dark wallpapers.
+- The popover has an opaque window background (not the translucent menu bar material), so text stays legible over any wallpaper.
+- Increase Contrast is read from `colorSchemeContrast` by the lattice; everything else uses semantic colours that already adapt.
 
 ## 10. Menu bar glyph
 
