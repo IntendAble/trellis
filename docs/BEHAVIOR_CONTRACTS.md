@@ -166,8 +166,8 @@ Terms:
 
 ### BC-CAT-3 Assign a category
 
-- **Behavior:** every task, nested or not, has its own optional category. Subtasks never inherit their parent's category. Set from the row's context menu (Category ▸, "No category" first) or the details bar under the notes box. A row shows a 7-pt dot in the category colour right after its title (Finder-style); a task whose category no longer exists shows no dot and its menus check "No category". **Open item:** on context-only rows (dimmed ancestors shown under filters or with "Hide" completed tasks) this change must be refused, like completion; no context rows exist before M8/M9, so the guard and its test land with whichever comes first.
-- **Tests:** `test_parentAndChild_canHaveDifferentCategories`, `test_setCategory_childKeepsOwnCategory`, `test_setCategory_nilClearsAssignment`, `test_categoryFor_missingCategory_returnsNil`, `test_categoryMenuItems_noneFirstThenCatalogOrder`, `test_categoryMenuSelection_missingCategory_isNoCategory`.
+- **Behavior:** every task, nested or not, has its own optional category. Subtasks never inherit their parent's category. Set from the row's context menu (Category ▸, "No category" first) or the details bar under the notes box. Rows show the category colour in the style chosen in Settings → General → "Category colour" (user request, 2026-12-04): Dot at the right (default; a 7-pt dot in a column reserved on every row, so dots line up), Checkbox colour (the checkbox ring and check take the colour), or Bar at the left (a 3-pt bar at the row's left edge). A task whose category no longer exists shows no colour and its menus check "No category". **Open item:** on context-only rows (dimmed ancestors shown under filters or with "Hide" completed tasks) this change must be refused, like completion; no context rows exist before M8/M9, so the guard and its test land with whichever comes first.
+- **Tests:** `test_parentAndChild_canHaveDifferentCategories`, `test_setCategory_childKeepsOwnCategory`, `test_setCategory_nilClearsAssignment`, `test_categoryFor_missingCategory_returnsNil`, `test_categoryMenuItems_noneFirstThenCatalogOrder`, `test_categoryMenuSelection_missingCategory_isNoCategory`, `test_style_defaultsToTrailingDot`, `test_style_readsSavedAndIgnoresGarbage`, `test_style_order_matchesSettingsPicker`.
 
 ### BC-CAT-4 Delete a category
 
@@ -189,6 +189,39 @@ Terms:
 
 - **Behavior:** Urgent, High, Medium, Low, None; ties keep custom order. Applies within each group of siblings.
 - **Tests:** `test_sortPriority_ordersUrgentToNoneWithinSiblingsOnly`.
+
+## 7a. Due dates and reminders
+
+### BC-DUE-1 Set and remove a due date
+
+- **Behavior:** a task may have one due date: a calendar day (`.day`, always a Gregorian day, independent of time zone and of the user's calendar setting, which only affects display) or a day and time (`.moment`, an absolute instant). Setting, changing or removing it affects only that task (subtasks never inherit it) and is one undo step; setting the current value records nothing. Completing a task keeps its date. An impossible day (February 30th) is rejected with "That date doesn't exist. Pick another day."
+- **UI:** the row shows the date as a label after the priority mark; without a date, a calendar button appears while the row is hovered or selected. Clicking either, ⌘D on the selected row, or the context menu's "Due date…" opens a popover with Today, Tomorrow, Next week (today + 7 days), a calendar, an "Add time" switch with a time picker, and "Remove date" (when a date is set). The popover starts at the task's date, or today at the next whole hour (time off) for a task without one. Its change applies once, when it closes (Done, a quick button, click outside); closing without touching anything changes nothing. Context-only rows can't open it.
+- **Tests:** `test_setDue_setsAndClears_updatesTimestamp`, `test_setDue_doesNotTouchSubtasks`, `test_setDue_invalidDay_throws`, `test_completing_keepsDue`, `test_setDue_recordsOneUndoStep`, `test_setDue_sameValue_noUndo`, `test_finishDueEditor_appliesResult`, `test_editDueKey_opensEditorForSelection`, `test_editDueKey_noSelection_ignored`, `test_editDueKey_whileTyping_ignored`, `test_dueDraft_*`; Manual: ML-17.
+
+### BC-DUE-2 Due status and label
+
+- **Behavior:** a `.moment` is overdue once its instant has passed and "today" when it falls on the current local day. A `.day` is "today" on that day and overdue only after the day ends. The label reads Today / Tomorrow / Yesterday, the weekday name within the next 6 days, else "12 Dec" ("12 Dec 2027" in another year); timed dates add the local short time ("Today 17:00"). Red when overdue and not completed; tertiary when completed; secondary otherwise. VoiceOver adds "due ‹full date›" and "overdue".
+- **Tests:** `test_dueStatus_moment`, `test_dueStatus_day_notOverdueUntilDayEnds`, `test_dueStatus_day_independentOfTimeZone`, `test_label_*`, `test_accessibility_fullDateAndOverdue`, `test_accessibilityValue_includesDueAndOverdue`.
+
+### BC-DUE-3 Menu bar count
+
+- **Behavior:** a number next to the menu bar icon. Settings → General → "Menu bar count": Due today and overdue (default) counts active tasks (not completed, not effectively hidden) with status today or overdue; All open tasks counts active tasks; Off shows nothing. A count of 0 shows no number. It and the row labels update on every change, at midnight, after clock or time zone changes and after the Mac wakes.
+- **Tests:** `test_menuBarCount_*`, `test_countText_*`, `test_dayClock_refreshesOnDayChange`; Manual: ML-18.
+
+### BC-REM-1 Reminders follow the tasks
+
+- **Behavior:** Settings → Notifications holds one set of rules for every dated task: Reminders on/off (on), up to three reminders (None, At due time, 5/15/30 minutes, 1 hour, 1 day, 2 days, 1 week before; default At due time), the time date-only tasks remind at (09:00 local), the sound (None, Default, Chime, Pluck, Bell; Default), and whether titles show (on; off shows "A task is due" and no breadcrumb). Each active dated task gets one local notification per distinct reminder whose time is still in the future, soonest first, at most 64 in total minus pending snoozes. The pending set is recomputed and diffed after every change to tasks or settings, on launch, at midnight, after wake and after clock or time zone changes, so undo, redo, completing, hiding (also via an ancestor) and deleting all take effect. A timed task's reminder is fixed to its instant (it fires at the right moment even if the time zone changes while Trellis isn't running); a date-only task's reminder follows the Mac's local time. Granting permission (in the prompt or later in System Settings) schedules anything that couldn't be scheduled before. Notifications already shown for tasks that are no longer active are removed from Notification Center. Reminder text: the title (or "A task is due"), then "Due today at 17:00"-style wording relative to when it fires, plus the parent breadcrumb for nested tasks when titles show. Nothing is logged but counts.
+- **Tests:** `test_plan_*`, `test_rules_effectiveOffsets_dedupes`, `test_preferences_*`, `test_reconcile_*`, `test_sentence_relativeToFireDate`; Manual: ML-19, ML-20.
+
+### BC-REM-2 Notification actions
+
+- **Behavior:** each reminder offers **Mark done** (completes the task as an undoable change; a completed task stays completed) and **Snooze 10 min** (one more notification 10 minutes later; changing or removing the date, completing, hiding or deleting the task drops it; turning reminders off drops it too). Clicking the notification selects the task, expands its ancestors and opens the popover. Actions that arrive before the task data has loaded wait and then apply; actions for a task that no longer exists do nothing.
+- **Tests:** `test_action_*`, `test_reveal_selectsAndExpandsAncestors`, `test_reconcile_dueChanged_dropsSnooze`, `test_reconcile_inactiveTask_removesDueAndSnooze`, `test_reconcile_disabled_removesAll`; Manual: ML-21.
+
+### BC-REM-3 Permission
+
+- **Behavior:** Trellis asks for notification permission the first time a due date is set, and only while macOS hasn't recorded an answer; never at launch. If it is refused, dates, labels and the count still work; only Settings → Notifications shows "Not allowed" with an "Open System Settings" button.
+- **Tests:** `test_firstDueDate_requestsPermissionOnlyWhenNotDetermined`; Manual: ML-20.
 
 ## 8. Pinning
 
@@ -284,5 +317,5 @@ Terms:
 
 ### BC-KEY-1 Keyboard
 
-- **Behavior:** shortcuts per the design spec §9, plus ⌘⌫ as an alternative to ⌫ for deleting the selected task (user request, 2026-11-24) and ⌘I to open or close the selected task's notes, and Shift+↑/↓ to move the selected task one place among its siblings (Custom order, no filters; nothing happens at either end). Row keys act only when the list itself has keyboard focus — inside a text field, Return, arrows, Space and Tab do their normal text jobs. Shift+Tab is recognized as macOS delivers it (the back-tab character). Right-clicking a row selects it before its context menu opens. Tab, Shift+Tab, Space, ⌫ and ⌘⌫ act on the selected row only when no text field has focus, so text editing is never affected.
-- **Tests:** `test_key_tabAndSpace_ignoredWhileTextFieldFocused`, `test_key_tabIndents_shiftTabOutdents`, `test_key_leftOnChild_selectsParent_rightExpands`, `test_key_escape_cancelsInOrder_thenReturnsFalse`, `test_key_return_confirmsPendingDelete`, `test_key_newTaskAndSubtask`, `test_key_toggleNotes_opensAndClosesForSelection`, `test_key_moveUpDown_reordersAmongSiblings`, `test_keyMapping_shiftArrowsMoveTask`, `test_keyMapping_shiftTabArrivesAsBacktabCharacter`, `test_keyMapping_macBackspaceCharacterDeletes`, `test_keyMapping_unrelatedKeysIgnored`, `test_moveSelection_downUpAndClamps`; Manual: ML-7, ML-9.
+- **Behavior:** shortcuts per the design spec §9, plus ⌘⌫ as an alternative to ⌫ for deleting the selected task (user request, 2026-11-24) and ⌘I to open or close the selected task's notes, ⌘D to open the selected task's due date popover, and Shift+↑/↓ to move the selected task one place among its siblings (Custom order, no filters; nothing happens at either end). Row keys act only when the list itself has keyboard focus — inside a text field, Return, arrows, Space and Tab do their normal text jobs. Shift+Tab is recognized as macOS delivers it (the back-tab character). Right-clicking a row selects it before its context menu opens. Tab, Shift+Tab, Space, ⌫ and ⌘⌫ act on the selected row only when no text field has focus, so text editing is never affected.
+- **Tests:** `test_key_tabAndSpace_ignoredWhileTextFieldFocused`, `test_key_tabIndents_shiftTabOutdents`, `test_key_leftOnChild_selectsParent_rightExpands`, `test_key_escape_cancelsInOrder_thenReturnsFalse`, `test_key_return_confirmsPendingDelete`, `test_key_newTaskAndSubtask`, `test_key_toggleNotes_opensAndClosesForSelection`, `test_key_moveUpDown_reordersAmongSiblings`, `test_editDueKey_opensEditorForSelection`, `test_keyMapping_shiftArrowsMoveTask`, `test_keyMapping_shiftTabArrivesAsBacktabCharacter`, `test_keyMapping_macBackspaceCharacterDeletes`, `test_keyMapping_unrelatedKeysIgnored`, `test_moveSelection_downUpAndClamps`; Manual: ML-7, ML-9.

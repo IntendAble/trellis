@@ -21,12 +21,14 @@ Coming with the first UI milestone.
 | Independent completion with parent progress | Implemented |
 | Categories (name, icon, color, order) | Implemented (filtering by category arrives with search and filters) |
 | Five priority levels | Implemented (sorting by priority arrives with search and filters) |
+| Due dates (date, or date and time) with a menu bar due count | Implemented (sorting and filtering by date arrive with search and filters) |
+| Local reminders (up to 3 per task, sound, Mark done / Snooze actions) | Implemented |
 | Pinned tasks section | Planned |
 | Hidden tasks area | Planned |
 | Search, filtering and sorting | Planned |
 | Undo and redo | Implemented |
 | Keyboard shortcuts | Implemented (search shortcut arrives with search) |
-| Settings (appearance, completed tasks, launch at login, default sort) | Planned |
+| Settings (categories, notifications and menu bar count now; appearance, completed tasks, launch at login, default sort later) | Partly implemented |
 
 The full scope and what comes later live in [docs/ROADMAP.md](docs/ROADMAP.md).
 

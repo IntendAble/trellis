@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UserNotifications
 
 /// AppKit hooks the SwiftUI lifecycle doesn't cover.
 @MainActor
@@ -8,6 +9,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var store: TaskStore?
     /// Open editors are saved before quitting.
     weak var listModel: TaskListModel?
+    /// Receives notification actions. Actions that arrive earlier wait in `pendingActions`.
+    var scheduler: ReminderScheduler? {
+        didSet { flushPendingActions() }
+    }
+    private var pendingActions: [(ReminderAction, UUID)] = []
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // The delegate must be set before launch finishes, or a click that launched the app is lost.
+        guard !AppBootstrap.isTestHost else { return }
+        UNUserNotificationCenter.current().delegate = self
+        SystemNotificationCenter().registerCategories()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // LSUIElement already makes Trellis an accessory app; keep it explicit so
@@ -57,9 +70,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func route(_ action: ReminderAction, _ taskID: UUID) {
+        guard let scheduler else {
+            pendingActions.append((action, taskID))
+            return
+        }
+        Task { await scheduler.handle(action: action, taskID: taskID) }
+    }
+
+    private func flushPendingActions() {
+        let queued = pendingActions
+        pendingActions = []
+        for (action, id) in queued { route(action, id) }
+    }
+
     /// Brings Trellis to the front so a window opened from the menu bar
     /// (Settings) isn't left behind the frontmost app.
     static func activate() {
         NSApp.activate(ignoringOtherApps: true)
+    }
+}
+
+extension AppDelegate: UNUserNotificationCenterDelegate {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let action: ReminderAction
+        switch response.actionIdentifier {
+        case SystemNotificationCenter.markDoneAction: action = .markDone
+        case SystemNotificationCenter.snoozeAction: action = .snooze
+        case UNNotificationDefaultActionIdentifier: action = .open
+        default: return
+        }
+        guard let raw = response.notification.request.content.userInfo["taskID"] as? String,
+              let taskID = UUID(uuidString: raw) else { return }
+        await route(action, taskID)
+    }
+
+    /// Show reminders even while Trellis is the active app (the popover is open).
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
+        -> UNNotificationPresentationOptions {
+        [.banner, .list, .sound]
     }
 }

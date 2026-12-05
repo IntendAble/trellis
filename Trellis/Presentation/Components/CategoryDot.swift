@@ -26,9 +26,36 @@ struct CategoryDot: View {
     let color: CategoryColor
     var size: CGFloat = 7
 
+    /// Width of the trailing dot column, reserved on every row.
+    static let columnWidth: CGFloat = 8
+    /// Width of the leading bar style.
+    static let barWidth: CGFloat = 3
+
     var body: some View {
         Circle()
             .fill(color.color)
             .frame(width: size, height: size)
+    }
+}
+
+/// Where a row shows its category colour (Settings → General).
+enum CategoryIndicatorStyle: String, CaseIterable, Sendable {
+    /// A dot in a fixed column at the right edge of the row (default).
+    case trailingDot
+    /// The checkbox ring takes the category colour.
+    case checkbox
+    /// A thin bar at the row's left edge.
+    case leadingBar
+
+    static func load(_ defaults: UserDefaults) -> CategoryIndicatorStyle {
+        defaults.string(forKey: SettingsKeys.categoryIndicator).flatMap(Self.init(rawValue:)) ?? .trailingDot
+    }
+
+    var title: String {
+        switch self {
+        case .trailingDot: String(localized: "Dot at the right")
+        case .checkbox: String(localized: "Checkbox colour")
+        case .leadingBar: String(localized: "Bar at the left")
+        }
     }
 }

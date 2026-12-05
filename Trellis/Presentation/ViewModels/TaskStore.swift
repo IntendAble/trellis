@@ -53,6 +53,9 @@ final class TaskStore {
         self.now = now
     }
 
+    /// The store's clock (injected in tests).
+    func currentDate() -> Date { now() }
+
     // MARK: - Loading
 
     func load() async {
@@ -255,6 +258,8 @@ final class TaskStore {
             return String(localized: "That task no longer exists.")
         case .categoryNotFound:
             return String(localized: "That category no longer exists.")
+        case .invalidDueDate:
+            return String(localized: "That date doesn't exist. Pick another day.")
         }
     }
 }

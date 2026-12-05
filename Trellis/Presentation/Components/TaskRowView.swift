@@ -25,6 +25,21 @@ struct TaskRowView: View {
     var onToggleNotes: () -> Void = {}
     /// The task's category, if it has one that exists.
     var category: TrellisDomain.Category?
+    /// The due date label, when the task has a date.
+    var due: TaskListModel.DueDisplay?
+    /// Whether this row's due date popover is open.
+    var isDueEditorOpen = false
+    /// Opens the due date popover.
+    var onEditDue: () -> Void = {}
+    /// The popover's content, built by the list (it owns the model).
+    var dueEditor: () -> AnyView = { AnyView(EmptyView()) }
+    /// The popover was dismissed (click outside, Escape).
+    var onDueEditorDismissed: () -> Void = {}
+
+    /// Where the category colour is drawn.
+    var categoryStyle: CategoryIndicatorStyle = .trailingDot
+
+    @State private var isHovered = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -35,22 +50,31 @@ struct TaskRowView: View {
             disclosure
             checkbox
             title
-            if let category, !isEditing {
-                CategoryDot(color: category.color)
-                    .opacity(row.task.isCompleted || row.isContextOnly ? 0.5 : 1)
-                    .accessibilityHidden(true)
-                    .allowsHitTesting(false)
-            }
             Spacer(minLength: Tokens.space1)
                 .allowsHitTesting(false)
             PriorityMark(priority: row.task.priority)
                 .allowsHitTesting(false)
+            dueSlot
             if hasNotes {
                 notesButton
             }
             if row.hasChildren, !row.isExpanded, let progress = row.progress {
                 ProgressRing(progress: progress)
                     .allowsHitTesting(false)
+            }
+            if categoryStyle == .trailingDot {
+                // The slot is always reserved so dates, marks and dots line up from row to row.
+                Group {
+                    if let category {
+                        CategoryDot(color: category.color)
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(width: CategoryDot.columnWidth)
+                .opacity(categoryDimmed ? 0.5 : 1)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
             }
         }
         .padding(.leading, Tokens.rowLeading + Tokens.inset(forDepth: row.depth))
@@ -60,7 +84,16 @@ struct TaskRowView: View {
             // Row clicks live on a layer *behind* the content, so the checkbox, disclosure and notes
             // buttons on top receive their own clicks. Title text and spacing don't take hits, so clicks
             // on them fall through to this layer.
-            ZStack {
+            ZStack(alignment: .leading) {
+                if categoryStyle == .leadingBar, let category {
+                    Capsule()
+                        .fill(category.color.color)
+                        .opacity(categoryDimmed ? 0.5 : 1)
+                        .frame(width: CategoryDot.barWidth)
+                        .padding(.vertical, Tokens.space2)
+                        .padding(.leading, Tokens.space1 + 1)
+                        .accessibilityHidden(true)
+                }
                 if isSelected {
                     RoundedRectangle(cornerRadius: Tokens.selectionRadius)
                         .fill(Color.accentColor.opacity(0.16))
@@ -80,9 +113,11 @@ struct TaskRowView: View {
                     }
             }
         }
+        .onHover { isHovered = $0 }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(row.task.title))
-        .accessibilityValue(Text(Self.accessibilityValue(task: row.task, progress: row.progress, depth: row.depth, category: category)))
+        .accessibilityValue(Text(Self.accessibilityValue(task: row.task, progress: row.progress, depth: row.depth,
+                                                         category: category, dueDescription: due?.spoken)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -109,7 +144,7 @@ struct TaskRowView: View {
         Button(action: onToggle) {
             Image(systemName: row.task.isCompleted ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: Tokens.checkboxSize, weight: .regular))
-                .foregroundStyle(row.task.isCompleted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
+                .foregroundStyle(checkboxStyle)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: Tokens.checkboxWidth)
         }
@@ -117,6 +152,16 @@ struct TaskRowView: View {
         .disabled(row.isContextOnly)
         .accessibilityLabel(row.task.isCompleted ? Text("Mark as not completed") : Text("Mark as completed"))
     }
+
+    /// Accent when completed and grey when open, unless the checkbox carries the category colour.
+    private var checkboxStyle: AnyShapeStyle {
+        if categoryStyle == .checkbox, let category {
+            return AnyShapeStyle(category.color.color.opacity(categoryDimmed && !row.task.isCompleted ? 0.5 : 1))
+        }
+        return row.task.isCompleted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary)
+    }
+
+    private var categoryDimmed: Bool { row.task.isCompleted || row.isContextOnly }
 
     @ViewBuilder
     private var title: some View {
@@ -138,6 +183,45 @@ struct TaskRowView: View {
         }
     }
 
+    /// The date label, or (no date) a calendar button while the row is hovered or selected. The slot always
+    /// exists so the popover has an anchor when opened from the keyboard or the context menu.
+    private var dueSlot: some View {
+        Group {
+            if let due {
+                Button(action: onEditDue) {
+                    DueLabel(display: due, isCompleted: row.task.isCompleted, isDimmed: row.isContextOnly)
+                        .frame(height: Tokens.rowHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(row.isContextOnly)
+                .help(Text("Change due date"))
+            } else if showsAddDate {
+                Button(action: onEditDue) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 11))
+                        .foregroundStyle(isDueEditorOpen ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                        .frame(width: 18, height: Tokens.rowHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(Text("Add due date"))
+                .accessibilityLabel(Text("Add due date"))
+            } else {
+                Color.clear.frame(width: 0, height: Tokens.rowHeight)
+            }
+        }
+        .popover(isPresented: Binding(get: { isDueEditorOpen }, set: { if !$0 { onDueEditorDismissed() } }),
+                 arrowEdge: .bottom) {
+            dueEditor()
+        }
+    }
+
+    private var showsAddDate: Bool {
+        guard !row.isContextOnly, !isEditing else { return false }
+        return isHovered || isSelected || isDueEditorOpen
+    }
+
     /// Shown only when a task has saved notes; opens or closes them. Add notes with ⌘I or the context menu.
     private var notesButton: some View {
         Button(action: onToggleNotes) {
@@ -156,10 +240,13 @@ struct TaskRowView: View {
         row.depth == 1 ? .body.weight(.medium) : .body
     }
 
-    static func accessibilityValue(task: TaskItem, progress: TaskProgress?, depth: Int, category: TrellisDomain.Category?) -> String {
+    static func accessibilityValue(
+        task: TaskItem, progress: TaskProgress?, depth: Int, category: TrellisDomain.Category?, dueDescription: String? = nil
+    ) -> String {
         var parts = [task.isCompleted ? String(localized: "Completed") : String(localized: "Not completed")]
         if let priority = PriorityMark.label(for: task.priority) { parts.append(priority) }
         if let category { parts.append(category.name) }
+        if let dueDescription { parts.append(dueDescription) }
         if let progress {
             parts.append(String(localized: "subtasks done: \(progress.completed) of \(progress.total), level \(depth)"))
         }

@@ -17,6 +17,7 @@
 | `sortIndex` | `Int` | position | contiguous `0..<n` among siblings |
 | `pinnedAt` | `Date?` | `nil` | non-nil = pinned; orders the pinned section |
 | `hiddenAt` | `Date?` | `nil` | non-nil = hidden by itself (not via an ancestor) |
+| `due` | `DueDate?` | `nil` | `.day(year:month:day:)` (a Gregorian calendar day, independent of time zone and of the user's chosen calendar) or `.moment(Date)` (an instant); never inherited; kept when completed |
 | `createdAt` | `Date` | now | immutable |
 | `updatedAt` | `Date` | now | bumped by every change to this task |
 
@@ -62,9 +63,11 @@ On launch the store passes fetched records through `TaskTree.repaired(_:validCat
 
 Repairs are persisted; the log records counts only.
 
-## SwiftData schema (V1)
+Due fields are repaired when a record is read (`TaskRecord.due`): if both `dueDay` and `dueAt` are set, `dueAt` wins; an unparsable `dueDay` reads as no date. The store logs the count of such records.
 
-`TrellisSchemaV1: VersionedSchema`, version 1.0.0.
+## SwiftData schema (V2)
+
+`TrellisSchemaV2: VersionedSchema`, version 2.0.0. `TrellisSchemaV1` (1.0.0) is the same without `dueDay`/`dueAt`; `TrellisMigrationPlan` migrates V1 → V2 with a lightweight stage (both new fields start `nil`). `TaskRecord`/`CategoryRecord` name the V2 types.
 
 ### TaskRecord
 
@@ -78,6 +81,8 @@ Repairs are persisted; the log records counts only.
 | `priorityRaw` | `Int` (unknown values read as `.none`) |
 | `categoryID` | `UUID?` |
 | `sortIndex` | `Int` |
+| `dueDay` | `String?`, `"yyyy-MM-dd"` for a date-only due date (V2) |
+| `dueAt` | `Date?`, the instant for a due date with a time (V2); at most one of the two is set |
 | `createdAt`, `updatedAt` | `Date` |
 
 ### CategoryRecord

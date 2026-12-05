@@ -11,4 +11,5 @@ public enum TaskTreeError: Error, Equatable, Sendable {
     case invalidIndex
     case duplicateCategoryName
     case categoryNotFound(UUID)
+    case invalidDueDate
 }

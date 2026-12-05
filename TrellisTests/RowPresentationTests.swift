@@ -44,4 +44,14 @@ final class RowPresentationTests: XCTestCase {
             "Completed, subtasks done: 1 of 3, level 2"
         )
     }
+
+    func test_accessibilityValue_includesDueAndOverdue() {
+        let now = Date(timeIntervalSince1970: 0)
+        let task = TaskItem(title: "T", createdAt: now, updatedAt: now)
+        XCTAssertEqual(
+            TaskRowView.accessibilityValue(task: task, progress: nil, depth: 1, category: nil,
+                                           dueDescription: "due 5 December 2026, overdue"),
+            "Not completed, due 5 December 2026, overdue"
+        )
+    }
 }

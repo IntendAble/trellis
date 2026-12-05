@@ -4,7 +4,7 @@ import TrellisDomain
 extension TaskListModel {
     enum KeyCommand: Equatable {
         case up, down, left, right, space, tab, shiftTab, returnKey, delete, escape, moveUp, moveDown
-        case newTask, newSubtask, undo, redo, toggleNotes
+        case newTask, newSubtask, undo, redo, toggleNotes, editDue
     }
 
     /// Routes a key press. Returns false when the key should fall through (to a text field, or to close the popover).
@@ -46,6 +46,9 @@ extension TaskListModel {
             moveSelection(by: -1)
         case .down:
             moveSelection(by: 1)
+        case .editDue:
+            guard let row = selectedRow, !row.isContextOnly else { return false }
+            openDueEditor(row.id)
         case .undo:
             undo()
         case .redo:

@@ -6,14 +6,36 @@ struct TrellisApp: App {
     private let bootstrap: AppBootstrap
     /// Owned by the app so selection, expansion and undo survive closing the popover.
     private let listModel: TaskListModel?
+    /// Refreshes day-relative values (the menu bar count) at midnight, on clock changes and after wake.
+    private let clock: DayClock
+    /// Local reminders; nil in the unit test host and when storage failed.
+    private let scheduler: ReminderScheduler?
 
     init() {
         let bootstrap = AppBootstrap.forCurrentProcess()
         self.bootstrap = bootstrap
+        let clock = DayClock(workspaceCenter: NSWorkspace.shared.notificationCenter)
+        self.clock = clock
         if case .ready(let store) = bootstrap {
-            listModel = TaskListModel(store: store, expansion: ExpansionStore(defaults: store.defaults))
+            let listModel = TaskListModel(store: store, expansion: ExpansionStore(defaults: store.defaults))
+            listModel.clock = clock
+            self.listModel = listModel
+            if AppBootstrap.isTestHost {
+                scheduler = nil
+            } else {
+                let scheduler = ReminderScheduler(store: store, center: SystemNotificationCenter(), defaults: store.defaults)
+                scheduler.onOpenTask = { [weak listModel] id in
+                    listModel?.reveal(id)
+                    StatusItemOpener.open()
+                }
+                listModel.onDueDateSet = { [weak scheduler] in
+                    Task { await scheduler?.dueDateWasSet() }
+                }
+                self.scheduler = scheduler
+            }
         } else {
             listModel = nil
+            scheduler = nil
         }
     }
 
@@ -21,19 +43,22 @@ struct TrellisApp: App {
         MenuBarExtra {
             MenuBarContent(bootstrap: bootstrap, listModel: listModel)
         } label: {
-            Image("MenuBarIcon")
-                .accessibilityLabel("Trellis")
+            MenuBarLabel(store: bootstrap.store, clock: clock, defaults: bootstrap.store?.defaults ?? .standard)
                 .task {
                     guard case .ready(let store) = bootstrap else { return }
                     appDelegate.store = store
                     appDelegate.listModel = listModel
                     await store.load()
+                    if let scheduler, appDelegate.scheduler == nil {
+                        appDelegate.scheduler = scheduler
+                        scheduler.start()
+                    }
                 }
         }
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(store: bootstrap.store)
+            SettingsView(store: bootstrap.store, notifications: AppBootstrap.isTestHost ? nil : SystemNotificationCenter())
         }
     }
 }

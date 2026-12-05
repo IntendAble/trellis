@@ -19,6 +19,8 @@ struct MenuBarContent: View {
             }
         }
         .frame(width: Tokens.popoverWidth)
+        // The menu bar window is translucent by default; whatever is behind it made rows hard to read.
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 
     private var header: some View {
@@ -65,6 +67,7 @@ private struct ReadyContent: View {
             footer
         }
         .background { shortcuts }
+        .defaultAppStorage(store.defaults)
         .onDisappear { model.popoverDidClose() }
     }
 
@@ -123,6 +126,8 @@ private struct ReadyContent: View {
                 .disabled(model.isEditingText || model.selection == nil)
             Button("Notes") { _ = model.handle(.toggleNotes, textFieldFocused: model.isEditingText) }
                 .keyboardShortcut("i", modifiers: .command)
+            Button("Due date") { _ = model.handle(.editDue, textFieldFocused: model.isEditingText) }
+                .keyboardShortcut("d", modifiers: .command)
             Button("Undo") { _ = model.handle(.undo, textFieldFocused: false) }
                 .keyboardShortcut("z", modifiers: .command)
                 .disabled(model.isEditingText || !store.canUndo)

@@ -78,6 +78,20 @@ final class WindowCaptureTests: XCTestCase {
         }
     }
 
+    func test_capture_notificationSettings() async throws {
+        let fixture = await StoreFixture()
+        let center = FakeNotificationCenter()
+        center.state = .denied
+        let model = NotificationSettingsModel(defaults: fixture.defaults, center: center)
+        model.prefs.rules.offsets = [.atDue, .day1, nil]
+        await model.refreshAuthorization()
+        for scheme in [ColorScheme.dark, .light] {
+            let view = NotificationSettingsView(model: model).frame(width: 460, height: 440)
+            let rep = try Self.capture("window-settings-notifications", view, scheme: scheme)
+            XCTAssertGreaterThan(rep.pixelsWide, 0)
+        }
+    }
+
     /// Every priority level, three categories, a long title and a completed task with a category.
     func test_capture_rowIndicators() async throws {
         let fixture = await StoreFixture()
@@ -107,6 +121,44 @@ final class WindowCaptureTests: XCTestCase {
         model.setExpanded(launch, true)
         for scheme in [ColorScheme.dark, .light] {
             let rep = try Self.capture("window-indicators", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
+            XCTAssertGreaterThan(rep.pixelsWide, 0)
+        }
+        for style in [CategoryIndicatorStyle.checkbox, .leadingBar] {
+            fixture.defaults.set(style.rawValue, forKey: SettingsKeys.categoryIndicator)
+            let rep = try Self.capture("window-indicators-\(style.rawValue)",
+                                       MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
+            XCTAssertGreaterThan(rep.pixelsWide, 0)
+        }
+    }
+
+    func test_capture_dueLabels() async throws {
+        let fixture = await StoreFixture()
+        let now = fixture.store.currentDate()
+        let cal = Calendar.autoupdatingCurrent
+        let launch = await fixture.add("Launch website")
+        let copy = await fixture.add("Write copy", under: launch)
+        let photos = await fixture.add("Pick photos", under: launch)
+        let rent = await fixture.add("Pay rent")
+        let call = await fixture.add("Call the bank")
+        let trip = await fixture.add("Book train tickets")
+        func day(_ offset: Int) -> DueDate {
+            let parts = cal.dateComponents([.year, .month, .day], from: cal.date(byAdding: .day, value: offset, to: now)!)
+            return .day(year: parts.year!, month: parts.month!, day: parts.day!)
+        }
+        fixture.store.mutateTasks { tree, t in
+            try tree.setDue(launch, .moment(now.addingTimeInterval(3 * 86_400)), now: t)
+            try tree.setDue(copy, day(1), now: t)
+            try tree.setDue(rent, day(-2), now: t)
+            try tree.setDue(call, .moment(now.addingTimeInterval(3_600)), now: t)
+            try tree.setDue(trip, day(40), now: t)
+            try tree.setCompleted(trip, true, now: t)
+            _ = photos
+        }
+        let model = fixture.makeModel()
+        model.setExpanded(launch, true)
+        model.select(photos)
+        for scheme in [ColorScheme.dark, .light] {
+            let rep = try Self.capture("window-due", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
             XCTAssertGreaterThan(rep.pixelsWide, 0)
         }
     }

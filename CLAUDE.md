@@ -21,7 +21,7 @@ Swift 6 (language mode 6, strict concurrency), SwiftUI, AppKit where needed, Swi
 ## Architecture
 
 - `Packages/TrellisCore/Sources/TrellisDomain` — value types (`TaskItem`, `Category`), `TaskTree` (all hierarchy/completion/progress/visibility/query/repair rules), `CategoryCatalog`, change sets, repository protocols. Imports Foundation only.
-- `Packages/TrellisCore/Sources/TrellisPersistence` — SwiftData records (`TrellisSchemaV1`), migration plan, `PersistenceStack`, `SwiftDataStore` (`@ModelActor`, implements repositories). No SwiftData relationships; links are UUID fields.
+- `Packages/TrellisCore/Sources/TrellisPersistence` — SwiftData records (`TrellisSchemaV1`, `TrellisSchemaV2` current), migration plan, `PersistenceStack`, `SwiftDataStore` (`@ModelActor`, implements repositories). No SwiftData relationships; links are UUID fields.
 - `Trellis/` app target — `App/` (entry, delegate, `AppBootstrap` composition root, `MenuBar/`), `Presentation/` (`Views`, `Components`, `ViewModels` incl. `TaskStore` and `UndoHistory`, `DesignSystem`), `Resources/`.
 - `TaskStore` (`@MainActor @Observable`): edit on copies → publish → diff to change sets → serialized repository writes. On write failure: reload from repository, show error, clear undo history.
 - Dependency injection through `AppBootstrap` and the SwiftUI environment. No singletons.

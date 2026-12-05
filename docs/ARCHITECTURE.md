@@ -59,6 +59,20 @@ The package boundary is enforced by the compiler: `TrellisDomain` cannot import 
 - Schema is versioned from day one (`TrellisSchemaV1`, `TrellisMigrationPlan`). Details: [DATA_MODEL.md](DATA_MODEL.md).
 - At launch, `TaskTree.repaired` checks invariants and fixes violations without dropping records; fixes are persisted.
 
+## Reminders
+
+`ReminderScheduler` (app target, `@MainActor`) owns local notifications. It never schedules incrementally: after any
+change to tasks (observed on `TaskStore`) or reminder settings (`UserDefaults`), on launch, wake, day, clock and time zone
+changes (debounced 0.5 s) it computes `ReminderPlan.requests` (pure, in `TrellisDomain`) and diffs that against the
+pending `due.<taskID>.<minutes>` requests through `NotificationCenterClient` (real: `UNUserNotificationCenter`; tests: a
+fake). Snoozes (`snooze.<taskID>`) are kept while their task is active with the same date. Notification actions reach it
+through `AppDelegate` (the `UNUserNotificationCenterDelegate`), which queues them until the scheduler exists; the
+scheduler queues them again until the store has loaded. Opening the popover from a notification clicks the status item's
+button (`StatusItemOpener`), since `MenuBarExtra` has no API for it. The unit test host never creates the scheduler,
+because it shares the app's bundle id and would replace the user's real pending reminders.
+
+`DayClock` publishes "now" for day-relative UI (the menu bar count) and refreshes on the same system notifications.
+
 ## Security boundaries
 
 Trellis is local-only: no network code, no accounts, no telemetry. Data at rest is protected by the macOS user account and FileVault. Logs never contain user content. See [SECURITY.md](SECURITY.md).

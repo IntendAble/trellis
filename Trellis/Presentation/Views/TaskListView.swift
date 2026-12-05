@@ -16,6 +16,8 @@ struct TaskListView: View {
     @State private var listOrigin: CGPoint = .zero
     @State private var rightClickMonitor: Any?
     @State private var dropIndicator: DropIndicator?
+    /// Where rows draw the category colour (Settings → General). The store's defaults are injected above.
+    @AppStorage(SettingsKeys.categoryIndicator) private var categoryStyleRaw = CategoryIndicatorStyle.trailingDot.rawValue
 
     var body: some View {
         let rows = model.rows
@@ -129,7 +131,13 @@ struct TaskListView: View {
             onEdit: { model.beginEditingTitle(row.id) },
             isNotesOpen: model.notesEditorID == row.id,
             onToggleNotes: { model.toggleNotesEditor(row.id) },
-            category: model.category(for: row.task)
+            category: model.category(for: row.task),
+            due: model.dueDisplay(for: row.task),
+            isDueEditorOpen: model.dueEditorID == row.id,
+            onEditDue: { model.openDueEditor(row.id) },
+            dueEditor: { AnyView(dueEditor(for: row)) },
+            onDueEditorDismissed: { if model.dueEditorID == row.id { model.dueEditorID = nil } },
+            categoryStyle: CategoryIndicatorStyle(rawValue: categoryStyleRaw) ?? .trailingDot
         )
         // onGeometryChange reports every change, including position-only moves; the GeometryReader +
         // preference pattern did not, which left stale frames (and a wrong lattice) after loading at launch.
@@ -165,6 +173,17 @@ struct TaskListView: View {
         }
     }
 
+    private func dueEditor(for row: VisibleRow) -> some View {
+        DuePopover(
+            initial: model.dueDraft(for: row.id),
+            calendar: model.calendar,
+            now: model.store.currentDate(),
+            hasDate: row.task.due != nil,
+            onDone: { model.finishDueEditor(row.id, result: $0) },
+            dismiss: { if model.dueEditorID == row.id { model.dueEditorID = nil } }
+        )
+    }
+
     @ViewBuilder
     private func contextMenu(for row: VisibleRow) -> some View {
         Button("Add subtask") { model.beginSubtaskDraft(under: row.id) }
@@ -177,6 +196,8 @@ struct TaskListView: View {
         Menu("Category") {
             CategoryMenuContent(categories: model.categories, current: row.task.categoryID) { model.setCategory(row.id, $0) }
         }
+        Button("Due date…") { model.openDueEditor(row.id) }
+            .disabled(row.isContextOnly)
         Divider()
         Button("Indent") { model.indent(row.id) }
             .disabled(!model.canIndent(row.id))
