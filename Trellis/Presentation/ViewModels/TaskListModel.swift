@@ -46,6 +46,8 @@ final class TaskListModel {
     }
 
     private(set) var pendingDelete: PendingDelete?
+    /// The Hidden tasks area is showing in place of the list (BC-HIDE-2).
+    var isShowingHidden = false
 
     init(store: TaskStore, expansion: ExpansionStore) {
         self.store = store
@@ -106,6 +108,7 @@ final class TaskListModel {
     /// ⌘N / "New task": a draft at the end of the root list.
     func beginRootDraft() {
         commitOpenEditors()
+        isShowingHidden = false
         draft = Draft(parentID: nil, text: "")
     }
 
@@ -318,16 +321,20 @@ final class TaskListModel {
     // MARK: - Private
 
     private func performDelete(_ id: UUID) {
-        let branch = Set([id] + store.tree.descendants(of: id).map(\.id))
-        if let selection, branch.contains(selection) {
-            let selectable = rows.filter { !$0.isContextOnly }.map(\.id)
-            let position = selectable.firstIndex(of: id) ?? 0
-            let after = selectable[position...].first { !branch.contains($0) }
-            let before = selectable[..<position].last { !branch.contains($0) }
-            self.selection = after ?? before
-        }
+        moveSelectionOffBranch(of: id)
         store.mutateTasks { tree, _ in try tree.deleteSubtree(id) }
         dropStaleReferences()
+    }
+
+    /// When the selection is `id` or inside its branch, selects the next visible row outside it (else the previous).
+    func moveSelectionOffBranch(of id: UUID) {
+        let branch = Set([id] + store.tree.descendants(of: id).map(\.id))
+        guard let selection, branch.contains(selection) else { return }
+        let selectable = rows.filter { !$0.isContextOnly }.map(\.id)
+        let position = selectable.firstIndex(of: id) ?? 0
+        let after = selectable[position...].first { !branch.contains($0) }
+        let before = selectable[..<position].last { !branch.contains($0) }
+        self.selection = after ?? before
     }
 
     /// Keeps a moved or indented task visible by expanding its new parent.
