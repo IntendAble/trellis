@@ -28,7 +28,7 @@ Coming with the first UI milestone.
 | Search, filtering and sorting | Done |
 | Undo and redo | Implemented |
 | Keyboard shortcuts | Implemented (search shortcut arrives with search) |
-| Settings (categories, notifications and menu bar count now; appearance, completed tasks, launch at login, default sort later) | Partly implemented |
+| Settings: appearance, completed tasks, open at login, default sort, category colour, menu bar count, categories, notifications, shortcuts, about | Done |
 
 The full scope and what comes later live in [docs/ROADMAP.md](docs/ROADMAP.md).
 
