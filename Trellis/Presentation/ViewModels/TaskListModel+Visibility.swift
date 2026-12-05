@@ -37,6 +37,7 @@ extension TaskListModel {
     func hide(_ id: UUID) {
         guard let task = store.tree.task(id), !task.isHidden else { return }
         commitOpenEditors()
+        cancelDelete()
         if let editing = dueEditorID, editing == id || store.tree.ancestors(of: editing).contains(where: { $0.id == id }) {
             dueEditorID = nil
         }
@@ -57,7 +58,9 @@ extension TaskListModel {
         isShowingHidden = true
     }
 
+    /// Leaves the Hidden tasks area; a delete confirmation started there is dropped with it.
     func showList() {
+        cancelDelete()
         isShowingHidden = false
     }
 }

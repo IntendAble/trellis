@@ -10,6 +10,8 @@ struct TaskDetailsBar: View {
     let onCategory: (UUID?) -> Void
     var onPin: () -> Void = {}
     var onHide: () -> Void = {}
+    /// Context-only rows can't be pinned or hidden (BC-PIN-1, BC-HIDE-1).
+    var isContextOnly = false
 
     var body: some View {
         // Two lines: the menus fill the first at deep levels, so Pin and Hide get their own.
@@ -21,6 +23,7 @@ struct TaskDetailsBar: View {
             }
             .buttonStyle(.borderless)
             .labelStyle(.titleAndIcon)
+            .disabled(isContextOnly)
         }
         .menuStyle(.borderlessButton)
         .font(.callout)

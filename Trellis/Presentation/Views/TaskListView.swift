@@ -43,7 +43,8 @@ struct TaskListView: View {
                                     onPriority: { model.setPriority(row.id, $0) },
                                     onCategory: { model.setCategory(row.id, $0) },
                                     onPin: { model.setPinned(row.id, !row.task.isPinned) },
-                                    onHide: { model.hide(row.id) }
+                                    onHide: { model.hide(row.id) },
+                                    isContextOnly: row.isContextOnly
                                 )
                             }
                             .padding(.leading, Tokens.titleX(forDepth: row.depth))

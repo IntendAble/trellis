@@ -53,8 +53,11 @@ private struct ReadyContent: View {
     @Environment(\.openSettings) private var openSettings
 
     private var store: TaskStore { model.store }
-    /// Room for the list once header, pinned section and footer are laid out.
-    private var listMaxHeight: CGFloat { Tokens.popoverMaxHeight - 100 - pinnedHeight }
+    /// Room for the list or the Hidden area once header, footer and (list only) the pinned section are laid out.
+    private var areaMaxHeight: CGFloat { Tokens.popoverMaxHeight - 100 }
+    /// The last measured pinned height counts only while the section is on screen; it isn't re-measured
+    /// when the section empties.
+    private var listMaxHeight: CGFloat { areaMaxHeight - (model.pinnedRows.isEmpty ? 0 : pinnedHeight) }
     @State private var pinnedHeight: CGFloat = 0
 
     var body: some View {
@@ -64,7 +67,7 @@ private struct ReadyContent: View {
             }
             Divider()
             if model.isShowingHidden {
-                HiddenTasksView(model: model, maxHeight: listMaxHeight)
+                HiddenTasksView(model: model, maxHeight: areaMaxHeight)
             } else {
                 if store.loadState == .ready {
                     PinnedSection(model: model)

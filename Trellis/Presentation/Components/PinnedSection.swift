@@ -53,7 +53,7 @@ struct PinnedSection: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Pinned, \(count) tasks"))
+        .accessibilityLabel(Text("Pinned, ^[\(count) task](inflect: true)"))
         .accessibilityValue(isCollapsed ? Text("Collapsed") : Text("Expanded"))
     }
 }
@@ -93,10 +93,13 @@ private struct PinnedRowView: View {
             }
             .allowsHitTesting(false)
             Spacer(minLength: Tokens.space1)
-            PriorityMark(priority: task.priority)
-            if let due = model.dueDisplay(for: task) {
-                DueLabel(display: due, isCompleted: task.isCompleted, isDimmed: false)
+            Group {
+                PriorityMark(priority: task.priority)
+                if let due = model.dueDisplay(for: task) {
+                    DueLabel(display: due, isCompleted: task.isCompleted, isDimmed: false)
+                }
             }
+            .allowsHitTesting(false)
         }
         .padding(.leading, Tokens.rowLeading)
         .padding(.trailing, Tokens.space3)
@@ -122,6 +125,10 @@ private struct PinnedRowView: View {
             Button("Hide") { model.hide(task.id) }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityAction(named: Text("Show in list")) {
+            model.commitOpenEditors()
+            model.reveal(task.id)
+        }
         .accessibilityLabel(Text(task.title))
         .accessibilityValue(Text(([task.isCompleted ? String(localized: "Completed") : String(localized: "Not completed")]
             + (row.breadcrumb.isEmpty ? [] : [String(localized: "in \(row.breadcrumb.joined(separator: ", "))")])

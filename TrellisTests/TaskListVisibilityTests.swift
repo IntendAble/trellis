@@ -161,4 +161,114 @@ final class TaskListVisibilityTests: XCTestCase {
         XCTAssertNil(model.draft)
         XCTAssertEqual(fixture.store.tree.allTasks.map(\.title), ["Typed"])
     }
+
+    // MARK: - Review fixes
+
+    func test_redoHide_selectedTask_clearsSelectionAndEditors() async {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        let b = await fixture.add("B")
+        let model = fixture.makeModel()
+        model.hide(b)
+        model.undo()
+        model.select(b)
+        model.redo()
+        XCTAssertNotEqual(model.selection, b)
+        XCTAssertFalse(model.handle(.space, textFieldFocused: false) && fixture.store.tree.task(b)?.isCompleted == true)
+        XCTAssertEqual(fixture.store.tree.task(b)?.isCompleted, false)
+        _ = a
+    }
+
+    func test_undoRestore_selectedTask_clearsSelection() async {
+        let fixture = await StoreFixture()
+        let b = await fixture.add("B")
+        let model = fixture.makeModel()
+        model.hide(b)
+        model.restore(b)
+        model.select(b)
+        model.undo()
+        XCTAssertNil(model.selection)
+    }
+
+    func test_pendingDelete_cancelledByBackAndNewTask() async {
+        let fixture = await StoreFixture()
+        let parent = await fixture.add("P")
+        await fixture.add("C", under: parent)
+        let model = fixture.makeModel()
+        model.hide(parent)
+        model.showHidden()
+        model.requestDelete(parent)
+        XCTAssertNotNil(model.pendingDelete)
+        model.showList()
+        XCTAssertNil(model.pendingDelete)
+        model.showHidden()
+        model.requestDelete(parent)
+        _ = model.handle(.newTask, textFieldFocused: false)
+        XCTAssertNil(model.pendingDelete)
+        XCTAssertNotNil(fixture.store.tree.task(parent))
+    }
+
+    func test_hiddenArea_escapeCancelsPendingDeleteFirst_returnConfirms() async {
+        let fixture = await StoreFixture()
+        let parent = await fixture.add("P")
+        await fixture.add("C", under: parent)
+        let model = fixture.makeModel()
+        model.hide(parent)
+        model.showHidden()
+        model.requestDelete(parent)
+        XCTAssertTrue(model.handle(.escape, textFieldFocused: false))
+        XCTAssertNil(model.pendingDelete)
+        XCTAssertTrue(model.isShowingHidden)
+        model.requestDelete(parent)
+        XCTAssertTrue(model.handle(.returnKey, textFieldFocused: false))
+        XCTAssertNil(fixture.store.tree.task(parent))
+        XCTAssertTrue(model.handle(.undo, textFieldFocused: false))
+        XCTAssertEqual(model.hiddenRows.map(\.id), [parent])
+    }
+
+    func test_undo_cancelsPendingDelete() async {
+        let fixture = await StoreFixture()
+        let parent = await fixture.add("P")
+        await fixture.add("C", under: parent)
+        let model = fixture.makeModel()
+        model.requestDelete(parent)
+        model.undo()
+        XCTAssertNil(model.pendingDelete)
+    }
+
+    func test_hide_underCollapsedParent_selectsNearestVisibleAncestor() async {
+        let fixture = await StoreFixture()
+        await fixture.add("First")
+        let parent = await fixture.add("P")
+        let child = await fixture.add("C", under: parent)
+        let model = fixture.makeModel()
+        model.select(child)
+        model.hide(child)
+        XCTAssertEqual(model.selection, parent)
+    }
+
+    func test_hide_draftUnderHiddenBranch_keepsTypedTask() async {
+        let fixture = await StoreFixture()
+        let parent = await fixture.add("P")
+        let model = fixture.makeModel()
+        model.beginSubtaskDraft(under: parent)
+        model.updateDraft("Typed")
+        model.hide(parent)
+        XCTAssertNil(model.draft)
+        XCTAssertEqual(fixture.store.tree.children(of: parent).map(\.title), ["Typed"])
+    }
+
+    func test_showHidden_navigationKeysIgnored() async {
+        let fixture = await StoreFixture()
+        let a = await fixture.add("A")
+        await fixture.add("B")
+        let model = fixture.makeModel()
+        model.select(a)
+        model.showHidden()
+        for command: TaskListModel.KeyCommand in [.up, .down, .left, .right, .moveUp, .moveDown, .shiftTab] {
+            XCTAssertFalse(model.handle(command, textFieldFocused: false), "\(command)")
+        }
+        XCTAssertEqual(model.selection, a)
+        XCTAssertEqual(model.rows.map(\.task.title), ["A", "B"])
+    }
 }
