@@ -38,6 +38,8 @@ public struct TaskQuery: Equatable, Sendable {
     public var expanded: Set<UUID> = []
     /// Just-created tasks that stay visible until the view changes.
     public var alwaysVisible: Set<UUID> = []
+    /// Just-completed tasks Hide mode keeps on screen for a moment, so the change is seen before the row leaves.
+    public var lingering: Set<UUID> = []
 
     public init() {}
 

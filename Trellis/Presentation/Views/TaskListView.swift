@@ -18,6 +18,7 @@ struct TaskListView: View {
     @State private var dropIndicator: DropIndicator?
     /// Where rows draw the category colour (Settings → General). The store's defaults are injected above.
     @AppStorage(SettingsKeys.categoryIndicator) private var categoryStyleRaw = CategoryIndicatorStyle.trailingDot.rawValue
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let rows = model.rows
@@ -28,6 +29,7 @@ struct TaskListView: View {
                         if model.draftRowIndex == index { draftRow }
                         rowView(row, index: index)
                             .id(row.id)
+                            .transition(.opacity)
                         if model.notesEditorID == row.id {
                             VStack(alignment: .leading, spacing: 0) {
                                 NotesEditor(
@@ -53,6 +55,8 @@ struct TaskListView: View {
                     if model.draftRowIndex == rows.count { draftRow }
                     Color.clear.frame(height: 0).id(ListAnchor.end)
                 }
+                // Rows fade in and out while the others slide (expand, collapse, Hide mode, delete). Reduce Motion: instant.
+                .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: rows.map(\.id))
                 .padding(.vertical, Tokens.space1)
                 .coordinateSpace(name: ListSpace.name)
                 .overlay(alignment: .topLeading) {
@@ -92,6 +96,10 @@ struct TaskListView: View {
             .onChange(of: model.selection) { _, selection in
                 guard let selection else { return }
                 proxy.scrollTo(selection)
+            }
+            .onChange(of: model.scrollRequest) { _, _ in
+                guard let selection = model.selection else { return }
+                DispatchQueue.main.async { proxy.scrollTo(selection) }
             }
             .onChange(of: model.draft == nil) { _, noDraft in
                 if !noDraft, model.draftRowIndex == rows.count { proxy.scrollTo(ListAnchor.end) }
@@ -153,6 +161,7 @@ struct TaskListView: View {
             rowFrames[index] = frame
         }
         .contextMenu { contextMenu(for: row) }
+        .accessibilityActions { accessibilityActions(for: row) }
         .onDrag {
             draggingID = row.id
             return NSItemProvider(object: row.id.uuidString as NSString)
@@ -217,6 +226,24 @@ struct TaskListView: View {
             .disabled(!model.canOutdent(row.id))
         Divider()
         Button("Delete…", role: .destructive) { model.requestDelete(row.id) }
+    }
+
+    /// VoiceOver's Actions rotor offers the context menu's commands (UI_DESIGN_SYSTEM §5, Task row).
+    @ViewBuilder
+    private func accessibilityActions(for row: VisibleRow) -> some View {
+        if !row.isContextOnly {
+            Button("Edit") { model.beginEditingTitle(row.id) }
+            Button("Notes") { model.toggleNotesEditor(row.id) }
+            Button("Due date") { model.openDueEditor(row.id) }
+            Button(row.task.isPinned ? "Unpin" : "Pin") { model.setPinned(row.id, !row.task.isPinned) }
+            Button("Hide") { model.hide(row.id) }
+        }
+        if model.store.tree.canAddChild(to: row.id) {
+            Button("Add subtask") { model.beginSubtaskDraft(under: row.id) }
+        }
+        if model.canIndent(row.id) { Button("Indent") { model.indent(row.id) } }
+        if model.canOutdent(row.id) { Button("Outdent") { model.outdent(row.id) } }
+        Button("Delete") { model.requestDelete(row.id) }
     }
 
     // MARK: - Right click

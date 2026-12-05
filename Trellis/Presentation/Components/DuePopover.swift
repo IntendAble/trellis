@@ -13,6 +13,8 @@ struct DuePopover: View {
     @State private var draft: DueDraft
     @State private var touched = false
     @State private var removed = false
+    /// Escape closes without changing the date.
+    @State private var cancelled = false
 
     init(initial: DueDraft, calendar: Calendar, now: Date, hasDate: Bool,
          onDone: @escaping (DueDate??) -> Void, dismiss: @escaping () -> Void) {
@@ -57,8 +59,14 @@ struct DuePopover: View {
         .padding(Tokens.space3)
         .frame(width: 260)
         .environment(\.calendar, calendar)
+        .onExitCommand {
+            cancelled = true
+            dismiss()
+        }
         .onDisappear {
-            if removed {
+            if cancelled {
+                onDone(nil)
+            } else if removed {
                 onDone(.some(nil))
             } else if touched {
                 onDone(.some(draft.dueDate(calendar: calendar)))

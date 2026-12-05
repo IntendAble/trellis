@@ -70,6 +70,13 @@ final class TaskListModel {
     private(set) var completedDisplay: CompletedDisplay
     /// The footer's "N completed" shows completed tasks in Hide mode until the popover closes.
     private(set) var revealCompleted = false
+    /// How long a just-completed row stays in Hide mode before it leaves (0.6 s in the app; nil = at once).
+    @ObservationIgnored var completionLinger: Duration?
+    private(set) var lingering: Set<UUID> = []
+    /// Bumped by each hint, so a repeated hint restarts its timer.
+    private(set) var noticeToken = 0
+    /// Bumped by `reveal`, so the list scrolls to the selection even when it didn't change.
+    private(set) var scrollRequest = 0
 
     init(store: TaskStore, expansion: ExpansionStore) {
         self.store = store
@@ -94,6 +101,7 @@ final class TaskListModel {
         query.sort = sort
         query.completedDisplay = completedDisplay
         query.revealCompleted = revealCompleted
+        query.lingering = lingering
         query.now = clock?.now ?? store.currentDate()
         query.calendar = calendar
         return query
@@ -291,6 +299,17 @@ final class TaskListModel {
         alwaysVisible = []
     }
 
+    /// Asks the list to scroll to the selection.
+    func requestScroll() {
+        scrollRequest += 1
+    }
+
+    /// Shows a hint above the list; a repeat restarts its timer.
+    func showNotice(_ text: String) {
+        notice = text
+        noticeToken += 1
+    }
+
     /// Keeps a task shown in the current view even if the filters wouldn't (until the view changes).
     func keepVisible(_ id: UUID) {
         alwaysVisible.insert(id)
@@ -299,6 +318,7 @@ final class TaskListModel {
     /// Called when the popover closes: keeps typed work, ends editing, forgets session-only visibility.
     func popoverDidClose() {
         commitOpenEditors()
+        lingering = []
         clearSearch()
         notice = nil
         alwaysVisible = []
@@ -312,9 +332,24 @@ final class TaskListModel {
     /// results aren't filtered, so they may complete any task.
     func toggleCompleted(_ id: UUID) {
         guard let task = store.tree.task(id) else { return }
-        changeKeepingSelection {
-            store.mutateTasks { tree, now in try tree.setCompleted(id, !task.isCompleted, now: now) }
+        let completing = !task.isCompleted
+        if completing, let linger = completionLinger, completedDisplay == .hide, !revealCompleted,
+           activeFilters.completion == .any {
+            lingering.insert(id)
+            Task { [weak self] in
+                try? await Task.sleep(for: linger)
+                self?.endLinger(id)
+            }
         }
+        changeKeepingSelection {
+            store.mutateTasks { tree, now in try tree.setCompleted(id, completing, now: now) }
+        }
+    }
+
+    /// The just-completed row leaves now (Hide mode); the selection moves on if it was on it.
+    private func endLinger(_ id: UUID) {
+        guard lingering.contains(id) else { return }
+        changeKeepingSelection { lingering.remove(id) }
     }
 
     /// Indent, outdent and drag need Custom order with no filter and no search (BC-HIER-4).
