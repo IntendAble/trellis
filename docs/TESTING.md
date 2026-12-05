@@ -58,6 +58,10 @@ Run on the latest macOS available, and on macOS 14 when a machine is available.
 | ML-20 | Fresh install (or `tccutil reset All app.trellis.Trellis`): set the first due date | macOS asks for notification permission once; refusing still keeps dates; Settings → Notifications shows "Not allowed" with Open System Settings |
 | ML-21 | From a delivered reminder: press Snooze 10 min; later press Mark done; click the body of another | Snooze re-notifies 10 minutes later; Mark done completes the task (⌘Z undoes); clicking opens the popover with the task selected and its parents expanded |
 | ML-22 | Settings → Notifications: play each sound | Default beeps; Chime, Pluck and Bell play the bundled sounds |
+| ML-23 | Pin a root task and a level-3 subtask (context menu, then the button under the notes box); collapse and reopen the Pinned section; quit and relaunch; click the pinned subtask; ⌘Z | Both appear under "Pinned", oldest pin first, the subtask with its path; collapse state survives relaunch; clicking expands its parents and selects it in the list; ⌘Z unpins |
+| ML-24 | Select a subtask, then hide its parent from the context menu while the subtask's notes are open with typed text | Notes text is saved; the branch leaves the list and the Pinned section; selection moves to the next row; the footer shows "Hidden (1)"; the menu bar count and any reminders for the branch go away; ⌘Z brings it all back |
+| ML-25 | Footer "Hidden (N)": Restore one task; Delete… a hidden parent (confirm); press Escape; open it again and press ⌘N | Restored task returns in place (a subtask hidden on its own stays hidden); delete asks for confirmation and ⌘Z restores it; Escape returns to the list; ⌘N leaves the area with a new task draft |
+| ML-26 | VoiceOver on the Pinned section and the Hidden tasks area | Header reads "Pinned, N tasks" with its state; pinned rows read title, completion, path and due date; Restore and the "More actions for ‹title›" menu are announced |
 
 ## Render snapshots
 

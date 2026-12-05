@@ -11,6 +11,7 @@ extension TaskListModel {
     ///
     /// Row commands are ignored while a text field has focus so typing is never hijacked (spec §9).
     func handle(_ command: KeyCommand, textFieldFocused: Bool) -> Bool {
+        if isShowingHidden { return handleInHiddenArea(command) }
         switch command {
         case .escape:
             return cancelInnermost()
@@ -79,6 +80,25 @@ extension TaskListModel {
             guard let selection else { return false }
             requestDelete(selection)
         case .escape, .newTask, .newSubtask, .toggleNotes:
+            return false
+        }
+        return true
+    }
+
+    /// The Hidden tasks area has no selection: row keys would act on rows that aren't on screen.
+    private func handleInHiddenArea(_ command: KeyCommand) -> Bool {
+        switch command {
+        case .escape:
+            if pendingDelete != nil { cancelDelete() } else { showList() }
+        case .returnKey where pendingDelete != nil:
+            confirmDelete()
+        case .newTask:
+            beginRootDraft()
+        case .undo:
+            undo()
+        case .redo:
+            redo()
+        default:
             return false
         }
         return true

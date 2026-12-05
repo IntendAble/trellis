@@ -53,8 +53,12 @@ private struct ReadyContent: View {
     @Environment(\.openSettings) private var openSettings
 
     private var store: TaskStore { model.store }
-    /// Room for the list once header and footer are laid out.
-    private let listMaxHeight = Tokens.popoverMaxHeight - 100
+    /// Room for the list or the Hidden area once header, footer and (list only) the pinned section are laid out.
+    private var areaMaxHeight: CGFloat { Tokens.popoverMaxHeight - 100 }
+    /// The last measured pinned height counts only while the section is on screen; it isn't re-measured
+    /// when the section empties.
+    private var listMaxHeight: CGFloat { areaMaxHeight - (model.pinnedRows.isEmpty ? 0 : pinnedHeight) }
+    @State private var pinnedHeight: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -62,7 +66,15 @@ private struct ReadyContent: View {
                 ErrorBanner(message: message) { store.lastError = nil }
             }
             Divider()
-            content
+            if model.isShowingHidden {
+                HiddenTasksView(model: model, maxHeight: areaMaxHeight)
+            } else {
+                if store.loadState == .ready {
+                    PinnedSection(model: model)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pinnedHeight = $0 }
+                }
+                content
+            }
             Divider()
             footer
         }
@@ -108,6 +120,12 @@ private struct ReadyContent: View {
                 .buttonStyle(.borderless)
                 .disabled(store.loadState != .ready)
                 Spacer()
+                if !model.isShowingHidden, model.hiddenCount > 0 {
+                    Button("Hidden (\(model.hiddenCount))") { model.showHidden() }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.secondary)
+                        .help(Text("Show hidden tasks"))
+                }
             }
             .padding(.horizontal, Tokens.space3)
             .padding(.vertical, Tokens.space2)

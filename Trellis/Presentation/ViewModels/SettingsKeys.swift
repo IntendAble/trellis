@@ -6,6 +6,8 @@ enum SettingsKeys {
     static let expandedTaskIDs = "expandedTaskIDs"
     static let menuBarCount = "menuBarCount"
     static let categoryIndicator = "categoryIndicator"
+    /// The popover's Pinned section is collapsed.
+    static let pinnedCollapsed = "pinnedSectionCollapsed"
     static let remindersEnabled = "remindersEnabled"
     /// Three minute offsets; -1 means "none".
     static let reminderOffsets = "reminderOffsets"

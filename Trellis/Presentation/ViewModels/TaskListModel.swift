@@ -46,6 +46,8 @@ final class TaskListModel {
     }
 
     private(set) var pendingDelete: PendingDelete?
+    /// The Hidden tasks area is showing in place of the list (BC-HIDE-2). Changed through `showHidden()` / `showList()`.
+    var isShowingHidden = false
 
     init(store: TaskStore, expansion: ExpansionStore) {
         self.store = store
@@ -106,6 +108,7 @@ final class TaskListModel {
     /// ⌘N / "New task": a draft at the end of the root list.
     func beginRootDraft() {
         commitOpenEditors()
+        if isShowingHidden { showList() }
         draft = Draft(parentID: nil, text: "")
     }
 
@@ -224,6 +227,7 @@ final class TaskListModel {
     func popoverDidClose() {
         commitOpenEditors()
         alwaysVisible = []
+        isShowingHidden = false
     }
 
     // MARK: - Structure and completion
@@ -291,12 +295,15 @@ final class TaskListModel {
 
     // MARK: - Undo
 
+    /// A pending delete confirmation is dropped: the change may have moved or removed its task.
     func undo() {
+        cancelDelete()
         store.undo()
         dropStaleReferences()
     }
 
     func redo() {
+        cancelDelete()
         store.redo()
         dropStaleReferences()
     }
@@ -318,16 +325,24 @@ final class TaskListModel {
     // MARK: - Private
 
     private func performDelete(_ id: UUID) {
-        let branch = Set([id] + store.tree.descendants(of: id).map(\.id))
-        if let selection, branch.contains(selection) {
-            let selectable = rows.filter { !$0.isContextOnly }.map(\.id)
-            let position = selectable.firstIndex(of: id) ?? 0
-            let after = selectable[position...].first { !branch.contains($0) }
-            let before = selectable[..<position].last { !branch.contains($0) }
-            self.selection = after ?? before
-        }
+        moveSelectionOffBranch(of: id)
         store.mutateTasks { tree, _ in try tree.deleteSubtree(id) }
         dropStaleReferences()
+    }
+
+    /// When the selection is `id` or inside its branch, selects the next visible row outside it (else the previous).
+    func moveSelectionOffBranch(of id: UUID) {
+        let branch = Set([id] + store.tree.descendants(of: id).map(\.id))
+        guard let selection, branch.contains(selection) else { return }
+        let selectable = rows.filter { !$0.isContextOnly }.map(\.id)
+        guard let position = selectable.firstIndex(of: id) else {
+            // The task isn't on screen (a collapsed ancestor): select the nearest ancestor that is.
+            self.selection = store.tree.ancestors(of: id).reversed().first { selectable.contains($0.id) }?.id
+            return
+        }
+        let after = selectable[position...].first { !branch.contains($0) }
+        let before = selectable[..<position].last { !branch.contains($0) }
+        self.selection = after ?? before
     }
 
     /// Keeps a moved or indented task visible by expanding its new parent.
@@ -337,13 +352,16 @@ final class TaskListModel {
         }
     }
 
-    /// Clears UI references to tasks that no longer exist.
+    /// Clears UI references to tasks that no longer exist or are now hidden (undo and redo can hide a task),
+    /// so row keys never act on a task that isn't on screen.
     private func dropStaleReferences() {
         let tree = store.tree
-        if let id = selection, tree.task(id) == nil { selection = nil }
-        if let id = editingTitleID, tree.task(id) == nil { editingTitleID = nil }
-        if let id = notesEditorID, tree.task(id) == nil { notesEditorID = nil }
-        if let parentID = draft?.parentID, tree.task(parentID) == nil { draft = nil }
+        func gone(_ id: UUID) -> Bool { tree.task(id) == nil || tree.isEffectivelyHidden(id) }
+        if let id = selection, gone(id) { selection = nil }
+        if let id = editingTitleID, gone(id) { editingTitleID = nil }
+        if let id = notesEditorID, gone(id) { notesEditorID = nil }
+        if let id = dueEditorID, gone(id) { dueEditorID = nil }
+        if let parentID = draft?.parentID, gone(parentID) { draft = nil }
     }
 
     /// Returns true when a task was created.

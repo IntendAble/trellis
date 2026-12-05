@@ -198,3 +198,40 @@ extension WindowCaptureTests {
         _ = try Self.capture("window-launch", MenuBarContent(bootstrap: .ready(store), listModel: model), scheme: .dark, settle: 0.01, reuse: host)
     }
 }
+
+extension WindowCaptureTests {
+    /// Pinned section over the list, the footer's Hidden count, the hidden area, and the details bar.
+    func test_capture_pinnedAndHidden() async throws {
+        let fixture = await StoreFixture()
+        let work = await fixture.add("Work")
+        let launch = await fixture.add("Launch website", under: work)
+        let invoice = await fixture.add("Send invoice", under: launch)
+        let passport = await fixture.add("Renew passport")
+        let old = await fixture.add("Old ideas")
+        let gifts = await fixture.add("Gift list", under: passport)
+        fixture.store.mutateTasks { tree, now in
+            try tree.setPinned(passport, true, now: now)
+            try tree.setPinned(invoice, true, now: now)
+            try tree.setPriority(invoice, .high, now: now)
+            try tree.setDue(invoice, .moment(now.addingTimeInterval(3_600)), now: now)
+        }
+        let model = fixture.makeModel()
+        model.setExpanded(work, true)
+        model.hide(old)
+        model.hide(gifts)
+        for scheme in [ColorScheme.dark, .light] {
+            _ = try Self.capture("window-pinned", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
+        }
+        model.select(launch)
+        model.toggleNotesEditor(launch)
+        _ = try Self.capture("window-details", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
+        model.closeNotesEditor()
+        model.showHidden()
+        for scheme in [ColorScheme.dark, .light] {
+            _ = try Self.capture("window-hidden", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
+        }
+        model.restore(old)
+        model.restore(gifts)
+        _ = try Self.capture("window-hidden-empty", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
+    }
+}
