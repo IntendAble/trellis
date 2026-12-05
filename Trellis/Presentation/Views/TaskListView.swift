@@ -41,7 +41,9 @@ struct TaskListView: View {
                                     category: model.category(for: row.task),
                                     categories: model.categories,
                                     onPriority: { model.setPriority(row.id, $0) },
-                                    onCategory: { model.setCategory(row.id, $0) }
+                                    onCategory: { model.setCategory(row.id, $0) },
+                                    onPin: { model.setPinned(row.id, !row.task.isPinned) },
+                                    onHide: { model.hide(row.id) }
                                 )
                             }
                             .padding(.leading, Tokens.titleX(forDepth: row.depth))
@@ -197,6 +199,10 @@ struct TaskListView: View {
             CategoryMenuContent(categories: model.categories, current: row.task.categoryID) { model.setCategory(row.id, $0) }
         }
         Button("Due date…") { model.openDueEditor(row.id) }
+            .disabled(row.isContextOnly)
+        Button(row.task.isPinned ? "Unpin" : "Pin") { model.setPinned(row.id, !row.task.isPinned) }
+            .disabled(row.isContextOnly)
+        Button("Hide") { model.hide(row.id) }
             .disabled(row.isContextOnly)
         Divider()
         Button("Indent") { model.indent(row.id) }

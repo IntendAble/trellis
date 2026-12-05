@@ -144,6 +144,14 @@ final class TaskListVisibilityTests: XCTestCase {
         XCTAssertNil(model.draft)
     }
 
+    func test_popoverClose_returnsToList() async {
+        let fixture = await StoreFixture()
+        let model = fixture.makeModel()
+        model.showHidden()
+        model.popoverDidClose()
+        XCTAssertFalse(model.isShowingHidden)
+    }
+
     func test_showHidden_commitsOpenEditors() async {
         let fixture = await StoreFixture()
         let model = fixture.makeModel()

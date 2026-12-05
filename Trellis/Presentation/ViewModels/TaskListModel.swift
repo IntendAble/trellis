@@ -227,6 +227,7 @@ final class TaskListModel {
     func popoverDidClose() {
         commitOpenEditors()
         alwaysVisible = []
+        isShowingHidden = false
     }
 
     // MARK: - Structure and completion
