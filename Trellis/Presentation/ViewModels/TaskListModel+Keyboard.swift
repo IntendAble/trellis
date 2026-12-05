@@ -12,6 +12,7 @@ extension TaskListModel {
     /// Row commands are ignored while a text field has focus so typing is never hijacked (spec §9).
     func handle(_ command: KeyCommand, textFieldFocused: Bool) -> Bool {
         if isShowingHidden { return handleInHiddenArea(command) }
+        if isSearching { return handleWhileSearching(command) }
         switch command {
         case .escape:
             return cancelInnermost()
@@ -58,15 +59,15 @@ extension TaskListModel {
             guard let row = selectedRow else { return false }
             if row.hasChildren, row.isExpanded {
                 setExpanded(row.id, false)
-            } else if let parentID = row.task.parentID {
+            } else if let parentID = row.task.parentID, !isContextOnly(parentID) {
                 select(parentID)
             }
         case .right:
             guard let row = selectedRow, row.hasChildren else { return false }
             setExpanded(row.id, true)
         case .space:
-            guard let selection else { return false }
-            toggleCompleted(selection)
+            guard let row = selectedRow, !row.isContextOnly else { return false }
+            toggleCompleted(row.id)
         case .tab:
             guard let selection else { return false }
             indent(selection)
@@ -85,11 +86,37 @@ extension TaskListModel {
         return true
     }
 
+    /// Search results replace the list, so row keys would act on rows that aren't on screen.
+    private func handleWhileSearching(_ command: KeyCommand) -> Bool {
+        switch command {
+        case .escape:
+            if pendingDelete != nil { cancelDelete() } else { clearSearch() }
+        case .returnKey where pendingDelete != nil:
+            confirmDelete()
+        case .newTask:
+            clearSearch()
+            beginRootDraft()
+        case .undo:
+            undo()
+        case .redo:
+            redo()
+        default:
+            return false
+        }
+        return true
+    }
+
     /// The Hidden tasks area has no selection: row keys would act on rows that aren't on screen.
     private func handleInHiddenArea(_ command: KeyCommand) -> Bool {
         switch command {
         case .escape:
-            if pendingDelete != nil { cancelDelete() } else { showList() }
+            if pendingDelete != nil {
+                cancelDelete()
+            } else if isSearching {
+                clearSearch()
+            } else {
+                showList()
+            }
         case .returnKey where pendingDelete != nil:
             confirmDelete()
         case .newTask:

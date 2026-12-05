@@ -8,6 +8,11 @@ enum SettingsKeys {
     static let categoryIndicator = "categoryIndicator"
     /// The popover's Pinned section is collapsed.
     static let pinnedCollapsed = "pinnedSectionCollapsed"
+    /// Remembered popover filters (BC-FILTER-4).
+    static let filterCategory = "filterCategory"
+    static let filterMinimumPriority = "filterMinimumPriority"
+    static let filterCompletion = "filterCompletion"
+    static let filterDueOnly = "filterDueOnly"
     static let remindersEnabled = "remindersEnabled"
     /// Three minute offsets; -1 means "none".
     static let reminderOffsets = "reminderOffsets"

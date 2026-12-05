@@ -30,6 +30,12 @@ struct MenuBarContent: View {
                 .accessibilityHidden(true)
             Text("Trellis").font(.headline)
             Spacer()
+            if case .ready(let store) = bootstrap, store.loadState == .ready, let listModel {
+                let count = listModel.dueCount
+                if count > 0 || listModel.filters.dueOnly {
+                    DueChip(model: listModel, count: count)
+                }
+            }
             Menu {
                 SettingsLink { Text("Settings…") }
                     .simultaneousGesture(TapGesture().onEnded { AppDelegate.activate() })
@@ -53,8 +59,9 @@ private struct ReadyContent: View {
     @Environment(\.openSettings) private var openSettings
 
     private var store: TaskStore { model.store }
-    /// Room for the list or the Hidden area once header, footer and (list only) the pinned section are laid out.
-    private var areaMaxHeight: CGFloat { Tokens.popoverMaxHeight - 100 }
+    /// Room for the list or the Hidden area once header, search, filters, footer and (list only) the pinned
+    /// section are laid out.
+    private var areaMaxHeight: CGFloat { Tokens.popoverMaxHeight - 170 }
     /// The last measured pinned height counts only while the section is on screen; it isn't re-measured
     /// when the section empties.
     private var listMaxHeight: CGFloat { areaMaxHeight - (model.pinnedRows.isEmpty ? 0 : pinnedHeight) }
@@ -65,9 +72,20 @@ private struct ReadyContent: View {
             if let message = store.lastError {
                 ErrorBanner(message: message) { store.lastError = nil }
             }
+            if store.loadState == .ready {
+                SearchField(model: model)
+                if !model.isShowingHidden, !model.isSearching {
+                    FilterBar(model: model)
+                }
+            }
             Divider()
+            if let notice = model.notice {
+                ErrorBanner(message: notice, symbol: "info.circle", tint: .secondary) { model.notice = nil }
+            }
             if model.isShowingHidden {
                 HiddenTasksView(model: model, maxHeight: areaMaxHeight)
+            } else if model.isSearching {
+                SearchResultsView(model: model, maxHeight: areaMaxHeight)
             } else {
                 if store.loadState == .ready {
                     PinnedSection(model: model)
@@ -97,7 +115,17 @@ private struct ReadyContent: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Tokens.space4 * 2)
         case .ready:
-            if model.rows.isEmpty, model.draft == nil {
+            let isEmpty = model.rows.isEmpty
+            if isEmpty, model.draft == nil, model.hasActiveFilters {
+                VStack(spacing: Tokens.space2) {
+                    Text("No tasks match these filters.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Button("Clear filters") { model.clearFilters() }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Tokens.space4 * 2)
+            } else if isEmpty, model.draft == nil {
                 EmptyStateView()
                     .padding(.vertical, Tokens.space4 * 2)
             } else {
@@ -146,6 +174,8 @@ private struct ReadyContent: View {
                 .keyboardShortcut("i", modifiers: .command)
             Button("Due date") { _ = model.handle(.editDue, textFieldFocused: model.isEditingText) }
                 .keyboardShortcut("d", modifiers: .command)
+            Button("Search") { model.focusSearch() }
+                .keyboardShortcut("f", modifiers: .command)
             Button("Undo") { _ = model.handle(.undo, textFieldFocused: false) }
                 .keyboardShortcut("z", modifiers: .command)
                 .disabled(model.isEditingText || !store.canUndo)
@@ -163,5 +193,31 @@ private struct ReadyContent: View {
         .opacity(0)
         .frame(width: 0, height: 0)
         .accessibilityHidden(true)
+    }
+}
+
+/// "3 due" in the header: open tasks due today or overdue. Clicking it toggles the Due filter.
+private struct DueChip: View {
+    let model: TaskListModel
+    let count: Int
+
+    var body: some View {
+        let isOn = model.filters.dueOnly
+        Button {
+            model.clearSearch()
+            model.showList()
+            model.setDueOnly(!isOn)
+        } label: {
+            Text("\(count) due")
+                .font(.caption.weight(.medium).monospacedDigit())
+                .foregroundStyle(isOn ? Color.white : Color(nsColor: .systemRed))
+                .padding(.horizontal, Tokens.space2)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(isOn ? Color(nsColor: .systemRed) : Color(nsColor: .systemRed).opacity(0.12)))
+        }
+        .buttonStyle(.plain)
+        .help(isOn ? Text("Show all tasks") : Text("Show tasks due today and overdue"))
+        .accessibilityLabel(Text("^[\(count) task](inflect: true) due today or overdue"))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

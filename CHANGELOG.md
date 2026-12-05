@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Due dates (a day, or a day and time) on any task: a label on the row (red when overdue), a calendar button on hover or selection, a date popover (⌘D or "Due date…").
 - Pin tasks to a "Pinned" section at the top of the popover (with the path to nested tasks); click one to find it in the list.
 - Hide tasks (and their subtasks) from the list; "Hidden (N)" in the footer opens Hidden tasks, with Restore and Delete…. Pin and hide from the context menu or under the notes box.
+- Search titles, notes and category names (⌘F); results show the path to each task and open it in the list.
+- Filter by category (chips), minimum priority, open/completed, and "Due today and overdue"; filters are remembered. A "N due" chip in the header turns on the Due filter.
+- Sort by custom order, priority, due date, date created, date updated or title.
 - Menu bar count of tasks due today or overdue (or all open tasks, or off) in Settings → General.
 - Local reminders: up to three per task (at due time to 1 week before), time for date-only tasks, sound (Default or the bundled Chime, Pluck, Bell), titles on or off; Mark done and Snooze 10 min actions; clicking a reminder opens Trellis on the task. Permission is asked the first time a date is set.
 

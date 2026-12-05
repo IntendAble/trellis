@@ -32,7 +32,7 @@ Terms:
 - **Edge cases:** a task created while filters are active stays visible in the current view even if it does not match other filters, until the view changes (filter, search, or popover reopen) — see BC-FILTER-4.
 - **Failure:** empty title → nothing created.
 - **Persistence:** one record inserted in one transaction.
-- **Tests:** `test_create_root_appendsAtEndOfRoots`, `test_rootDraft_commitCreatesTaskAndStartsNextDraft`, `test_draft_emptyCommit_cancelsWithoutCreatingOrError`, `test_draftRowIndex_followsParentsLastVisibleDescendant`; category-at-creation: UI plan (M7).
+- **Tests:** `test_create_root_appendsAtEndOfRoots`, `test_rootDraft_commitCreatesTaskAndStartsNextDraft`, `test_draft_emptyCommit_cancelsWithoutCreatingOrError`, `test_draftRowIndex_followsParentsLastVisibleDescendant`, `test_newRootTask_getsSingleCategoryFilter` (root tasks only; subtasks keep no category).
 
 ### BC-CREATE-3 Create a subtask
 
@@ -91,8 +91,8 @@ Terms:
 
 ### BC-HIER-4 When structural edits are allowed
 
-- **Behavior:** indent, outdent, drag reorder and drag reparent are available only in Custom sort with no active filter (category "All", no minimum priority, completion "Any") and no search. Otherwise they are disabled with the hint "Switch to Custom order to rearrange". Add subtask stays available.
-- **Tests:** `test_allowsStructuralEdits_onlyCustomUnfiltered`, `test_indentOutdent_forwardToTreeAndKeepSelection`, `test_key_tabIndents_shiftTabOutdents`; drag: `test_drop_betweenRoots_reordersAtRoot`, `test_drop_belowRowAtDeeperDepth_becomesFirstChild`, `test_drop_depthClampedToAllowedRange`, `test_drop_afterNestedRow_shallowDepthTargetsAncestorLevel`, `test_drop_ontoOwnSubtree_neverTargetsOwnBranch`, `test_drop_exceedingDepth_returnsNil`, `test_drop_belowCollapsedParent_cannotNestInside`, `test_drop_resultAppliesWithMove`, `test_move_toDropTarget`, `test_dropGap_usesNearestRealizedRow`; Manual: ML-12. Disabled-state hint in filtered views: M7.
+- **Behavior:** indent, outdent, drag reorder and drag reparent are available only in Custom sort with no active filter (category "All", no minimum priority, completion "Any") and no search. Otherwise they are disabled: Tab, Shift+Tab and Shift+↑/↓ show the hint "Switch to Custom order to rearrange" above the list (only when the sort, a filter or the search is the reason; in Custom order a move that isn't possible just does nothing) (it closes after 6 s, or when the sort or filters change), Indent/Outdent are disabled in the context menu, and drags show the not-allowed cursor. Add subtask stays available.
+- **Tests:** `test_allowsStructuralEdits_onlyCustomUnfiltered`, `test_indentOutdent_forwardToTreeAndKeepSelection`, `test_key_tabIndents_shiftTabOutdents`; drag: `test_drop_betweenRoots_reordersAtRoot`, `test_drop_belowRowAtDeeperDepth_becomesFirstChild`, `test_drop_depthClampedToAllowedRange`, `test_drop_afterNestedRow_shallowDepthTargetsAncestorLevel`, `test_drop_ontoOwnSubtree_neverTargetsOwnBranch`, `test_drop_exceedingDepth_returnsNil`, `test_drop_belowCollapsedParent_cannotNestInside`, `test_drop_resultAppliesWithMove`, `test_move_toDropTarget`, `test_dropGap_usesNearestRealizedRow`, `test_sortedOrFiltered_blocksIndentWithHint`, `test_search_blocksStructuralEdits`, `test_tabInCustomOrder_withNothingToIndent_showsNoHint`; Manual: ML-12, ML-28.
 
 ### BC-HIER-5 Expand and collapse
 
@@ -166,7 +166,7 @@ Terms:
 
 ### BC-CAT-3 Assign a category
 
-- **Behavior:** every task, nested or not, has its own optional category. Subtasks never inherit their parent's category. Set from the row's context menu (Category ▸, "No category" first) or the details bar under the notes box. Rows show the category colour in the style chosen in Settings → General → "Category colour" (user request, 2026-12-04): Dot at the right (default; a 7-pt dot in a column reserved on every row, so dots line up), Checkbox colour (the checkbox ring and check take the colour), or Bar at the left (a 3-pt bar at the row's left edge). A task whose category no longer exists shows no colour and its menus check "No category". **Open item:** on context-only rows (dimmed ancestors shown under filters or with "Hide" completed tasks) this change must be refused, like completion; no context rows exist before M8/M9, so the guard and its test land with whichever comes first.
+- **Behavior:** every task, nested or not, has its own optional category. Subtasks never inherit their parent's category. Set from the row's context menu (Category ▸, "No category" first) or the details bar under the notes box. Rows show the category colour in the style chosen in Settings → General → "Category colour" (user request, 2026-12-04): Dot at the right (default; a 7-pt dot in a column reserved on every row, so dots line up), Checkbox colour (the checkbox ring and check take the colour), or Bar at the left (a 3-pt bar at the row's left edge). A task whose category no longer exists shows no colour and its menus check "No category". On context-only rows (dimmed ancestors shown under filters) the change is refused, like completion, and the menus are disabled (`test_contextOnlyRow_refusesCompletionPriorityAndCategory`).
 - **Tests:** `test_parentAndChild_canHaveDifferentCategories`, `test_setCategory_childKeepsOwnCategory`, `test_setCategory_nilClearsAssignment`, `test_categoryFor_missingCategory_returnsNil`, `test_categoryMenuItems_noneFirstThenCatalogOrder`, `test_categoryMenuSelection_missingCategory_isNoCategory`, `test_style_defaultsToTrailingDot`, `test_style_readsSavedAndIgnoresGarbage`, `test_style_order_matchesSettingsPicker`.
 
 ### BC-CAT-4 Delete a category
@@ -182,7 +182,7 @@ Terms:
 ### BC-PRI-1 Priority levels
 
 - **Behavior:** None (default), Low, Medium, High, Urgent. Changing priority affects only that task. Indicators appear only for Low and above, Urgent most prominent.
-- **UI:** set from the context menu (Priority ▸, Urgent first) or the details bar under the notes box. Setting the current value records no undo step. **Open item:** on context-only rows (dimmed ancestors shown under filters or with "Hide" completed tasks) this change must be refused, like completion; no context rows exist before M8/M9, so the guard and its test land with whichever comes first.
+- **UI:** set from the context menu (Priority ▸, Urgent first) or the details bar under the notes box. Setting the current value records no undo step. On context-only rows (dimmed ancestors shown under filters) the change is refused, like completion, and the menus are disabled (`test_contextOnlyRow_refusesCompletionPriorityAndCategory`).
 - **Tests:** `test_setPriority_changesOnlyThatTask`, `test_setPriority_changesOnlyThatTaskAndIsUndoable`, `test_setPriority_sameValue_recordsNoUndoStep`, `test_priorityMenuOrder_urgentFirst`, `test_prioritySymbol_matchesDesignSystem`, `test_priorityLabel_namesLevel`, `test_accessibilityValue_includesPriorityAndCategory`.
 
 ### BC-PRI-2 Priority sort order
@@ -250,36 +250,45 @@ Terms:
 ### BC-FIND-1 Search
 
 - **Behavior:** the trimmed query matches, ignoring case and accents, any substring of the title, the notes, or the task's category name. Empty query → no results (normal view). Results are a flat list in tree order, each with its breadcrumb. Effectively hidden tasks are excluded, except when searching inside the Hidden area, where only effectively hidden tasks are searched. Clearing the search returns to the previous view and selection.
-- **Tests:** `test_search_matchesTitleNotesAndCategoryName`, `test_search_isCaseAndDiacriticInsensitive`, `test_search_excludesHiddenOutsideHiddenArea`, `test_search_inHiddenArea_returnsOnlyHidden`, `test_search_resultsCarryBreadcrumb`.
+- **UI:** the search field sits under the header; ⌘F focuses it. Results replace the pinned section, filter bar and list (filters don't apply to them), with a count ("2 results"); none: `No tasks match "‹query›".` ↑/↓ in the field move the highlighted result and Return opens it: the search ends and the task is shown in the list, ancestors expanded and selected. Clicking a result does the same. Escape clears the query, then a second Escape returns focus to the list (or the Hidden area); while a delete confirmation is showing, Escape and Return answer it instead. Ending a search doesn't take focus out of the field. While the field has focus, ⌘Z/⌘⇧Z and ⌘⌫ edit the query, not the tasks. ⌘N ends the search and starts a new task; row keys do nothing on results. Starting a search cancels a pending delete and closes the due date popover; closing the popover ends the search. Checkboxes in results (and in the Pinned section) work on any task, since filters don't apply there; opening a result that the filters would leave out keeps it shown and selected until the view changes. In the Hidden tasks area the field searches hidden tasks ("Search hidden tasks"); a task hidden through an ancestor shows "In a hidden task" instead of Restore. Entering or leaving the Hidden area clears the search.
+- **Tests:** `test_search_matchesTitleNotesAndCategoryName`, `test_search_isCaseAndDiacriticInsensitive`, `test_search_excludesHiddenOutsideHiddenArea`, `test_search_inHiddenArea_returnsOnlyHidden`, `test_search_resultsCarryBreadcrumb`, `test_search_resultsWithBreadcrumb_excludingHidden`, `test_clearSearch_restoresPreviousSelection`, `test_openSearchResult_revealsTaskAndEndsSearch`, `test_searchHighlight_movesAndOpens`, `test_escape_clearsSearchBeforeClosingPopover`, `test_search_rowKeysDoNothing`, `test_toggleCompleted_fromSearchResult_ignoresListFilters`, `test_openSearchResult_underFilters_keepsTaskVisibleAndSelectable`, `test_updateSearch_unchangedText_hasNoSideEffects`, `test_startingSearch_cancelsPendingDeleteAndDueEditor`, `test_popoverClose_endsSearchAndNotice`, `test_searchHighlight_clampedWhenResultsShrink`, `test_searchFieldFocus_countsAsTyping`; Manual: ML-27.
 
 ## 11. Filtering
 
 ### BC-FILTER-1 Category filter
 
 - **Behavior:** All, Uncategorized (tasks with no category), or one category. Ancestors of matching tasks appear as context rows so the hierarchy stays readable.
-- **Tests:** `test_categoryFilter_showsAncestorsAsContext`, `test_uncategorizedFilter_matchesNilCategory`.
+- **UI:** chips under the search field: All, each category (its symbol in its colour, then its name), No category. Selected chip: accent text on a 15% accent capsule. The row scrolls sideways with a faded trailing edge.
+- **Tests:** `test_categoryFilter_showsAncestorsAsContext`, `test_uncategorizedFilter_matchesNilCategory`, `test_categoryFilter_showsMatchesWithAncestorsAsContext`.
 
 ### BC-FILTER-2 Minimum priority
 
 - **Behavior:** shows tasks at or above the chosen level (plus context rows).
+- **UI:** filter and sort menu → Priority: Any priority, Low and above, Medium and above, High and above, Urgent only.
 - **Tests:** `test_minimumPriority_filtersBelowLevel`.
 
 ### BC-FILTER-3 Completion filter
 
 - **Behavior:** Any (follows the Completed tasks setting), Open (no completed tasks), Completed (only completed tasks, with ancestors as context).
+- **UI:** filter and sort menu → Show: All tasks, Open tasks, Completed tasks.
 - **Tests:** `test_completionOpen_excludesCompleted`, `test_completionCompleted_showsOnlyCompletedWithContext`.
 
 ### BC-FILTER-4 Combining and remembering filters
 
-- **Behavior:** all active filters must match. While any filter is active, branches containing matches are shown expanded. Filters are remembered between launches. A task created during filtering stays visible until the view changes.
-- **Tests:** `test_alwaysVisible_keepsNonMatchingNewTask`; remembering: UI plan.
+- **Behavior:** all active filters must match. While any filter is active, branches containing matches are shown expanded. Filters are remembered between launches. A task created during filtering stays visible until the view changes. Changing a filter, the sort or the search keeps typed text (open editors are saved and closed) and keeps the selection if the new view shows it as a selectable row (expanding its collapsed ancestors when no filter is active), else clears it. The filter menu's icon fills while a priority, completion or due filter is on, and "Clear filters" appears while any filter is on. No matches: "No tasks match these filters." with a Clear filters button. A remembered category filter whose category was deleted counts as "All". When a change (completing, priority, category, due date, undo, redo) makes the selected row leave the filtered list, the selection moves to the next selectable row (else the previous, else none), and an editor open on a row that left is saved and closed. ← never selects a context-only parent.
+- **Tests:** `test_alwaysVisible_keepsNonMatchingNewTask`, `test_filters_rememberedBetweenLaunches`, `test_uncategorizedFilter_persists`, `test_filterChange_dropsSelectionThatIsNoLongerSelectable`, `test_filterChange_endsSessionVisibilityAndKeepsTypedText`, `test_filterOnDeletedCategory_actsAsAll_andNewTasksGetNoCategory`, `test_completingUnderOpenFilter_movesSelectionToNextVisibleRow`, `test_categoryChangeUnderFilter_closesNotesOfRowThatLeft`, `test_left_doesNotSelectContextOnlyParent`; Manual: ML-29.
+
+### BC-FILTER-5 Due filter
+
+- **Behavior:** "Due today and overdue" (filter and sort menu) shows open tasks whose due status is today or overdue (BC-DUE-2), with ancestors as context. The header shows a red "N due" chip when N (BC-DUE-3's "Due today and overdue" count, whatever the menu bar setting) is above 0; clicking it ends any search, leaves the Hidden area and toggles this filter (the chip fills while it is on, and stays while the filter is on even at 0).
+- **Tests:** `test_dueFilter_showsOpenTodayAndOverdue_withAncestorsAsContext`, `test_dueFilter_countsAsFiltering`, `test_dueOnly_usesModelClock`; Manual: ML-30.
 
 ## 12. Sorting
 
 ### BC-SORT-1 Sort options
 
-- **Behavior:** Custom (default; manual order), Priority (BC-PRI-2), Created (newest first), Updated (newest first), Alphabetical (natural order, so "Task 2" comes before "Task 10"). Ties keep custom order. Sorting applies within each group of siblings; the hierarchy is never flattened. The default sort comes from Settings.
-- **Tests:** `test_sortPriority_ordersUrgentToNoneWithinSiblingsOnly`, `test_sortAlphabetical_usesLocalizedStandardCompare`, `test_sortCreated_newestFirst_tiesBySortIndex`; Settings default: UI plan.
+- **Behavior:** Custom (default; manual order), Priority (BC-PRI-2), Created (newest first), Updated (newest first), Alphabetical (natural order, so "Task 2" comes before "Task 10"). Due date (dated tasks first, soonest first, a date-only task at the start of its day; undated after). Ties keep custom order. Sorting applies within each group of siblings; the hierarchy is never flattened. Each launch starts from the default sort (Settings, M9; Custom until then); choosing another sort in the filter and sort menu ("Sort by": Custom order, Priority, Due date, Date created, Date updated, Title) lasts until quit.
+- **Tests:** `test_sortPriority_ordersUrgentToNoneWithinSiblingsOnly`, `test_sortAlphabetical_usesLocalizedStandardCompare`, `test_sortCreated_newestFirst_tiesBySortIndex`, `test_sortDueDate_datedSoonestFirst_undatedAfterInCustomOrder`, `test_sortDueDate_dayTaskSortsAtStartOfItsDay`, `test_sortDueDate_withinSiblingsOnly`, `test_sort_startsFromDefaultSetting_notRemembered`.
 
 ## 13. Persistence and repair
 
@@ -320,5 +329,5 @@ Terms:
 
 ### BC-KEY-1 Keyboard
 
-- **Behavior:** shortcuts per the design spec §9, plus ⌘⌫ as an alternative to ⌫ for deleting the selected task (user request, 2026-11-24) and ⌘I to open or close the selected task's notes, ⌘D to open the selected task's due date popover, Escape to leave the Hidden tasks area (BC-HIDE-2), and Shift+↑/↓ to move the selected task one place among its siblings (Custom order, no filters; nothing happens at either end). Row keys act only when the list itself has keyboard focus — inside a text field, Return, arrows, Space and Tab do their normal text jobs. Shift+Tab is recognized as macOS delivers it (the back-tab character). Right-clicking a row selects it before its context menu opens. Tab, Shift+Tab, Space, ⌫ and ⌘⌫ act on the selected row only when no text field has focus, so text editing is never affected.
+- **Behavior:** shortcuts per the design spec §9, plus ⌘⌫ as an alternative to ⌫ for deleting the selected task (user request, 2026-11-24) and ⌘I to open or close the selected task's notes, ⌘D to open the selected task's due date popover, Escape to leave the Hidden tasks area (BC-HIDE-2), ⌘F to search and Escape to clear it (BC-FIND-1), and Shift+↑/↓ to move the selected task one place among its siblings (Custom order, no filters; nothing happens at either end). Row keys act only when the list itself has keyboard focus — inside a text field, Return, arrows, Space and Tab do their normal text jobs. Shift+Tab is recognized as macOS delivers it (the back-tab character). Right-clicking a row selects it before its context menu opens. Tab, Shift+Tab, Space, ⌫ and ⌘⌫ act on the selected row only when no text field has focus, so text editing is never affected.
 - **Tests:** `test_key_tabAndSpace_ignoredWhileTextFieldFocused`, `test_key_tabIndents_shiftTabOutdents`, `test_key_leftOnChild_selectsParent_rightExpands`, `test_key_escape_cancelsInOrder_thenReturnsFalse`, `test_key_return_confirmsPendingDelete`, `test_key_newTaskAndSubtask`, `test_key_toggleNotes_opensAndClosesForSelection`, `test_key_moveUpDown_reordersAmongSiblings`, `test_editDueKey_opensEditorForSelection`, `test_keyMapping_shiftArrowsMoveTask`, `test_keyMapping_shiftTabArrivesAsBacktabCharacter`, `test_keyMapping_macBackspaceCharacterDeletes`, `test_keyMapping_unrelatedKeysIgnored`, `test_moveSelection_downUpAndClamps`; Manual: ML-7, ML-9.

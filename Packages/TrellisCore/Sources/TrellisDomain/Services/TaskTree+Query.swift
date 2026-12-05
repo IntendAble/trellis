@@ -18,7 +18,7 @@ extension TaskTree {
         var rows: [VisibleRow] = []
         func emit(_ parentID: UUID?, depth: Int) {
             let siblings = children(of: parentID).filter { isRelevant($0.id) }
-            for task in sorted(siblings, by: query.sort) {
+            for task in sorted(siblings, by: query.sort, calendar: query.calendar) {
                 let hasChildren = (childIDs[task.id] ?? []).contains(where: isRelevant)
                 let isExpanded = hasChildren && (query.isFiltering || query.expanded.contains(task.id))
                 rows.append(VisibleRow(
@@ -83,10 +83,14 @@ extension TaskTree {
         case .category(let id): if task.categoryID != id { return false }
         }
         if let minimum = query.minimumPriority, task.priority < minimum { return false }
+        if query.dueOnly {
+            guard !task.isCompleted, let status = task.due?.status(now: query.now, calendar: query.calendar),
+                  status != .upcoming else { return false }
+        }
         return true
     }
 
-    private func sorted(_ siblings: [TaskItem], by sort: TaskSort) -> [TaskItem] {
+    private func sorted(_ siblings: [TaskItem], by sort: TaskSort, calendar: Calendar) -> [TaskItem] {
         // `siblings` arrive in custom order, so a stable sort keeps custom order for ties.
         let ranked = siblings.enumerated().map { (offset: $0.offset, task: $0.element) }
         let ordered: [(offset: Int, task: TaskItem)]
@@ -99,6 +103,16 @@ extension TaskTree {
             ordered = ranked.sorted { $0.task.createdAt != $1.task.createdAt ? $0.task.createdAt > $1.task.createdAt : $0.offset < $1.offset }
         case .updated:
             ordered = ranked.sorted { $0.task.updatedAt != $1.task.updatedAt ? $0.task.updatedAt > $1.task.updatedAt : $0.offset < $1.offset }
+        case .dueDate:
+            let keys = Dictionary(uniqueKeysWithValues: siblings.map { ($0.id, Self.sortInstant($0.due, calendar: calendar)) })
+            ordered = ranked.sorted {
+                switch (keys[$0.task.id]!, keys[$1.task.id]!) {
+                case let (a?, b?): return a != b ? a < b : $0.offset < $1.offset
+                case (.some, nil): return true
+                case (nil, .some): return false
+                case (nil, nil): return $0.offset < $1.offset
+                }
+            }
         case .alphabetical:
             ordered = ranked.sorted {
                 let order = $0.task.title.localizedStandardCompare($1.task.title)
@@ -106,5 +120,15 @@ extension TaskTree {
             }
         }
         return ordered.map(\.task)
+    }
+
+    /// When a due date sorts: its instant, or the start of its day for a date-only task.
+    static func sortInstant(_ due: DueDate?, calendar: Calendar) -> Date? {
+        switch due {
+        case nil: return nil
+        case .moment(let date)?: return date
+        case let .day(year, month, day)?:
+            return calendar.dueDates.date(from: DateComponents(year: year, month: month, day: day))
+        }
     }
 }

@@ -25,7 +25,7 @@ Coming with the first UI milestone.
 | Local reminders (up to 3 per task, sound, Mark done / Snooze actions) | Implemented |
 | Pinned tasks section | Done |
 | Hidden tasks area | Done |
-| Search, filtering and sorting | Planned |
+| Search, filtering and sorting | Done |
 | Undo and redo | Implemented |
 | Keyboard shortcuts | Implemented (search shortcut arrives with search) |
 | Settings (categories, notifications and menu bar count now; appearance, completed tasks, launch at login, default sort later) | Partly implemented |
