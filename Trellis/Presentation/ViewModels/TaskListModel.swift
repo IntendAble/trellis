@@ -49,16 +49,40 @@ final class TaskListModel {
     /// The Hidden tasks area is showing in place of the list (BC-HIDE-2). Changed through `showHidden()` / `showList()`.
     var isShowingHidden = false
 
+    // Filters, sort and search (TaskListModel+Filters). Changed only through the intents there.
+    @ObservationIgnored let filterStore: FilterStore
+    var filters: ListFilters
+    var sort: TaskSort
+    var searchText = ""
+    /// Index of the search result Return opens.
+    var searchHighlight = 0
+    /// Selection when the search started, restored when it is cleared.
+    @ObservationIgnored var selectionBeforeSearch: UUID?
+    /// A short hint shown above the list ("Switch to Custom order to rearrange").
+    var notice: String?
+    /// Bumped by ⌘F; the search field takes focus when it changes.
+    var searchFocusRequest = 0
+
     init(store: TaskStore, expansion: ExpansionStore) {
         self.store = store
         self.expansion = expansion
         expanded = expansion.load()
+        filterStore = FilterStore(defaults: store.defaults)
+        filters = filterStore.load()
+        sort = store.defaults.string(forKey: SettingsKeys.defaultSort).flatMap(TaskSort.init(rawValue:)) ?? .custom
     }
 
     var query: TaskQuery {
         var query = TaskQuery()
         query.expanded = expanded
         query.alwaysVisible = alwaysVisible
+        query.category = filters.category
+        query.minimumPriority = filters.minimumPriority
+        query.completion = filters.completion
+        query.dueOnly = filters.dueOnly
+        query.sort = sort
+        query.now = clock?.now ?? store.currentDate()
+        query.calendar = calendar
         return query
     }
 
@@ -223,6 +247,11 @@ final class TaskListModel {
         _ = createTask(from: draft)
     }
 
+    /// Tasks created in this view stop being kept visible (the view changed).
+    func endSessionVisibility() {
+        alwaysVisible = []
+    }
+
     /// Called when the popover closes: keeps typed work, ends editing, forgets session-only visibility.
     func popoverDidClose() {
         commitOpenEditors()
@@ -233,26 +262,31 @@ final class TaskListModel {
     // MARK: - Structure and completion
 
     func toggleCompleted(_ id: UUID) {
-        guard let task = store.tree.task(id) else { return }
+        guard let task = store.tree.task(id), !isContextOnly(id) else { return }
         store.mutateTasks { tree, now in try tree.setCompleted(id, !task.isCompleted, now: now) }
     }
 
+    /// Indent, outdent and drag need Custom order with no filter and no search (BC-HIER-4).
+    var allowsStructuralEdits: Bool {
+        query.allowsStructuralEdits && !isSearching
+    }
+
     func canIndent(_ id: UUID) -> Bool {
-        query.allowsStructuralEdits && store.tree.canIndent(id)
+        allowsStructuralEdits && store.tree.canIndent(id)
     }
 
     func canOutdent(_ id: UUID) -> Bool {
-        query.allowsStructuralEdits && store.tree.canOutdent(id)
+        allowsStructuralEdits && store.tree.canOutdent(id)
     }
 
     func indent(_ id: UUID) {
-        guard canIndent(id) else { return }
+        guard canIndent(id) else { return explainBlockedRearrange() }
         store.mutateTasks { tree, now in try tree.indent(id, now: now) }
         revealParent(of: id)
     }
 
     func outdent(_ id: UUID) {
-        guard canOutdent(id) else { return }
+        guard canOutdent(id) else { return explainBlockedRearrange() }
         store.mutateTasks { tree, now in try tree.outdent(id, now: now) }
     }
 
@@ -263,7 +297,8 @@ final class TaskListModel {
 
     /// Shift+↑/↓: moves a task one place among its siblings. Does nothing at either end.
     func moveAmongSiblings(_ id: UUID, by offset: Int) {
-        guard query.allowsStructuralEdits, let task = store.tree.task(id) else { return }
+        guard allowsStructuralEdits else { return explainBlockedRearrange() }
+        guard let task = store.tree.task(id) else { return }
         let siblingCount = store.tree.children(of: task.parentID).count
         let target = task.sortIndex + offset
         guard target >= 0, target < siblingCount else { return }
@@ -368,8 +403,11 @@ final class TaskListModel {
     private func createTask(from draft: Draft) -> Bool {
         guard TitleNormalizer.normalize(draft.text) != nil else { return false }
         let id = UUID()
+        // A root task created while one category is filtered gets that category (BC-CREATE-2).
+        var categoryID: UUID?
+        if draft.parentID == nil, case .category(let filtered) = filters.category { categoryID = filtered }
         store.mutateTasks { tree, now in
-            try tree.create(title: draft.text, parentID: draft.parentID, id: id, now: now)
+            try tree.create(title: draft.text, parentID: draft.parentID, categoryID: categoryID, id: id, now: now)
         }
         guard store.tree.task(id) != nil else { return false }
         alwaysVisible.insert(id)
