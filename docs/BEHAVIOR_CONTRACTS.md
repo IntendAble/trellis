@@ -228,19 +228,22 @@ Terms:
 ### BC-PIN-1 Pin and unpin
 
 - **Behavior:** pinning sets `pinnedAt` = now; pinning an already pinned task keeps its original `pinnedAt`. Unpinning clears it. The pinned section lists pinned tasks that are not effectively hidden, oldest pin first, with a breadcrumb of ancestor titles for nested tasks. The section shows the same task records as the tree — edits anywhere show everywhere — and pinned tasks still appear in their normal place. Category, priority and completion filters do not apply to the section; during search it is replaced by results. There is no separate "pinned only" filter.
-- **Tests:** `test_pin_nestedTask_keepsIdentityAndShowsBreadcrumb`, `test_pinTwice_keepsOriginalPinnedAt`, `test_pinnedTasks_excludesEffectivelyHidden`, `test_editPinnedTask_updatesSameRecord`.
+- **UI:** Pin / Unpin in the row's context menu and under the notes box (disabled on context-only rows). The section sits between the header and the list, titled "Pinned" with a collapse chevron (remembered), and scrolls on its own past about five tasks. Each row has a checkbox, the title, the breadcrumb, priority and due date; clicking it expands the task's ancestors and selects it in the list. Pinning the current value records no undo step.
+- **Tests:** `test_pin_nestedTask_keepsIdentityAndShowsBreadcrumb`, `test_pinTwice_keepsOriginalPinnedAt`, `test_pinnedTasks_excludesEffectivelyHidden`, `test_editPinnedTask_updatesSameRecord`, `test_pin_addsToPinnedRowsWithBreadcrumb_andIsUndoable`, `test_pin_sameValue_recordsNoUndo`; Manual: ML-23.
 
 ## 9. Hiding
 
 ### BC-HIDE-1 Hide and restore
 
 - **Behavior:** hiding sets the task's own `hiddenAt` = now (kept if already hidden). An effectively hidden task is excluded from the main list, the pinned section and normal search. Restoring clears only that task's own flag: a descendant hidden on its own stays hidden.
-- **Tests:** `test_hideParent_hidesWholeSubtree`, `test_unhideParent_keepsIndependentlyHiddenChildHidden`, `test_visibleRows_excludesEffectivelyHidden`.
+- **UI:** Hide in the row's context menu and under the notes box (disabled on context-only rows). Hiding keeps any typed text, closes the due date popover, and moves the selection to the next visible row (else the previous) when the selected task is in the hidden branch. It is one undo step; reminders and the menu bar count drop the branch (BC-REM-1, BC-DUE-3).
+- **Tests:** `test_hideParent_hidesWholeSubtree`, `test_unhideParent_keepsIndependentlyHiddenChildHidden`, `test_visibleRows_excludesEffectivelyHidden`, `test_hide_removesBranchFromRowsAndPinned_listsInHidden`, `test_hide_selectedTask_movesSelectionToNextVisible`, `test_hide_parentOfSelected_movesSelectionOffBranch`, `test_hide_commitsOpenNotesAndClosesDueEditor`, `test_restore_returnsTaskToRows_keepsIndependentlyHiddenChild`; Manual: ML-24.
 
 ### BC-HIDE-2 Hidden area
 
 - **Behavior:** lists tasks with their own hidden flag (not their descendants), most recently hidden first, each with a breadcrumb and the actions Restore and Delete… (Delete follows BC-DEL-1/2). Hidden tasks still count toward their ancestors' progress.
-- **Tests:** `test_hiddenRoots_listsOnlyOwnHidden_newestFirst`, `test_progress_includesHiddenDescendants`; Hidden area UI: UI plan.
+- **UI:** the footer shows "Hidden (N)" (N = tasks with their own hidden flag) when N > 0; it opens "Hidden tasks" in place of the pinned section and list, with a Back button. Escape (or Back, or closing the popover) returns to the list; Escape cancels a pending delete first. ⌘N leaves the area and starts a new task; ⌘Z/⌘⇧Z work; other row keys do nothing there. Empty: "No hidden tasks. Hide a task from its menu to tuck it away here."
+- **Tests:** `test_hiddenRoots_listsOnlyOwnHidden_newestFirst`, `test_progress_includesHiddenDescendants`, `test_hiddenCount_countsOwnHiddenOnly`, `test_showHidden_escapeReturnsToList`, `test_showHidden_newTaskLeavesHiddenArea`, `test_showHidden_rowKeysIgnored`, `test_showHidden_commitsOpenEditors`, `test_popoverClose_returnsToList`; Manual: ML-25.
 
 ## 10. Search
 
@@ -317,5 +320,5 @@ Terms:
 
 ### BC-KEY-1 Keyboard
 
-- **Behavior:** shortcuts per the design spec §9, plus ⌘⌫ as an alternative to ⌫ for deleting the selected task (user request, 2026-11-24) and ⌘I to open or close the selected task's notes, ⌘D to open the selected task's due date popover, and Shift+↑/↓ to move the selected task one place among its siblings (Custom order, no filters; nothing happens at either end). Row keys act only when the list itself has keyboard focus — inside a text field, Return, arrows, Space and Tab do their normal text jobs. Shift+Tab is recognized as macOS delivers it (the back-tab character). Right-clicking a row selects it before its context menu opens. Tab, Shift+Tab, Space, ⌫ and ⌘⌫ act on the selected row only when no text field has focus, so text editing is never affected.
+- **Behavior:** shortcuts per the design spec §9, plus ⌘⌫ as an alternative to ⌫ for deleting the selected task (user request, 2026-11-24) and ⌘I to open or close the selected task's notes, ⌘D to open the selected task's due date popover, Escape to leave the Hidden tasks area (BC-HIDE-2), and Shift+↑/↓ to move the selected task one place among its siblings (Custom order, no filters; nothing happens at either end). Row keys act only when the list itself has keyboard focus — inside a text field, Return, arrows, Space and Tab do their normal text jobs. Shift+Tab is recognized as macOS delivers it (the back-tab character). Right-clicking a row selects it before its context menu opens. Tab, Shift+Tab, Space, ⌫ and ⌘⌫ act on the selected row only when no text field has focus, so text editing is never affected.
 - **Tests:** `test_key_tabAndSpace_ignoredWhileTextFieldFocused`, `test_key_tabIndents_shiftTabOutdents`, `test_key_leftOnChild_selectsParent_rightExpands`, `test_key_escape_cancelsInOrder_thenReturnsFalse`, `test_key_return_confirmsPendingDelete`, `test_key_newTaskAndSubtask`, `test_key_toggleNotes_opensAndClosesForSelection`, `test_key_moveUpDown_reordersAmongSiblings`, `test_editDueKey_opensEditorForSelection`, `test_keyMapping_shiftArrowsMoveTask`, `test_keyMapping_shiftTabArrivesAsBacktabCharacter`, `test_keyMapping_macBackspaceCharacterDeletes`, `test_keyMapping_unrelatedKeysIgnored`, `test_moveSelection_downUpAndClamps`; Manual: ML-7, ML-9.

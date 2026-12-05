@@ -247,7 +247,7 @@ Three styles, chosen in Settings → General → "Category colour": **Dot at the
 
 ### Pinned section
 
-Header "Pinned" with a collapse chevron; flat rows with breadcrumbs (`.caption`, `inkMuted`, "›" separators, truncating in the middle). Hidden when no pinned tasks are visible.
+Header "Pinned" (`.subheadline` semibold, secondary) with a chevron that collapses it (remembered); flat rows: checkbox, title (one line), breadcrumb under it (`.caption`, `inkMuted`, "›" separators, truncating in the middle), priority mark and due label. Titles start at the same x as root titles. Scrolls on its own above 168 pt; a divider separates it from the list. Clicking a row reveals and selects the task in the list; its context menu has Unpin and Hide. Hidden when no pinned tasks are visible.
 
 ### Search field
 
@@ -266,7 +266,7 @@ Centered `.callout` text in `inkMuted`, one sentence of direction, optional sing
 Right-clicking a row selects it first. Order: Add subtask · Edit · Notes · Priority ▸ · Category ▸ · Due date… · Pin / Unpin · Hide · Indent · Outdent · Delete… (destructive, last, separated). Items that are unavailable are disabled, not removed, so the menu keeps its shape.
 
 ### Task editor (inline)
-Opens under the row. Notes box, then a details bar (`.callout`, secondary): "Priority: ‹level›" and "Category: ‹name›" borderless menus, the category's dot beside its menu. Pin and hide join it in M7. The notes box grows with its text up to six lines, has a "Notes" placeholder, starts at the same x as the task's title (`Tokens.titleX`), and has no Done button: Escape, ⌘I, the row's notes icon, a click elsewhere, closing the popover or quitting all save and close it.
+Opens under the row. Notes box, then a details bar (`.callout`, secondary): "Priority: ‹level›" and "Category: ‹name›" borderless menus, the category's dot beside its menu; a second line holds borderless "Pin"/"Unpin" (`pin` / `pin.slash`) and "Hide" (`eye.slash`) buttons. The notes box grows with its text up to six lines, has a "Notes" placeholder, starts at the same x as the task's title (`Tokens.titleX`), and has no Done button: Escape, ⌘I, the row's notes icon, a click elsewhere, closing the popover or quitting all save and close it.
 
 ### Notes indicator
 Trailing icon on the row, shown only when the task has notes: `note.text`, accent-tinted while the editor is open. Click toggles the editor. Tasks without saved notes show no icon, even while their editor is open; notes are added with ⌘I or the context menu.
@@ -281,7 +281,7 @@ The menu bar item is the lattice glyph followed by the count in the system menu 
 
 ### Hidden items
 
-List of hidden roots with breadcrumb, "Restore" button and a "⋯" menu with "Delete…". Back button returns to the main list.
+Replaces the pinned section and list. Top bar: "‹ Back" (borderless) at the left, "Hidden tasks" (`.subheadline` semibold, secondary) at the right. Rows: title and breadcrumb, then a borderless "Restore" and a "⋯" menu with "Delete…". Entered from the footer's trailing "Hidden (N)" (borderless, secondary), shown only when N > 0. Escape returns to the list.
 
 ### Settings
 

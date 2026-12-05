@@ -23,8 +23,8 @@ Coming with the first UI milestone.
 | Five priority levels | Implemented (sorting by priority arrives with search and filters) |
 | Due dates (date, or date and time) with a menu bar due count | Implemented (sorting and filtering by date arrive with search and filters) |
 | Local reminders (up to 3 per task, sound, Mark done / Snooze actions) | Implemented |
-| Pinned tasks section | Planned |
-| Hidden tasks area | Planned |
+| Pinned tasks section | Done |
+| Hidden tasks area | Done |
 | Search, filtering and sorting | Planned |
 | Undo and redo | Implemented |
 | Keyboard shortcuts | Implemented (search shortcut arrives with search) |
