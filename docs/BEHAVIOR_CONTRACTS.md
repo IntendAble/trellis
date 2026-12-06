@@ -321,6 +321,23 @@ Terms:
 - **Behavior:** the popover shows "Trellis couldn't open your task data.", the file path, and the buttons "Show in Finder" and "Quit Trellis". The store file is never modified, deleted or recreated automatically. If tasks cannot be read after the store opens, the same failure state is shown.
 - **Tests:** `test_bootstrap_validTempURL_isReady`, `test_bootstrap_corruptStoreFile_failsAndLeavesFileUntouched`, `test_load_fetchFailure_setsFailedState`.
 
+## 14a. Import and export
+
+### BC-DATA-1 Backup
+
+- **Behavior:** Settings → Data → "Back up…" (or gear menu → Export → Backup…) saves every task and category, including hidden and completed ones, to a file the user names (default "Trellis ‹yyyy-MM-dd›.trellis-backup.json"): UTF-8 JSON with `"format": "app.trellis.backup"`, `"formatVersion": 1`, the app version, the export time and every field (dates ISO 8601 to the millisecond). Settings aren't included. Export never changes task data. A write error shows "Couldn't save the export. ‹reason›".
+- **Tests:** `test_roundTrip_keepsEveryField`, `test_encode_writesFormatAndVersion`, `test_exportBackup_writesDecodableFileWithAllTasks`, `test_export_cancelledPanel_writesNothing`, `test_export_writeFailure_showsError`; Manual: ML-37.
+
+### BC-DATA-2 Markdown and CSV export
+
+- **Behavior:** "Export as Markdown…" writes `# Trellis — ‹date›` then every task in custom order (filters, search and sort don't apply) as `- [ ]`/`- [x]` bullets indented two spaces per level, with " · "-separated priority mark (↓ − ! ‼), category, "due ‹d MMM yyyy[ HH:mm]›", "pinned", "hidden", and notes as `> ` lines under the task. "Export as CSV…" writes RFC 4180 CSV with CRLF line ends and the header `Title,Path,Level,Completed,Completed at,Priority,Category,Due,Notes,Pinned,Hidden,Created,Updated`, one row per task in the same order (Path joined with " › "; dates ISO 8601; Due `yyyy-MM-dd` for a day).
+- **Tests:** `test_markdown_nestedChecklistWithAttributesAndNotes`, `test_markdown_emptyTree_hasHeadingOnly`, `test_csv_headerAndRowsInTreeOrder`, `test_csv_quotesCommasQuotesAndNewlines`, `test_exportMarkdownAndCSV_writeFiles`; Manual: ML-39, ML-40.
+
+### BC-DATA-3 Import a backup
+
+- **Behavior:** "Import backup…" opens a file. A file that isn't a readable Trellis backup (wrong format, damaged, duplicate ids, unknown values) shows "This file isn't a Trellis backup Trellis can read."; a newer format version shows "This backup was made by a newer Trellis. Update Trellis to import it."; nothing changes. Otherwise a dialog shows "‹n› tasks and ‹m› categories, exported ‹date›" and offers **Add to my tasks** (default), **Replace my tasks** and **Cancel**; when some of the backup's tasks are already in Trellis it adds "Some of these tasks are already in Trellis. Adding makes copies." *Replace*: Trellis first saves the current data to `~/Library/Application Support/Trellis/Backups/Before import ‹yyyy-MM-dd HH.mm.ss›.trellis-backup.json` (never removed automatically; if that fails, nothing is imported: "Couldn't save a backup of your current tasks, so nothing was imported. ‹reason›"), then the backup (after the BC-STORE-4 repairs, no record dropped) becomes everything in Trellis, and a message names the saved file. *Add*: the backup's tasks follow the current root tasks with new ids, keeping hierarchy, completion, priority, notes, dates, pin and hide state; a category whose name matches a current one (ignoring case) is merged into it, others are added last. Either is one write transaction and one undo step; reminders and counts follow. Refused while data is loading, recovering or unreadable (BC-STORE-3).
+- **Tests:** `test_decode_wrongFormat_isUnreadable`, `test_decode_notJSON_isUnreadable`, `test_decode_duplicateTaskIDs_isUnreadable`, `test_decode_newerVersion_isRefused`, `test_contents_repairsBrokenStructureWithoutDroppingRecords`, `test_adding_givesNewIDs_appendsAfterRoots_keepsHierarchyAndState`, `test_adding_mergesCategoryByNameIgnoringCase_andAddsNewOnesLast`, `test_overlaps_trueWhenBackupTaskIDsAlreadyPresent`, `test_replaceAll_persistsExactlyTheBackup_andUndoRestoresPrevious`, `test_addImported_appendsAndIsOneUndoStep`, `test_import_refusedWhileLoading`, `test_applyCategoriesAndTasks_persistsBothInOneCall`, `test_import_replace_writesAutomaticBackupFirst_thenReplaces`, `test_import_add_appends_noAutomaticBackup`, `test_import_cancel_changesNothing`, `test_import_overlappingBackup_summaryWarns`, `test_import_unreadableOrNewer_showsMessage_changesNothing`, `test_import_replace_backupWriteFails_aborts`; Manual: ML-37, ML-38.
+
 ## 15. App lifecycle
 
 ### BC-APP-1 Menu bar behavior

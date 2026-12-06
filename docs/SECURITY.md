@@ -8,6 +8,7 @@ Trellis is a local-only, single-user macOS app. It has no network code, no accou
 
 - Tasks (titles, notes, metadata) and categories in a SwiftData store at `~/Library/Application Support/Trellis/Trellis.store`.
 - Preferences (appearance, completed-task display, default sort, filters, expansion state, reminder settings, menu bar count) in the app's `UserDefaults`.
+- Backups, Markdown and CSV exports only where you save them, and automatic "Before import …" backups in `~/Library/Application Support/Trellis/Backups/` (kept until you delete them). They are plain files and aren't encrypted; treat them like the tasks themselves.
 - Pending reminders, held by macOS's notification system. They contain the task title, due wording and parent titles (unless "Show task titles in notifications" is off) and the task's id; delivered reminders can appear on the lock screen and stay in Notification Center. Turn titles off if that matters to you.
 
 ## Protection at rest
