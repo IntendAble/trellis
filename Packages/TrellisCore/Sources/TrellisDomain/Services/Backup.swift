@@ -1,0 +1,260 @@
+import Foundation
+
+/// Everything in a Trellis backup: all tasks and categories (settings are not included).
+public struct BackupDocument: Equatable, Sendable {
+    public var appVersion: String
+    public var exportedAt: Date
+    public var tasks: [TaskItem]
+    public var categories: [Category]
+
+    public init(appVersion: String, exportedAt: Date, tasks: [TaskItem], categories: [Category]) {
+        self.appVersion = appVersion
+        self.exportedAt = exportedAt
+        self.tasks = tasks
+        self.categories = categories
+    }
+}
+
+public enum BackupError: Error, Equatable, Sendable {
+    /// Not a Trellis backup, damaged, or inconsistent (for example duplicate ids).
+    case unreadable
+    /// Made by a newer Trellis with a format this version doesn't know.
+    case newerVersion
+}
+
+/// A backup ready to become the store's contents: the tasks after the normal repair rules (BC-STORE-4).
+public struct BackupContents: Sendable {
+    public let tree: TaskTree
+    public let catalog: CategoryCatalog
+    public let repair: RepairReport
+}
+
+/// Reads and writes the backup file (`app.trellis.backup`, format version 1, UTF-8 JSON).
+public enum BackupCodec {
+    public static let format = "app.trellis.backup"
+    public static let formatVersion = 1
+
+    public static func encode(_ document: BackupDocument) throws -> Data {
+        let file = BackupFile(
+            format: format,
+            formatVersion: formatVersion,
+            appVersion: document.appVersion,
+            exportedAt: document.exportedAt,
+            categories: document.categories.map(CategoryDTO.init),
+            tasks: document.tasks.map(TaskDTO.init)
+        )
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        encoder.dateEncodingStrategy = .custom { date, encoder in
+            var container = encoder.singleValueContainer()
+            try container.encode(ISO8601.string(from: date))
+        }
+        return try encoder.encode(file)
+    }
+
+    public static func decode(_ data: Data) throws -> BackupDocument {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let text = try container.decode(String.self)
+            guard let date = ISO8601.date(from: text) else {
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "Not an ISO 8601 date")
+            }
+            return date
+        }
+        // Check the header first, so a newer format is reported as such even if the rest has changed shape.
+        guard let header = try? decoder.decode(BackupHeader.self, from: data), header.format == format else {
+            throw BackupError.unreadable
+        }
+        guard header.formatVersion <= formatVersion else { throw BackupError.newerVersion }
+        guard let file = try? decoder.decode(BackupFile.self, from: data) else { throw BackupError.unreadable }
+        let tasks = try file.tasks.map { try $0.item() }
+        let categories = try file.categories.map { try $0.category() }
+        guard Set(tasks.map(\.id)).count == tasks.count, Set(categories.map(\.id)).count == categories.count else {
+            throw BackupError.unreadable
+        }
+        return BackupDocument(appVersion: file.appVersion, exportedAt: file.exportedAt, tasks: tasks, categories: categories)
+    }
+
+    /// The backup as a tree and catalog, repaired like data read at launch (no record is dropped).
+    public static func contents(of document: BackupDocument) -> BackupContents {
+        let catalog = CategoryCatalog(categories: document.categories)
+        let repaired = TaskTree.repaired(document.tasks, validCategoryIDs: Set(catalog.ordered.map(\.id)))
+        return BackupContents(tree: repaired.tree, catalog: catalog, repair: repaired.report)
+    }
+}
+
+/// "Add to my tasks": the backup's tasks and categories added next to the current ones.
+public enum BackupMerge {
+    /// Imported tasks and categories get new ids (they never collide with current ones). An imported category whose
+    /// name matches a current one, ignoring case, is merged into it; others are added after the current ones.
+    /// Imported root tasks follow the current roots; hierarchy, completion, priority, notes, dates, pin and hide
+    /// state are kept.
+    public static func adding(_ document: BackupDocument, to tree: TaskTree, catalog: CategoryCatalog, now: Date)
+        -> (tree: TaskTree, catalog: CategoryCatalog) {
+        var categories = catalog.ordered
+        var categoryMap: [UUID: UUID] = [:]
+        for imported in document.categories.sorted(by: { $0.sortIndex < $1.sortIndex }) {
+            let key = imported.name.lowercased()
+            if let existing = categories.first(where: { $0.name.lowercased() == key }) {
+                categoryMap[imported.id] = existing.id
+            } else {
+                let added = Category(name: imported.name, symbolName: imported.symbolName, color: imported.color,
+                                     sortIndex: categories.count, createdAt: imported.createdAt, updatedAt: now)
+                categories.append(added)
+                categoryMap[imported.id] = added.id
+            }
+        }
+
+        let importedIDs = Set(document.tasks.map(\.id))
+        var taskMap: [UUID: UUID] = [:]
+        for task in document.tasks { taskMap[task.id] = UUID() }
+        let rootOffset = tree.children(of: nil).count
+        let imported = document.tasks.map { task -> TaskItem in
+            // A parent outside the backup makes the task a root, like the repair rule for missing parents.
+            let parentID = task.parentID.flatMap { importedIDs.contains($0) ? taskMap[$0] : nil }
+            return TaskItem(
+                id: taskMap[task.id]!,
+                parentID: parentID,
+                title: task.title,
+                notes: task.notes,
+                isCompleted: task.isCompleted,
+                completedAt: task.completedAt,
+                priority: task.priority,
+                categoryID: task.categoryID.flatMap { categoryMap[$0] },
+                sortIndex: parentID == nil ? rootOffset + task.sortIndex : task.sortIndex,
+                pinnedAt: task.pinnedAt,
+                hiddenAt: task.hiddenAt,
+                due: task.due,
+                createdAt: task.createdAt,
+                updatedAt: now
+            )
+        }
+        let mergedCatalog = CategoryCatalog(categories: categories)
+        let repaired = TaskTree.repaired(tree.allTasks + imported, validCategoryIDs: Set(mergedCatalog.ordered.map(\.id)))
+        return (repaired.tree, mergedCatalog)
+    }
+
+    /// True when some of the backup's tasks are already in `tree` (the same backup imported before).
+    public static func overlaps(_ document: BackupDocument, tree: TaskTree) -> Bool {
+        document.tasks.contains { tree.task($0.id) != nil }
+    }
+}
+
+// MARK: - File format
+
+private enum ISO8601 {
+    static func string(from date: Date) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.string(from: date)
+    }
+
+    /// Accepts dates with or without fractional seconds.
+    static func date(from text: String) -> Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = formatter.date(from: text) { return date }
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.date(from: text)
+    }
+}
+
+private struct BackupHeader: Decodable {
+    let format: String
+    let formatVersion: Int
+}
+
+private struct BackupFile: Codable {
+    let format: String
+    let formatVersion: Int
+    let appVersion: String
+    let exportedAt: Date
+    let categories: [CategoryDTO]
+    let tasks: [TaskDTO]
+}
+
+private struct CategoryDTO: Codable {
+    let id: UUID
+    let name: String
+    let symbolName: String
+    let color: String
+    let sortIndex: Int
+    let createdAt: Date
+    let updatedAt: Date
+
+    init(_ category: Category) {
+        id = category.id
+        name = category.name
+        symbolName = category.symbolName
+        color = category.color.rawValue
+        sortIndex = category.sortIndex
+        createdAt = category.createdAt
+        updatedAt = category.updatedAt
+    }
+
+    func category() throws -> Category {
+        guard let color = CategoryColor(rawValue: color) else { throw BackupError.unreadable }
+        return Category(id: id, name: name, symbolName: symbolName, color: color, sortIndex: sortIndex,
+                        createdAt: createdAt, updatedAt: updatedAt)
+    }
+}
+
+private struct DueDTO: Codable {
+    let day: String?
+    let at: Date?
+}
+
+private struct TaskDTO: Codable {
+    let id: UUID
+    let parentID: UUID?
+    let title: String
+    let notes: String
+    let sortIndex: Int
+    let isCompleted: Bool
+    let completedAt: Date?
+    let priority: Int
+    let categoryID: UUID?
+    let pinnedAt: Date?
+    let hiddenAt: Date?
+    let due: DueDTO?
+    let createdAt: Date
+    let updatedAt: Date
+
+    init(_ item: TaskItem) {
+        id = item.id
+        parentID = item.parentID
+        title = item.title
+        notes = item.notes
+        sortIndex = item.sortIndex
+        isCompleted = item.isCompleted
+        completedAt = item.completedAt
+        priority = item.priority.rawValue
+        categoryID = item.categoryID
+        pinnedAt = item.pinnedAt
+        hiddenAt = item.hiddenAt
+        switch item.due {
+        case nil: due = nil
+        case .day?: due = DueDTO(day: item.due?.dayString, at: nil)
+        case .moment(let date)?: due = DueDTO(day: nil, at: date)
+        }
+        createdAt = item.createdAt
+        updatedAt = item.updatedAt
+    }
+
+    func item() throws -> TaskItem {
+        guard let priority = TaskPriority(rawValue: priority) else { throw BackupError.unreadable }
+        var dueDate: DueDate?
+        if let due {
+            if let at = due.at {
+                dueDate = .moment(at)
+            } else if let day = due.day {
+                guard let parsed = DueDate.day(fromString: day) else { throw BackupError.unreadable }
+                dueDate = parsed
+            }
+        }
+        return TaskItem(id: id, parentID: parentID, title: title, notes: notes, isCompleted: isCompleted,
+                        completedAt: completedAt, priority: priority, categoryID: categoryID, sortIndex: sortIndex,
+                        pinnedAt: pinnedAt, hiddenAt: hiddenAt, due: dueDate, createdAt: createdAt, updatedAt: updatedAt)
+    }
+}
