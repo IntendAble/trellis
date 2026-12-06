@@ -73,6 +73,10 @@ because it shares the app's bundle id and would replace the user's real pending 
 
 `DayClock` publishes "now" for day-relative UI (the menu bar count) and refreshes on the same system notifications.
 
+## Import and export
+
+Pure domain code does the formats: `BackupCodec` (encode, decode with format/version checks, `contents(of:)` with repair), `BackupMerge.adding` (new ids, category merge by name), `MarkdownExporter`, `CSVExporter`. `TaskStore.replaceAll` and `addImported` apply an import as one undo step through `CategoryRepository.apply(categories:tasks:)`, one transaction that undo and redo also use. `DataTransferModel` (app) runs panels and alerts through the `FileDialogs` protocol (`SystemFileDialogs` in the app, a fake in tests) and writes the automatic pre-import backup before a replace. See [ADR 0008](decisions/0008-import-export.md).
+
 ## Security boundaries
 
 Trellis is local-only: no network code, no accounts, no telemetry. Data at rest is protected by the macOS user account and FileVault. Logs never contain user content. See [SECURITY.md](SECURITY.md).

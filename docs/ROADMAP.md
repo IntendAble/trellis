@@ -17,13 +17,19 @@
 | M10 | UI polish, dark mode, animation, empty states, accessibility — **done** |
 | M11 | Final quality pass, documentation check, v0.1.0 tag (source-only release) |
 
+## 0.2
+
+| Milestone | Scope |
+|---|---|
+| M12 | Backup, Markdown and CSV export, backup import (replace or add) — **done** ([design](superpowers/specs/2026-12-06-import-export-design.md), [ADR 0008](decisions/0008-import-export.md)) |
+
 ## Future possibilities
 
 These are ideas, not commitments, in no particular order. None are being built.
 
 - Protected tasks with encryption and device-owner authentication ([ADR 0006](decisions/0006-protected-tasks-deferred.md))
 - iCloud / CloudKit synchronization
-- Import and export
+- Importing from other apps (Things, Reminders, Todoist…)
 - Downloadable signed (and possibly notarized) builds
 - Widgets
 - Translations

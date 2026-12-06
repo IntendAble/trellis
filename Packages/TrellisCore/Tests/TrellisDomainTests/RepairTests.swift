@@ -98,4 +98,25 @@ final class RepairTests: XCTestCase {
         XCTAssertTrue(secondReport.isEmpty)
         XCTAssertEqual(again, tree)
     }
+
+    /// Imported files are untrusted: a long chain (or a long cycle) must repair in about linear time.
+    func test_repair_longChainsAndCycles_areFast() {
+        let count = 1_500
+        var ids = (0..<count).map { _ in UUID() }
+        var tasks = ids.enumerated().map { index, id in
+            TaskItem(id: id, parentID: index == 0 ? nil : ids[index - 1], title: "T\(index)",
+                     createdAt: t0.addingTimeInterval(Double(index)), updatedAt: t0)
+        }
+        ids = (0..<count).map { _ in UUID() }
+        tasks += ids.enumerated().map { index, id in      // one big cycle
+            TaskItem(id: id, parentID: ids[(index + 1) % count], title: "C\(index)",
+                     createdAt: t0.addingTimeInterval(Double(index)), updatedAt: t0)
+        }
+        let start = Date()
+        let (tree, report) = TaskTree.repaired(tasks, validCategoryIDs: [])
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1.0)
+        XCTAssertEqual(tree.allTasks.count, 2 * count)
+        XCTAssertEqual(report.cycles, 1)
+        XCTAssertTrue(tree.allTasks.allSatisfy { tree.depth(of: $0.id) <= 4 })
+    }
 }

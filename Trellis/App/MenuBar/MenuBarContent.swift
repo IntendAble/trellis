@@ -6,6 +6,8 @@ import TrellisDomain
 struct MenuBarContent: View {
     let bootstrap: AppBootstrap
     let listModel: TaskListModel?
+    var dataTransfer: DataTransferModel?
+    var walkthrough: WalkthroughModel?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,7 +15,7 @@ struct MenuBarContent: View {
             switch bootstrap {
             case .ready:
                 if let listModel {
-                    ReadyContent(model: listModel)
+                    ReadyContent(model: listModel, walkthrough: walkthrough)
                 }
             case .failed(let message, let storeURL):
                 StoreErrorView(message: message, storeURL: storeURL)
@@ -22,6 +24,14 @@ struct MenuBarContent: View {
         .frame(width: Tokens.popoverWidth)
         // The menu bar window is translucent by default; whatever is behind it made rows hard to read.
         .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    /// Panels and alerts open after the menu and the popover have closed, so they never sit under the popover.
+    private static func closePopover(then action: @escaping @MainActor () -> Void) {
+        DispatchQueue.main.async {
+            NSApp.keyWindow?.close()
+            DispatchQueue.main.async { action() }
+        }
     }
 
     private var header: some View {
@@ -38,6 +48,18 @@ struct MenuBarContent: View {
                 }
             }
             Menu {
+                if let dataTransfer, dataTransfer.isAvailable {
+                    Menu("Export") {
+                        Button("Backup…") { Self.closePopover { dataTransfer.export(.backup) } }
+                        Button("Markdown…") { Self.closePopover { dataTransfer.export(.markdown) } }
+                        Button("CSV…") { Self.closePopover { dataTransfer.export(.csv) } }
+                    }
+                    Button("Import backup…") { Self.closePopover { Task { await dataTransfer.importBackup() } } }
+                    Divider()
+                }
+                if let walkthrough {
+                    Button("Show walkthrough") { walkthrough.restart() }
+                }
                 SettingsLink { Text("Settings…") }
                     .simultaneousGesture(TapGesture().onEnded { AppDelegate.activate() })
                 Divider()
@@ -57,12 +79,16 @@ struct MenuBarContent: View {
 
 private struct ReadyContent: View {
     @Bindable var model: TaskListModel
+    let walkthrough: WalkthroughModel?
     @Environment(\.openSettings) private var openSettings
 
     private var store: TaskStore { model.store }
     /// Room for the list or the Hidden area once header, search, filters, footer and (list only) the pinned
     /// section are laid out.
-    private var areaMaxHeight: CGFloat { Tokens.popoverMaxHeight - 170 }
+    private var areaMaxHeight: CGFloat { Tokens.popoverMaxHeight - 170 - (isWalkthroughShowing ? walkthroughHeight : 0) }
+    /// The walkthrough card shows only once the tasks have loaded.
+    private var isWalkthroughShowing: Bool { store.loadState == .ready && walkthrough?.step != nil }
+    @State private var walkthroughHeight: CGFloat = 0
     /// The last measured pinned height counts only while the section is on screen; it isn't re-measured
     /// when the section empties.
     private var listMaxHeight: CGFloat { areaMaxHeight - (model.pinnedRows.isEmpty ? 0 : pinnedHeight) }
@@ -71,8 +97,9 @@ private struct ReadyContent: View {
     /// store's defaults explicitly: `.defaultAppStorage` below only reaches child views.
     @AppStorage private var completedDisplayRaw: String
 
-    init(model: TaskListModel) {
+    init(model: TaskListModel, walkthrough: WalkthroughModel?) {
         self.model = model
+        self.walkthrough = walkthrough
         _completedDisplayRaw = AppStorage(wrappedValue: CompletedDisplay.showInPlace.rawValue,
                                           SettingsKeys.completedDisplay, store: model.store.defaults)
     }
@@ -91,6 +118,10 @@ private struct ReadyContent: View {
             Divider()
             if let notice = model.notice {
                 ErrorBanner(message: notice, symbol: "info.circle", tint: .secondary, token: model.noticeToken) { model.notice = nil }
+            }
+            if isWalkthroughShowing, let walkthrough {
+                WalkthroughCard(model: walkthrough)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { walkthroughHeight = $0 }
             }
             if model.isShowingHidden, store.loadState == .ready {
                 HiddenTasksView(model: model, maxHeight: areaMaxHeight)

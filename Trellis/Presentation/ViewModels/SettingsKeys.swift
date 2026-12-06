@@ -21,4 +21,6 @@ enum SettingsKeys {
     static let reminderDateOnlyMinutes = "reminderDateOnlyMinutes"
     static let reminderSound = "reminderSound"
     static let reminderShowTitles = "reminderShowTitles"
+    /// The first-start walkthrough was finished or skipped (BC-HELP-1).
+    static let walkthroughSeen = "walkthroughSeen"
 }

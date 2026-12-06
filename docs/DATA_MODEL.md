@@ -111,6 +111,10 @@ protocol CategoryRepository: Sendable {
 
 A change set holds upserts and deletions computed by diffing two states, so every user action is one save. (The design spec sketched separate `upsert`/`delete` calls; change sets refine that to guarantee one transaction per action.)
 
+## Backup format (ADR 0008)
+
+UTF-8 JSON, keys sorted: `format` = `"app.trellis.backup"`, `formatVersion` = `1`, `appVersion`, `exportedAt`, `categories` (`id`, `name`, `symbolName`, `color` raw value, `sortIndex`, `createdAt`, `updatedAt`) and `tasks` (`id`, `parentID`, `title`, `notes`, `sortIndex`, `isCompleted`, `completedAt`, `priority` 0–4, `categoryID`, `pinnedAt`, `hiddenAt`, `due` = `{"day":"yyyy-MM-dd"}` | `{"at": ISO 8601}` | null, `createdAt`, `updatedAt`) and, optionally, `settings`: an object of setting key → JSON boolean, integer, string or integer list, using the `UserDefaults` keys in `SettingsKeys` (`appearance`, `completedTasksDisplay`, `defaultSort`, `categoryIndicator`, `menuBarCount`, `remindersEnabled`, `reminderOffsets` (three minute offsets, −1 = none), `reminderDateOnlyMinutes`, `reminderSound`, `reminderShowTitles`). Backups made before settings were included have no `settings` key; readers ignore keys and value shapes they don't know. Dates are ISO 8601 with milliseconds. A reader checks `format` and `formatVersion` first and refuses newer versions. Implemented by `BackupCodec` (TrellisDomain); the store schema is unchanged.
+
 ## Storage location
 
 `~/Library/Application Support/Trellis/Trellis.store` (plus SwiftData's `-shm`/`-wal` side files).

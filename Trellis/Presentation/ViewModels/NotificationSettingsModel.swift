@@ -21,6 +21,12 @@ final class NotificationSettingsModel {
         prefs = NotificationPreferences.load(defaults)
     }
 
+    /// Re-reads the saved settings (they may have been restored from a backup while Settings was open).
+    func reload() {
+        let saved = NotificationPreferences.load(defaults)
+        if saved != prefs { prefs = saved }
+    }
+
     static let offsetChoices: [ReminderOffset?] = [nil] + ReminderOffset.allCases.map { $0 }
 
     static func title(for offset: ReminderOffset?) -> String {

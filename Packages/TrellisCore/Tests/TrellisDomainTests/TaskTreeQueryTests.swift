@@ -87,6 +87,36 @@ final class TaskTreeQueryTests: XCTestCase {
         XCTAssertEqual(ids(tree.visibleRows(query)), [b])
     }
 
+    func test_completedHide_keepsCompletedSubtasksUntilTheTopLevelTaskIsDone() throws {
+        var tree = TaskTree(tasks: [])
+        let launch = try tree.add("Launch")
+        let design = try tree.add("Design", under: launch)
+        let hero = try tree.add("Pick hero", under: design)
+        try tree.setCompleted(hero, true, now: t0)
+        try tree.setCompleted(design, true, now: t0)
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        query.expanded = [launch, design]
+        XCTAssertEqual(ids(tree.visibleRows(query)), [launch, design, hero], "Launch is still open")
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 0)
+        try tree.setCompleted(launch, true, now: t0)
+        XCTAssertTrue(tree.visibleRows(query).isEmpty, "the whole task is done: its branch hides")
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 3)
+    }
+
+    func test_completedHide_lingeringTopLevelTaskKeepsItsBranch() throws {
+        var tree = TaskTree(tasks: [])
+        let launch = try tree.add("Launch")
+        let copy = try tree.add("Copy", under: launch)
+        try tree.setCompleted(copy, true, now: t0)
+        try tree.setCompleted(launch, true, now: t0)
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        query.expanded = [launch]
+        query.lingering = [launch]
+        XCTAssertEqual(ids(tree.visibleRows(query)), [launch, copy])
+    }
+
     func test_completedDisplayHide_hidesCompletedLeaves() throws {
         var tree = TaskTree(tasks: [])
         let a = try tree.add("A")
@@ -203,7 +233,7 @@ final class TaskTreeQueryTests: XCTestCase {
         try tree.setHidden(h, true, now: t0)                    // hidden tasks don't count
         var query = TaskQuery()
         query.completedDisplay = .hide
-        XCTAssertEqual(tree.hiddenCompletedCount(query), 2)
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 1, "C stays visible: its top-level task P is open")
         query.completedDisplay = .showInPlace
         XCTAssertEqual(tree.hiddenCompletedCount(query), 0)
     }

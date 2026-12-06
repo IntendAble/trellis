@@ -340,7 +340,9 @@ final class TaskListModel {
     func toggleCompleted(_ id: UUID) {
         guard let task = store.tree.task(id) else { return }
         let completing = !task.isCompleted
-        if completing, let linger = completionLinger, completedDisplay == .hide, !revealCompleted,
+        // Pause only when the row is about to leave: Hide mode removes a completed task once its top-level task is done.
+        let topLevelDoneAfter = task.parentID == nil || store.tree.ancestors(of: id).first?.isCompleted == true
+        if completing, topLevelDoneAfter, let linger = completionLinger, completedDisplay == .hide, !revealCompleted,
            activeFilters.completion == .any {
             lingering.insert(id)
             let generation = (lingerGeneration[id] ?? 0) + 1
