@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/**']
   pull_request:
 
 concurrency:
@@ -19,7 +19,7 @@ jobs:
 
       - name: Select newest Xcode
         run: |
-          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -n 1)
           echo "Using $XCODE"
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
@@ -33,7 +33,7 @@ jobs:
           git diff --exit-code Trellis.xcodeproj
 
       - name: Package tests (domain + persistence)
-        run: swift test --package-path Packages/TrellisCore
+        run: swift test --package-path Packages/TrellisCore -Xswiftc -warnings-as-errors
 
       - name: App tests
         run: >
@@ -42,4 +42,5 @@ jobs:
           -scheme Trellis
           -destination 'platform=macOS'
           CODE_SIGNING_ALLOWED=NO
+          SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
           test

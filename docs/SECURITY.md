@@ -31,7 +31,7 @@ Encrypted, authentication-gated "protected tasks" were considered and **deferred
 | Lost or stolen Mac | FileVault (user's choice) |
 | Network attacker | Not applicable: Trellis makes no network connections |
 | Leaks through logs | Logs (`os.Logger`, subsystem `app.trellis`) never include titles, notes or category names; only counts and error types |
-| Data loss from bugs | Explicit, confirmed deletes; undo; repair never drops records; versioned schema migrations with tests; corrupt stores are never deleted automatically |
+| Data loss from bugs | Deletes only by explicit user action (tasks with subtasks and categories in use ask first; everything is undoable); no changes before data has loaded; undo; repair never drops records; versioned schema migrations with tests; corrupt stores are never deleted automatically |
 
 Out of scope: malware running as the user, physical attackers with the user's password, and compromised build toolchains.
 

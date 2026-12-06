@@ -49,14 +49,14 @@ The package boundary is enforced by the compiler: `TrellisDomain` cannot import 
 
 ## Dependency injection
 
-`AppBootstrap.make(storeURL:defaults:)` is the composition root. It builds the `ModelContainer`, the `SwiftDataStore` repository, and the `TaskStore`, then passes the store to views through the SwiftUI environment. There are no singletons. Tests construct `TaskStore` with an in-memory repository and an isolated `UserDefaults` suite.
+`AppBootstrap.make(storeURL:defaults:)` is the composition root. It builds the `ModelContainer`, the `SwiftDataStore` repository, and the `TaskStore`, then passes the store and the list model to views as initializer parameters. There are no singletons. Tests construct `TaskStore` with an in-memory repository and an isolated `UserDefaults` suite.
 
 ## Persistence
 
 - SwiftData, store file `~/Library/Application Support/Trellis/Trellis.store`.
 - Records mirror the domain structs field for field. **No SwiftData relationships**: parent and category links are UUID fields, and the domain enforces integrity.
 - Repositories expose `fetch…()` and `apply(changeSet)`; deleting a category and clearing its task assignments happens in a single transaction.
-- Schema is versioned from day one (`TrellisSchemaV1`, `TrellisMigrationPlan`). Details: [DATA_MODEL.md](DATA_MODEL.md).
+- Schema is versioned from day one (`TrellisSchemaV1`, current `TrellisSchemaV2`, `TrellisMigrationPlan`). Details: [DATA_MODEL.md](DATA_MODEL.md).
 - At launch, `TaskTree.repaired` checks invariants and fixes violations without dropping records; fixes are persisted.
 
 ## Reminders

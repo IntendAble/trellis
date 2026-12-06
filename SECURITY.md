@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Trellis has not had a release yet. Security fixes will target the latest release once one exists.
+Security fixes target the latest release (0.1.0 and later). Trellis is distributed as source only.
 
 ## Reporting a vulnerability
 

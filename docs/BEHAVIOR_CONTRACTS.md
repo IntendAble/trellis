@@ -114,7 +114,7 @@ Terms:
 - **Edge cases:** pinned or hidden tasks inside the branch are deleted too and disappear from the pinned section and Hidden area. Cancelling the dialog changes nothing.
 - **Failure:** a write failure follows BC-STORE-3 (nothing is lost from storage).
 - **Persistence:** all deletions in one transaction.
-- **Tests:** `test_descendantCount_countsAllLevels`, `test_deleteSubtree_removesAllDescendantsAndRenumbersSiblings`, `test_deleteSubtree_singleTransaction`, `test_requestDelete_leaf_deletesImmediately`, `test_requestDelete_parent_needsConfirmation`, `test_cancelDelete_keepsTree`, `test_key_return_confirmsPendingDelete`, `test_deleteSelected_movesSelectionToNextThenPrevious`, `test_undoAfterConfirmedDelete_restoresBranch`; Manual: ML-10.
+- **Tests:** `test_descendantCount_countsAllLevels`, `test_deleteSubtree_removesAllDescendantsAndRenumbersSiblings`, `test_deleteSubtree_singleTransaction`, `test_requestDelete_leaf_deletesImmediately`, `test_subtaskDraft_cancelsPendingDelete`, `test_requestDelete_parent_needsConfirmation`, `test_cancelDelete_keepsTree`, `test_key_return_confirmsPendingDelete`, `test_deleteSelected_movesSelectionToNextThenPrevious`, `test_undoAfterConfirmedDelete_restoresBranch`; Manual: ML-10.
 
 ### BC-DEL-3 Restore a deleted branch
 
@@ -216,8 +216,8 @@ Terms:
 
 ### BC-REM-2 Notification actions
 
-- **Behavior:** each reminder offers **Mark done** (completes the task as an undoable change; a completed task stays completed) and **Snooze 10 min** (one more notification 10 minutes later; changing or removing the date, completing, hiding or deleting the task drops it; turning reminders off drops it too). Clicking the notification selects the task, expands its ancestors and opens the popover. Actions that arrive before the task data has loaded wait and then apply; actions for a task that no longer exists do nothing.
-- **Tests:** `test_action_*`, `test_reveal_selectsAndExpandsAncestors`, `test_reconcile_dueChanged_dropsSnooze`, `test_reconcile_inactiveTask_removesDueAndSnooze`, `test_reconcile_disabled_removesAll`; Manual: ML-21.
+- **Behavior:** each reminder offers **Mark done** (completes the task as an undoable change through the list, so the selection and an open editor follow a row that leaves the view; a completed task stays completed; if Trellis is reloading after a failed save, the action waits and is applied afterwards) and **Snooze 10 min** (one more notification 10 minutes later; changing or removing the date, completing, hiding or deleting the task drops it; turning reminders off drops it too). Clicking the notification ends any search, leaves the Hidden area, selects the task, expands its ancestors and opens the popover. Actions that arrive before the task data has loaded wait and then apply; actions for a task that no longer exists do nothing.
+- **Tests:** `test_completeFromReminder_keepsListBookkeeping`, `test_reveal_leavesSearchAndHiddenArea`, `test_action_*`, `test_reveal_selectsAndExpandsAncestors`, `test_reconcile_dueChanged_dropsSnooze`, `test_reconcile_inactiveTask_removesDueAndSnooze`, `test_reconcile_disabled_removesAll`; Manual: ML-21.
 
 ### BC-REM-3 Permission
 
@@ -306,7 +306,8 @@ Terms:
 ### BC-STORE-3 Change rejected or write failed
 
 - **Behavior:** a change that breaks a rule is rejected with a short message and nothing changes. If saving fails, Trellis reloads everything from storage (which is the source of truth), shows "Couldn't save your last change. Trellis reloaded your saved tasks.", and clears undo history. While that reload is in progress, new changes (including undo and redo) are refused with "Trellis is reloading your tasks. Try again in a moment." *(Refines the design spec's "roll back to the previous tree": once later changes exist, only a reload is correct.)*
-- **Tests:** `test_mutate_domainError_setsLastErrorAndKeepsState`, `test_mutate_persistFailure_reloadsFromRepository`, `test_store_persistFailure_clearsHistory`, `test_editDuringRecovery_isRejectedAndStorageMatchesMemory`.
+- **Before loading and after a failed read:** changes are refused until the data has loaded ("Trellis is still loading your tasks. Try again in a moment."), and after a reload that failed ("Trellis couldn't read your task data, so changes are turned off. Quit and reopen Trellis."); undo history starts empty once loading finishes, so nothing can be undone into the empty pre-load state. The Hidden area, its footer button and Settings → Categories wait for loaded data. Quitting finishes queued writes (and any recovery) before saving typed text.
+- **Tests:** `test_changesBeforeLoad_areRefused_andUndoAfterLoadNeverEmptiesTheStore`, `test_failedReload_refusesFurtherChanges`, `test_mutate_domainError_setsLastErrorAndKeepsState`, `test_mutate_persistFailure_reloadsFromRepository`, `test_store_persistFailure_clearsHistory`, `test_editDuringRecovery_isRejectedAndStorageMatchesMemory`.
 
 ### BC-STORE-4 Repair at launch
 
