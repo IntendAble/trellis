@@ -9,7 +9,13 @@ struct LatticeOverlay: View {
     /// Row index → frame in the overlay's coordinate space.
     let rowFrames: [Int: CGRect]
 
+    /// Increase Contrast: guides in label colour at 50%, growth 2 pt (UI_DESIGN_SYSTEM §9).
+    @Environment(\.colorSchemeContrast) private var contrast
+
     var body: some View {
+        let increased = contrast == .increased
+        let guideColor = increased ? Color(nsColor: .labelColor).opacity(0.5) : Color.lattice
+        let growthWidth: CGFloat = increased ? 2 : 1.5
         Canvas { context, _ in
             for segment in segments {
                 guard let parent = rowFrames[segment.parentRow],
@@ -36,16 +42,16 @@ struct LatticeOverlay: View {
                         guide.addPath(line)
                     }
                 }
-                context.stroke(guide, with: .color(.lattice), lineWidth: 1)
+                context.stroke(guide, with: .color(guideColor), lineWidth: 1)
 
                 guard showGrowth else { continue }
                 if segment.fraction > 0 {
                     var growth = Path()
                     growth.move(to: CGPoint(x: x, y: top))
                     growth.addLine(to: CGPoint(x: x, y: top + (bottom - top) * segment.fraction))
-                    context.stroke(growth, with: .color(.growth), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                    context.stroke(growth, with: .color(.growth), style: StrokeStyle(lineWidth: growthWidth, lineCap: .round))
                 }
-                context.stroke(greenBranches, with: .color(.growth), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                context.stroke(greenBranches, with: .color(.growth), style: StrokeStyle(lineWidth: growthWidth, lineCap: .round))
             }
         }
         .allowsHitTesting(false)

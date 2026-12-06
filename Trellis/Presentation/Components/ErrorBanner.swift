@@ -5,6 +5,8 @@ struct ErrorBanner: View {
     let message: String
     var symbol = "exclamationmark.triangle.fill"
     var tint: Color = .orange
+    /// Changing it restarts the 6-second timer (a repeated hint).
+    var token = 0
     let onDismiss: () -> Void
 
     @State private var isHovering = false
@@ -29,7 +31,7 @@ struct ErrorBanner: View {
         .padding(.vertical, Tokens.space2)
         .background(tint.opacity(0.1))
         .onHover { isHovering = $0 }
-        .task(id: message) {
+        .task(id: "\(token)|\(message)") {
             repeat {
                 try? await Task.sleep(for: .seconds(6))
             } while isHovering && !Task.isCancelled

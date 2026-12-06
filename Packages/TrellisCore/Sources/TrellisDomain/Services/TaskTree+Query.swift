@@ -83,7 +83,7 @@ extension TaskTree {
 
     private func matches(_ task: TaskItem, _ query: TaskQuery) -> Bool {
         let hiddenAsCompleted = task.isCompleted && query.completion == .any
-            && query.completedDisplay == .hide && !query.revealCompleted
+            && query.completedDisplay == .hide && !query.revealCompleted && !query.lingering.contains(task.id)
         // Tasks created this session stay visible despite filters, but Hide mode still applies once completed.
         if query.alwaysVisible.contains(task.id) { return !hiddenAsCompleted }
         guard passesAttributeFilters(task, query) else { return false }
@@ -93,7 +93,7 @@ extension TaskTree {
         case .completed:
             return task.isCompleted
         case .any:
-            return !(task.isCompleted && query.completedDisplay == .hide && !query.revealCompleted)
+            return !hiddenAsCompleted
         }
     }
 

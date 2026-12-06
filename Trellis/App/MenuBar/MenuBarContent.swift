@@ -90,7 +90,7 @@ private struct ReadyContent: View {
             }
             Divider()
             if let notice = model.notice {
-                ErrorBanner(message: notice, symbol: "info.circle", tint: .secondary) { model.notice = nil }
+                ErrorBanner(message: notice, symbol: "info.circle", tint: .secondary, token: model.noticeToken) { model.notice = nil }
             }
             if model.isShowingHidden {
                 HiddenTasksView(model: model, maxHeight: areaMaxHeight)

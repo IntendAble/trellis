@@ -19,7 +19,7 @@ extension TaskListModel {
         // context exception (a completed parent with open subtasks) doesn't apply: pinned rows are flat.
         let leavesOutCompleted = completedDisplay == .hide && !revealCompleted && activeFilters.completion == .any
         return tree.pinnedTasks()
-            .filter { !(leavesOutCompleted && $0.isCompleted) }
+            .filter { !(leavesOutCompleted && $0.isCompleted && !lingering.contains($0.id)) }
             .map { BreadcrumbRow(task: $0, breadcrumb: tree.breadcrumb(for: $0.id)) }
     }
 

@@ -118,7 +118,7 @@ extension TaskListModel {
     // MARK: - Private
 
     func explainBlockedRearrange() {
-        notice = Self.rearrangeHint
+        showNotice(Self.rearrangeHint)
     }
 
     private func changeFilters(_ change: (inout ListFilters) -> Void) {

@@ -19,6 +19,7 @@ struct TrellisApp: App {
         if case .ready(let store) = bootstrap {
             let listModel = TaskListModel(store: store, expansion: ExpansionStore(defaults: store.defaults))
             listModel.clock = clock
+            listModel.completionLinger = .milliseconds(600)
             self.listModel = listModel
             if AppBootstrap.isTestHost {
                 scheduler = nil

@@ -178,6 +178,19 @@ final class TaskTreeQueryTests: XCTestCase {
         XCTAssertEqual(tree.hiddenCompletedCount(query), 0, "the completion filter overrides the setting")
     }
 
+    func test_completedHide_lingeringTaskStaysUntilReleased() throws {
+        var tree = TaskTree(tasks: [])
+        let done = try tree.add("Just done")
+        try tree.setCompleted(done, true, now: t0)
+        var query = TaskQuery()
+        query.completedDisplay = .hide
+        query.lingering = [done]
+        XCTAssertEqual(tree.visibleRows(query).map(\.id), [done])
+        XCTAssertEqual(tree.hiddenCompletedCount(query), 0)
+        query.lingering = []
+        XCTAssertTrue(tree.visibleRows(query).isEmpty)
+    }
+
     func test_hiddenCompletedCount_countsSuppressedCompleted() throws {
         var tree = TaskTree(tasks: [])
         let p = try tree.add("P")
