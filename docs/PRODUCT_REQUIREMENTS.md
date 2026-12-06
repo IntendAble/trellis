@@ -40,7 +40,7 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 ### Completion and progress (DONE, PROG)
 
 - **FR-DONE-1** Every task has its own completion state. Completing or reopening a task never changes its parent or children.
-- **FR-DONE-2** Setting "Completed tasks": *Show in place* (default; struck through and dimmed) or *Hide* (removed from lists, except when they still have open subtasks; a footer "N completed" reveals them until the popover closes).
+- **FR-DONE-2** Setting "Completed tasks": *Show in place* (default; struck through and dimmed) or *Hide* (removed from lists once their whole top-level task is done, except when they still have open subtasks; a footer "N completed" reveals them until the popover closes).
 - **FR-PROG-1** A task with subtasks shows progress = completed descendants ÷ all descendants, at every level, including hidden ones. A task without subtasks shows no progress indicator.
 
 ### Categories (CAT)

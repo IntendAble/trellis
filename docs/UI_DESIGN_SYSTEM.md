@@ -342,7 +342,7 @@ Focus rings use the system style. Opening the popover focuses the list with the 
 ## 8. Motion
 
 - List changes (expand/collapse, add, delete, hide, restore, filter): rows that come or go fade while the others slide, 0.2 s `.snappy`, driven by the list of row ids; undo reverses it the same way.
-- Completion: the checkbox symbol swaps with the system symbol transition. In *Hide* mode the row stays, struck through, for 0.6 s, then fades away.
+- Completion: the checkbox symbol swaps with the system symbol transition. In *Hide* mode a completed top-level task stays with its branch, struck through, for 0.6 s, then fades away; completed subtasks of an open top-level task stay in place.
 - Disclosure chevron rotates 0.2 s.
 - No ambient or entrance animations. With Reduce Motion, list changes happen without animation (the Hide-mode pause stays, so the change is still visible).
 

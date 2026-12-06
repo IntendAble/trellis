@@ -131,6 +131,24 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(model.rows.isEmpty)
     }
 
+    func test_completedHide_subtaskStaysWhileTopLevelTaskIsOpen() async {
+        let fixture = await StoreFixture()
+        let launch = await fixture.add("Launch")
+        let copy = await fixture.add("Copy", under: launch)
+        fixture.store.mutateTasks { tree, now in try tree.setPinned(copy, true, now: now) }
+        let model = fixture.makeModel()
+        model.completionLinger = .seconds(5)
+        model.setCompletedDisplay(.hide)
+        model.setExpanded(launch, true)
+        model.select(copy)
+        _ = model.handle(.space, textFieldFocused: false)
+        XCTAssertEqual(model.rows.map(\.id), [launch, copy])
+        XCTAssertEqual(model.selection, copy)
+        XCTAssertTrue(model.lingering.isEmpty, "no pause: the row isn't leaving")
+        XCTAssertEqual(model.pinnedRows.map(\.id), [copy])
+        XCTAssertEqual(model.hiddenCompletedCount, 0)
+    }
+
     func test_completedDisplay_loadsFromSettings() async {
         let fixture = await StoreFixture()
         fixture.defaults.set(CompletedDisplay.hide.rawValue, forKey: SettingsKeys.completedDisplay)

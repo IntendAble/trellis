@@ -82,8 +82,7 @@ extension TaskTree {
     // MARK: - Private
 
     private func matches(_ task: TaskItem, _ query: TaskQuery) -> Bool {
-        let hiddenAsCompleted = task.isCompleted && query.completion == .any
-            && query.completedDisplay == .hide && !query.revealCompleted && !query.lingering.contains(task.id)
+        let hiddenAsCompleted = isHiddenAsCompleted(task, query)
         // Tasks created this session stay visible despite filters, but Hide mode still applies once completed.
         if query.alwaysVisible.contains(task.id) { return !hiddenAsCompleted }
         guard passesAttributeFilters(task, query) else { return false }
@@ -95,6 +94,16 @@ extension TaskTree {
         case .any:
             return !hiddenAsCompleted
         }
+    }
+
+    /// Hide mode leaves a completed task out only once its whole top-level task is done, so completed subtasks stay
+    /// in view while the work around them is open. A just-completed top-level task keeps its branch while it lingers.
+    private func isHiddenAsCompleted(_ task: TaskItem, _ query: TaskQuery) -> Bool {
+        guard task.isCompleted, query.completion == .any, query.completedDisplay == .hide, !query.revealCompleted else {
+            return false
+        }
+        let root = ancestors(of: task.id).first ?? task
+        return root.isCompleted && !query.lingering.contains(task.id) && !query.lingering.contains(root.id)
     }
 
     private func passesAttributeFilters(_ task: TaskItem, _ query: TaskQuery) -> Bool {

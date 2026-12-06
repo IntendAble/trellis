@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Completed tasks: Hide now keeps completed subtasks in view until their whole top-level task is done.
+
 ### Added
 
 - Settings → Data (and the popover's gear menu): back up every task and category to a file, export as Markdown or CSV, and import a backup — replacing your tasks (after an automatic backup of them) or adding to them. Either way it's one ⌘Z.
