@@ -76,6 +76,7 @@ Run on the latest macOS available, and on macOS 14 when a machine is available.
 | ML-38 | Import the same backup twice with Add to my tasks; import a .json that isn't a backup; Cancel an import | The second time the dialog warns about copies, and imported tasks appear after yours with categories merged by name; the wrong file shows "This file isn't a Trellis backup Trellis can read."; Cancel changes nothing |
 | ML-39 | Export as Markdown…; open the file in a Markdown editor | Nested checklist in your custom order with ✓ for completed tasks, priority, category, due dates and notes |
 | ML-40 | Export as CSV…; open it in Numbers or Excel; include a task with a comma, quotes and a multi-line note | One row per task with the path, columns as in the header; the tricky task stays in one row with its note intact |
+| ML-41 | Reset with `defaults delete app.trellis walkthroughSeen`, relaunch, open the popover; step through with Next and Back; close and reopen the popover midway; finish with Done; relaunch; then gear menu → Show walkthrough | Welcome card appears above the list with 5 dots; the step is kept when reopening; after Done it doesn't return on relaunch; Show walkthrough starts again at Welcome; the popover never grows past its usual height |
 
 ## Render snapshots
 

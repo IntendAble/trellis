@@ -12,6 +12,8 @@ struct TrellisApp: App {
     private let scheduler: ReminderScheduler?
     /// Export and import (Settings → Data, gear menu); nil when storage failed.
     private let dataTransfer: DataTransferModel?
+    /// First-start walkthrough in the popover; nil when storage failed and in the unit test host.
+    private let walkthrough: WalkthroughModel?
 
     init() {
         let bootstrap = AppBootstrap.forCurrentProcess()
@@ -22,6 +24,7 @@ struct TrellisApp: App {
             dataTransfer = DataTransferModel(
                 store: store, dialogs: SystemFileDialogs(), backupsDirectory: DataTransferModel.defaultBackupsDirectory,
                 appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")
+            walkthrough = AppBootstrap.isTestHost ? nil : WalkthroughModel(defaults: store.defaults)
             let listModel = TaskListModel(store: store, expansion: ExpansionStore(defaults: store.defaults))
             listModel.clock = clock
             listModel.completionLinger = .milliseconds(600)
@@ -44,12 +47,14 @@ struct TrellisApp: App {
             listModel = nil
             scheduler = nil
             dataTransfer = nil
+            walkthrough = nil
         }
     }
 
     var body: some Scene {
         MenuBarExtra {
-            MenuBarContent(bootstrap: bootstrap, listModel: listModel, dataTransfer: dataTransfer)
+            MenuBarContent(bootstrap: bootstrap, listModel: listModel, dataTransfer: dataTransfer,
+                           walkthrough: walkthrough)
         } label: {
             MenuBarLabel(store: bootstrap.store, clock: clock, defaults: bootstrap.store?.defaults ?? .standard)
                 .task {

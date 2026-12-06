@@ -22,6 +22,7 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 - **FR-APP-4** No conventional main window. Settings opens as a standard macOS Settings window in front of other apps.
 - **FR-APP-5** Dismissing and reopening the popover keeps state (selection, expansion, scroll, undo history).
 - **FR-APP-6** If the task store cannot be opened at launch, the popover explains the problem, shows the file location, and offers "Show in Finder" and "Quit Trellis". Trellis never deletes or recreates the store automatically.
+- **FR-APP-7** On first start a short walkthrough (five cards at the top of the popover, Skip / Back / Next) shows how to add, organise, find and back up tasks; it can be shown again from the gear menu (BC-HELP-1).
 
 ### Tasks (TASK)
 

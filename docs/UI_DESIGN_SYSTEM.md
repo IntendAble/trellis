@@ -269,6 +269,10 @@ In the header before the settings button, when tasks are due today or overdue: "
 
 The error banner's layout with `info.circle` and a secondary tint, for hints such as "Switch to Custom order to rearrange"; it sits under the divider above the list and closes after 6 s.
 
+### Walkthrough card
+
+First-start help (BC-HELP-1) at the top of the list area, inset `space2`, padding `space3`, growth tint at 8% behind it, radius `selectionRadius + 2`. A growth-coloured SF Symbol, a semibold callout title and a secondary callout line; below, 5 pt step dots (current in growth, others lattice), then Skip (borderless, secondary), Back and Next / Done (small, prominent). No keyboard shortcuts: Return and the arrows stay with the list.
+
 ### Empty states
 
 Centered `.callout` text in `inkMuted`, one sentence of direction, optional single button. Copy in §6.

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A short walkthrough on first start (five cards in the popover: adding, organising, finding and backing up tasks). Skip it any time; bring it back from the gear menu.
 - Settings → Data (and the popover's gear menu): back up every task and category to a file, export as Markdown or CSV, and import a backup — replacing your tasks (after an automatic backup of them) or adding to them. Either way it's one ⌘Z.
 
 ## [0.1.0] - not yet tagged

@@ -35,6 +35,7 @@ Rendered from the app's own views by `WindowCaptureTests` (sample data).
 | Settings: appearance, open at login, completed tasks, default sort, category colour, menu bar count, categories, notifications | Implemented |
 | Reduce Motion, Increase Contrast and VoiceOver support | Implemented |
 | Backup and restore, Markdown and CSV export (Settings → Data) | Implemented |
+| First-start walkthrough (gear menu → Show walkthrough) | Implemented |
 
 The full scope and what comes later live in [docs/ROADMAP.md](docs/ROADMAP.md).
 

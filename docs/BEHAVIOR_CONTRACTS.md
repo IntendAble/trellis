@@ -346,6 +346,11 @@ Terms:
 - **Behavior (quit):** "Quit Trellis" (header menu or ⌘Q) waits for any pending save before the app exits.
 - **Tests:** `test_terminate_waitsForPendingWrites`; Manual: ML-1 to ML-8, ML-11.
 
+### BC-HELP-1 First-start walkthrough
+
+- **Behavior:** until it is finished or skipped, a card at the top of the popover's list area walks through five steps: Welcome (tasks stay on this Mac), Add tasks (⌘N, Return, ⇧⌘N, Tab), Organise (right-click: priority, category, due date ⌘D, pin, hide), Find things (⌘F, filter bar, "N due"), Keep a copy (Settings → Data; Escape closes). Each card has step dots, Skip (not on the last), Back (not on the first) and Next / Done. Skip and Done hide it for good (`walkthroughSeen`); closing the popover or quitting keeps the current step until next launch, which starts again at Welcome. It appears only once tasks have loaded, creates no tasks, and the list area shrinks by its height so the popover keeps its maximum height. Gear menu → "Show walkthrough" starts it again. Existing users see it once too. Added 2026-12-06 at the user's request.
+- **Tests:** `test_walkthrough_firstLaunch_showsWelcome`, `test_walkthrough_nextAndBack_moveThroughSteps_stopAtTheEnds`, `test_walkthrough_doneOnLastStep_marksSeen_nextLaunchShowsNothing`, `test_walkthrough_skip_marksSeen`, `test_walkthrough_notDismissed_showsAgainNextLaunch`, `test_walkthrough_restart_showsFromWelcome`; Manual: ML-41.
+
 ### BC-A11Y-1 Motion, contrast and VoiceOver
 
 - **Behavior:** rows fade in and out while the rows around them slide (0.2 s) when branches expand or collapse, tasks are added, deleted, hidden, restored or filtered, and when a completed row leaves in Hide mode; with Reduce Motion the list changes without animation. With Increase Contrast the hierarchy guides use the label colour at 50% and the growth line is 2 pt. Every row offers its context-menu commands as VoiceOver actions — Edit, Notes, Due date, Pin/Unpin, Hide, Add subtask, Indent, Outdent, Delete — listing only those enabled in its menu (context-only rows: no Due date, Pin or Hide). Priority and Category stay in the menu and the details bar under the notes box (open with Notes).
