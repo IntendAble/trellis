@@ -77,6 +77,10 @@ because it shares the app's bundle id and would replace the user's real pending 
 
 Pure domain code does the formats: `BackupCodec` (encode, decode with format/version checks, `contents(of:)` with repair), `BackupMerge.adding` (new ids, category merge by name), `MarkdownExporter`, `CSVExporter`. `TaskStore.replaceAll` and `addImported` apply an import as one undo step through `CategoryRepository.apply(categories:tasks:)`, one transaction that undo and redo also use. `DataTransferModel` (app) runs panels and alerts through the `FileDialogs` protocol (`SystemFileDialogs` in the app, a fake in tests) and writes the automatic pre-import backup before a replace. See [ADR 0008](decisions/0008-import-export.md).
 
+## Memory
+
+SwiftUI keeps a closed window's views, and the images and caches they loaded, alive. The Settings scene's content is wrapped in `ReleasedWhenClosed`, which swaps it for an empty placeholder when the window closes (`NSWindow.willCloseNotification`) and builds it again when the window becomes key or visible. Typed category names are still saved: their `onDisappear` commit runs when the content goes. The popover keeps its views so it reopens instantly with its scroll position (FR-APP-5). `Info.plist` sets `LSEnvironment` → `MallocSpaceEfficient=1`, so libmalloc returns freed pages to macOS straight away; it's an undocumented libmalloc switch, harmless if a future macOS ignores it. `malloc_zone_pressure_relief` was measured and returns nothing on current macOS, so it isn't used. Measured on the release build (2026-12-06): launch 19 → 14 MB; popover opened and closed 31–34 → 26 MB.
+
 ## Security boundaries
 
 Trellis is local-only: no network code, no accounts, no telemetry. Data at rest is protected by the macOS user account and FileVault. Logs never contain user content. See [SECURITY.md](SECURITY.md).

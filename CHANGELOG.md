@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Uses less memory: about 14 MB after launch (was 19) and 26 MB after using the popover (was 31–34); closing Settings now releases its memory.
 - Completed tasks: Hide now keeps completed subtasks in view until their whole top-level task is done.
 
 ### Added
