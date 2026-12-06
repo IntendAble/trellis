@@ -77,8 +77,12 @@ struct TrellisApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(store: bootstrap.store, notifications: AppBootstrap.isTestHost ? nil : SystemNotificationCenter(),
-                         dataTransfer: dataTransfer)
+            // Closing Settings releases its views; reopening builds them again (memory).
+            ReleasedWhenClosed {
+                SettingsView(store: bootstrap.store, notifications: AppBootstrap.isTestHost ? nil : SystemNotificationCenter(),
+                             dataTransfer: dataTransfer)
+            }
+            .frame(width: 480, height: 480)
         }
     }
 }

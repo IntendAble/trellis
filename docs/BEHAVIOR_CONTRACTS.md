@@ -344,7 +344,8 @@ Terms:
 
 - **Behavior:** icon in the menu bar; no Dock icon; not in Cmd+Tab; click toggles the popover; clicking outside or pressing Escape (when nothing is being edited) closes it; keyboard focus lands in the popover; Settings opens in front of other apps; state is kept between openings.
 - **Behavior (quit):** "Quit Trellis" (header menu or ⌘Q) waits for any pending save before the app exits.
-- **Tests:** `test_terminate_waitsForPendingWrites`; Manual: ML-1 to ML-8, ML-11.
+- **Behavior (memory):** closing Settings releases its views; reopening shows it as it was (typed category names are saved on close). NFR-10.
+- **Tests:** `test_terminate_waitsForPendingWrites`, `test_releasedWhenClosed_closingRemovesContent_reopeningRebuildsIt`, `test_infoPlist_asksForSpaceEfficientMalloc`; Manual: ML-1 to ML-8, ML-11, ML-42.
 
 ### BC-HELP-1 First-start walkthrough
 

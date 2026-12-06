@@ -94,6 +94,7 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 - **NFR-7** No third-party runtime dependencies.
 - **NFR-8** No data loss: deletes are explicit and confirmed where they remove more than one task; storage repairs and migrations never drop records.
 - **NFR-9** Logs never contain task titles, notes or category names.
+- **NFR-10** Small memory footprint: about 15 MB idle after launch and under 30 MB after using the popover (release build, measured 2026-12-06); closing Settings releases its views.
 - **NFR-10** Swift 6 strict concurrency, zero compiler warnings.
 
 ## Out of scope for the MVP
