@@ -92,7 +92,7 @@ private struct ReadyContent: View {
             if let notice = model.notice {
                 ErrorBanner(message: notice, symbol: "info.circle", tint: .secondary, token: model.noticeToken) { model.notice = nil }
             }
-            if model.isShowingHidden {
+            if model.isShowingHidden, store.loadState == .ready {
                 HiddenTasksView(model: model, maxHeight: areaMaxHeight)
             } else if model.isSearching {
                 SearchResultsView(model: model, maxHeight: areaMaxHeight)
@@ -175,7 +175,7 @@ private struct ReadyContent: View {
                             .help(Text("Show completed tasks until the popover closes"))
                     }
                 }
-                if !model.isShowingHidden, model.hiddenCount > 0 {
+                if !model.isShowingHidden, store.loadState == .ready, model.hiddenCount > 0 {
                     Button("Hidden (\(model.hiddenCount))") { model.showHidden() }
                         .buttonStyle(.borderless)
                         .foregroundStyle(.secondary)

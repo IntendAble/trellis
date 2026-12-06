@@ -38,6 +38,9 @@ extension TaskListModel {
     /// Selects a task and expands its ancestors so its row is visible (a reminder was clicked).
     func reveal(_ id: UUID) {
         guard store.tree.task(id) != nil else { return }
+        // A reminder can be clicked while search or the Hidden area is showing; the list must be on screen.
+        clearSearch()
+        if isShowingHidden { showList() }
         for ancestor in store.tree.ancestors(of: id) {
             setExpanded(ancestor.id, true)
         }

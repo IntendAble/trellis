@@ -25,6 +25,7 @@ struct TrellisApp: App {
                 scheduler = nil
             } else {
                 let scheduler = ReminderScheduler(store: store, center: SystemNotificationCenter(), defaults: store.defaults)
+                scheduler.onMarkDone = { [weak listModel] id in listModel?.completeFromReminder(id) ?? false }
                 scheduler.onOpenTask = { [weak listModel] id in
                     listModel?.reveal(id)
                     StatusItemOpener.open()

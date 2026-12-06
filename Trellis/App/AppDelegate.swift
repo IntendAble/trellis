@@ -61,10 +61,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Waits for every queued write, then continues (BC-APP-1: quitting never drops the last change).
+    /// Queued writes finish first, so a recovery they trigger is over before typed text is committed (a commit
+    /// during recovery would be refused and the text lost).
     func finishPendingWrites(then completion: @escaping @MainActor () -> Void) {
-        listModel?.commitOpenEditors()
         let store = self.store
-        Task { @MainActor in
+        Task { @MainActor [weak self] in
+            await store?.persistenceIdle()
+            self?.listModel?.commitOpenEditors()
             await store?.persistenceIdle()
             completion()
         }

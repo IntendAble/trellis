@@ -61,7 +61,7 @@ final class LaunchAtLoginModel {
         do {
             if enabled { try client.register() } else { try client.unregister() }
         } catch {
-            Self.log.error("Login item change failed: \(error.localizedDescription, privacy: .public)")
+            Self.log.error("Login item change failed: \(String(describing: type(of: error)), privacy: .public)")
             errorMessage = enabled
                 ? String(localized: "Couldn't turn on Open at login. Add Trellis in System Settings → General → Login Items instead.")
                 : String(localized: "Couldn't turn off Open at login. Remove Trellis in System Settings → General → Login Items instead.")

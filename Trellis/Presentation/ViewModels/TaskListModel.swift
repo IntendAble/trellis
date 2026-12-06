@@ -155,6 +155,7 @@ final class TaskListModel {
     /// ⌘N / "New task": a draft at the end of the root list.
     func beginRootDraft() {
         commitOpenEditors()
+        cancelDelete()
         if isShowingHidden { showList() }
         draft = Draft(parentID: nil, text: "")
     }
@@ -163,6 +164,7 @@ final class TaskListModel {
     func beginSubtaskDraft(under id: UUID) {
         guard store.tree.canAddChild(to: id) else { return }
         commitOpenEditors()
+        cancelDelete()
         setExpanded(id, true)
         draft = Draft(parentID: id, text: "")
     }
@@ -351,6 +353,18 @@ final class TaskListModel {
         changeKeepingSelection {
             store.mutateTasks { tree, now in try tree.setCompleted(id, completing, now: now) }
         }
+    }
+
+    /// "Mark done" from a notification: completes the task (never reopens it) with the list's bookkeeping, so the
+    /// selection and an open editor follow a row that leaves the view. False when the store refused the change.
+    func completeFromReminder(_ id: UUID) -> Bool {
+        guard let task = store.tree.task(id) else { return true }
+        guard !task.isCompleted else { return true }
+        var accepted = true
+        changeKeepingSelection {
+            accepted = store.mutateTasks { tree, now in try tree.setCompleted(id, true, now: now) }
+        }
+        return accepted
     }
 
     /// The just-completed row leaves now (Hide mode); the selection moves on if it was on it.

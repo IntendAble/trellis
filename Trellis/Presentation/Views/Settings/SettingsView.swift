@@ -13,8 +13,10 @@ struct SettingsView: View {
             GeneralSettingsView(defaults: store?.defaults ?? .standard, loginItem: loginItem)
                 .tabItem { Label("General", systemImage: "gearshape") }
             Group {
-                if let store {
+                if let store, store.loadState == .ready {
                     CategoriesSettingsView(model: CategoriesSettingsModel(store: store))
+                } else if let store, store.loadState == .loading {
+                    ProgressView()
                 } else {
                     Text("Categories are unavailable while your task data can't be opened.")
                         .padding()

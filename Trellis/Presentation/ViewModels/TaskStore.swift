@@ -68,6 +68,8 @@ final class TaskStore {
     private func performLoad() async {
         do {
             try await reloadFromStorage(seedIfNeeded: true)
+            // Nothing before this point may be undone into: it would be computed against empty state.
+            history.clear()
             loadState = .ready
         } catch {
             logger.error("Loading failed: \(String(describing: type(of: error)), privacy: .public)")
@@ -78,37 +80,42 @@ final class TaskStore {
     // MARK: - Changes
 
     /// Runs `edit` on a copy of the tree. A thrown domain error is reported and nothing changes.
-    func mutateTasks(_ edit: (inout TaskTree, Date) throws -> Void) {
-        guard acceptsChanges() else { return }
+    /// Returns false when the store refuses changes (loading, recovering, or the data couldn't be read).
+    @discardableResult
+    func mutateTasks(_ edit: (inout TaskTree, Date) throws -> Void) -> Bool {
+        guard acceptsChanges() else { return false }
         var newTree = tree
         do {
             try edit(&newTree, now())
         } catch {
             lastError = Self.message(for: error)
-            return
+            return true
         }
         let changes = TaskChangeSet.between(tree, newTree)
-        guard !changes.isEmpty else { return }
+        guard !changes.isEmpty else { return true }
         history.record(snapshot)
         tree = newTree
         enqueueWrite { [taskRepository] in try await taskRepository.apply(changes) }
+        return true
     }
 
-    /// Runs `edit` on a copy of the category catalog.
-    func mutateCategories(_ edit: (inout CategoryCatalog, Date) throws -> Void) {
-        guard acceptsChanges() else { return }
+    /// Runs `edit` on a copy of the category catalog. Returns false when the store refuses changes.
+    @discardableResult
+    func mutateCategories(_ edit: (inout CategoryCatalog, Date) throws -> Void) -> Bool {
+        guard acceptsChanges() else { return false }
         var newCatalog = catalog
         do {
             try edit(&newCatalog, now())
         } catch {
             lastError = Self.message(for: error)
-            return
+            return true
         }
         let changes = CategoryChangeSet.between(catalog.ordered, newCatalog.ordered)
-        guard !changes.isEmpty else { return }
+        guard !changes.isEmpty else { return true }
         history.record(snapshot)
         catalog = newCatalog
         enqueueWrite { [categoryRepository] in try await categoryRepository.apply(changes) }
+        return true
     }
 
     /// Deletes a category and uncategorizes its tasks in one write.
@@ -152,11 +159,24 @@ final class TaskStore {
 
     // MARK: - Private
 
-    /// Changes are refused while recovering, because they would be computed against state about to be replaced.
+    /// Changes are refused until the data has loaded, while recovering, and after a failed read: they would be
+    /// computed against state that isn't what storage holds (an undo into the empty pre-load state would delete
+    /// everything).
     private func acceptsChanges() -> Bool {
-        guard isRecovering else { return true }
-        lastError = String(localized: "Trellis is reloading your tasks. Try again in a moment.")
-        return false
+        if isRecovering {
+            lastError = String(localized: "Trellis is reloading your tasks. Try again in a moment.")
+            return false
+        }
+        switch loadState {
+        case .ready:
+            return true
+        case .loading:
+            lastError = String(localized: "Trellis is still loading your tasks. Try again in a moment.")
+            return false
+        case .failed:
+            lastError = String(localized: "Trellis couldn't read your task data, so changes are turned off. Quit and reopen Trellis.")
+            return false
+        }
     }
 
     private var snapshot: StoreSnapshot {

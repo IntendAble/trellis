@@ -30,6 +30,9 @@ final class ReminderScheduler {
 
     /// Opens the popover on a task (notification clicked).
     var onOpenTask: ((UUID) -> Void)?
+    /// Completes a task for "Mark done" through the list model, so its selection and editors follow. Returns false
+    /// when the store refused the change. Nil: complete through the store directly.
+    var onMarkDone: ((UUID) -> Bool)?
 
     init(store: TaskStore, center: any NotificationCenterClient, defaults: UserDefaults,
          calendar: @escaping () -> Calendar = { .autoupdatingCurrent }, now: @escaping () -> Date = Date.init) {
@@ -176,8 +179,13 @@ final class ReminderScheduler {
             onOpenTask?(taskID)
             return false
         case .markDone:
-            if !task.isCompleted {
-                store.mutateTasks { tree, now in try tree.setCompleted(taskID, true, now: now) }
+            guard !task.isCompleted else { return true }
+            let accepted = onMarkDone?(taskID)
+                ?? store.mutateTasks { tree, now in try tree.setCompleted(taskID, true, now: now) }
+            if !accepted {
+                // The store is reloading after a failed write: keep the action for the next reconcile.
+                queuedActions.append((action, taskID))
+                return false
             }
             return true
         case .snooze:
