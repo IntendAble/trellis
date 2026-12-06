@@ -13,15 +13,35 @@ final class TaskTreeAttributesTests: XCTestCase {
         XCTAssertEqual(tree.task(a)?.updatedAt, t0)
     }
 
-    func test_parentAndChild_canHaveDifferentCategories() throws {
+    func test_setCategory_appliesToEverySubtask_includingHiddenAndCompleted() throws {
+        var tree = TaskTree(tasks: [])
+        let work = UUID(), personal = UUID()
+        let p = try tree.add("P")
+        let c = try tree.add("C", under: p, category: personal)
+        let g = try tree.add("G", under: c)
+        let h = try tree.add("H", under: p)
+        let other = try tree.add("Other")
+        try tree.setHidden(h, true, now: t0)
+        try tree.setCompleted(g, true, now: t0)
+        try tree.setCategory(p, work, now: t1)
+        XCTAssertTrue([p, c, g, h].allSatisfy { tree.task($0)?.categoryID == work })
+        XCTAssertNil(tree.task(other)?.categoryID)
+        XCTAssertEqual(tree.task(g)?.updatedAt, t1)
+        XCTAssertEqual(tree.task(other)?.updatedAt, t0)
+        try tree.setCategory(p, nil, now: t2)
+        XCTAssertTrue([p, c, g, h].allSatisfy { tree.task($0)?.categoryID == nil }, "No category clears subtasks too")
+    }
+
+    func test_setCategory_onSubtask_leavesParentAndUnchangedTasksAlone() throws {
         var tree = TaskTree(tasks: [])
         let work = UUID(), personal = UUID()
         let p = try tree.add("P", category: work)
-        let c = try tree.add("C", under: p)
-        XCTAssertNil(tree.task(c)?.categoryID)
+        let c = try tree.add("C", under: p, category: work)
+        let g = try tree.add("G", under: c, category: personal)
         try tree.setCategory(c, personal, now: t1)
         XCTAssertEqual(tree.task(p)?.categoryID, work)
         XCTAssertEqual(tree.task(c)?.categoryID, personal)
+        XCTAssertEqual(tree.task(g)?.updatedAt, t0, "a subtask that already has the category isn't touched")
     }
 
     func test_clearCategory_unassignsAllIncludingHiddenAndCompleted() throws {

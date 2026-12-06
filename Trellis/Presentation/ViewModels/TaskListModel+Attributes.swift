@@ -18,9 +18,9 @@ extension TaskListModel {
         changeKeepingSelection { store.mutateTasks { tree, now in try tree.setPriority(id, priority, now: now) } }
     }
 
-    /// Assigns a category to this task only; subtasks keep their own.
+    /// Assigns a category to the task and every subtask under it, as one undo step.
     func setCategory(_ id: UUID, _ categoryID: UUID?) {
-        guard let task = store.tree.task(id), task.categoryID != categoryID, !isContextOnly(id) else { return }
+        guard store.tree.categoryDiffers(in: id, from: categoryID), !isContextOnly(id) else { return }
         changeKeepingSelection { store.mutateTasks { tree, now in try tree.setCategory(id, categoryID, now: now) } }
     }
 }

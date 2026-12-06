@@ -5,9 +5,19 @@ extension TaskTree {
         try update(id, now: now) { $0.priority = priority }
     }
 
-    /// Assigns a category to this task only; subtasks never inherit it.
+    /// Assigns a category (or none) to the task and every subtask under it, hidden and completed included.
+    /// Tasks that already have it are left untouched.
     public mutating func setCategory(_ id: UUID, _ categoryID: UUID?, now: Date) throws {
-        try update(id, now: now) { $0.categoryID = categoryID }
+        guard let task = task(id) else { throw TaskTreeError.notFound(id) }
+        for item in [task] + descendants(of: id) where item.categoryID != categoryID {
+            try update(item.id, now: now) { $0.categoryID = categoryID }
+        }
+    }
+
+    /// True when the task or a subtask under it has a category other than `categoryID`.
+    public func categoryDiffers(in id: UUID, from categoryID: UUID?) -> Bool {
+        guard let task = task(id) else { return false }
+        return ([task] + descendants(of: id)).contains { $0.categoryID != categoryID }
     }
 
     /// Unassigns `categoryID` from every task (hidden and completed included). Returns the affected ids.

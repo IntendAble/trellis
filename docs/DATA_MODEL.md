@@ -13,7 +13,7 @@
 | `isCompleted` | `Bool` | `false` | independent of parent and children |
 | `completedAt` | `Date?` | `nil` | set when completed, cleared when reopened |
 | `priority` | `TaskPriority` | `.none` | `none, low, medium, high, urgent` (raw 0–4) |
-| `categoryID` | `UUID?` | `nil` | existing category or `nil`; never inherited |
+| `categoryID` | `UUID?` | `nil` | existing category or `nil`; setting it on a task also sets it on every descendant; a new subtask copies its parent's value at creation |
 | `sortIndex` | `Int` | position | contiguous `0..<n` among siblings |
 | `pinnedAt` | `Date?` | `nil` | non-nil = pinned; orders the pinned section |
 | `hiddenAt` | `Date?` | `nil` | non-nil = hidden by itself (not via an ancestor) |

@@ -93,7 +93,7 @@ final class TaskListFilterTests: XCTestCase {
         model.finishDraft()
         let tasks = fixture.store.tree.allTasks
         XCTAssertEqual(tasks.first { $0.title == "Root" }?.categoryID, work.id)
-        XCTAssertNil(tasks.first { $0.title == "Sub" }?.categoryID, "category at creation applies to root tasks")
+        XCTAssertNil(tasks.first { $0.title == "Sub" }?.categoryID, "a subtask takes its parent's category, not the filter's")
         model.setCategoryFilter(.uncategorized)
         model.beginRootDraft()
         model.updateDraft("Plain")
