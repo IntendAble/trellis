@@ -6,29 +6,34 @@
 
 Trellis is a lightweight, native macOS task manager that lives in the menu bar. Click the icon, a compact popover opens, and your tasks are there — nested up to four levels deep, organized by category and priority, without a main window or a Dock icon getting in the way. Everything stays on your Mac.
 
-> **Status: Pre-alpha — under active development.** The core task list works; organizing features are still being built. The table shows what already works and what is planned for the first release.
+> **Status: 0.1.0 release candidate.** Every feature planned for the first release is built and covered by automated tests; the manual test pass ([docs/TESTING.md](docs/TESTING.md)) is in progress. Source-only: build it yourself (below).
 
 ## Screenshots
 
-Coming with the first UI milestone.
+| | |
+|---|---|
+| ![The popover with pinned tasks and a nested list](docs/images/popover-light.png) | ![Search results with the path to each task](docs/images/search-dark.png) |
+| ![Due dates in the list, dark appearance](docs/images/due-dates-dark.png) | ![Settings, General tab](docs/images/settings-general.png) |
+
+Rendered from the app's own views by `WindowCaptureTests` (sample data).
 
 ## Features
 
 | Feature | Status |
 |---|---|
-| Menu bar popover, no Dock icon | Implemented |
-| Tasks with nested subtasks (up to 4 levels), drag and drop | Implemented |
-| Independent completion with parent progress | Implemented |
-| Categories (name, icon, color, order) | Implemented (filtering by category arrives with search and filters) |
-| Five priority levels | Implemented (sorting by priority arrives with search and filters) |
-| Due dates (date, or date and time) with a menu bar due count | Implemented (sorting and filtering by date arrive with search and filters) |
+| Menu bar popover, no Dock icon, optional menu bar count | Implemented |
+| Tasks with nested subtasks (up to 4 levels), drag and drop, indent and outdent | Implemented |
+| Independent completion with progress on parents; completed tasks shown in place or hidden | Implemented |
+| Notes on any task | Implemented |
+| Categories (name, icon, colour, order) and five priority levels | Implemented |
+| Due dates (a day, or a day and time) | Implemented |
 | Local reminders (up to 3 per task, sound, Mark done / Snooze actions) | Implemented |
-| Pinned tasks section | Done |
-| Hidden tasks area | Done |
-| Search, filtering and sorting | Done |
+| Pinned tasks section and Hidden tasks area | Implemented |
+| Search, filtering (category, priority, completion, due) and sorting | Implemented |
 | Undo and redo | Implemented |
-| Keyboard shortcuts (reference in Settings → Shortcuts) | Done |
-| Settings: appearance, completed tasks, open at login, default sort, category colour, menu bar count, categories, notifications, shortcuts, about | Done |
+| Keyboard control (reference in Settings → Shortcuts) | Implemented |
+| Settings: appearance, open at login, completed tasks, default sort, category colour, menu bar count, categories, notifications | Implemented |
+| Reduce Motion, Increase Contrast and VoiceOver support | Implemented |
 
 The full scope and what comes later live in [docs/ROADMAP.md](docs/ROADMAP.md).
 

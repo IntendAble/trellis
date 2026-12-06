@@ -2,7 +2,7 @@
 
 **This document is the source of truth for how Trellis behaves.** Code, tests and other documents follow it. Changing a contract requires a note in the pull request explaining why.
 
-Each contract lists preconditions, expected behavior, edge cases, failure behavior, persistence expectations, and the automated tests that pin it. Test names refer to XCTest methods in `TrellisDomainTests`, `TrellisPersistenceTests` or `TrellisTests`. "Manual: ML-n" refers to the checklist in [TESTING.md](TESTING.md). "UI plan" marks behavior whose tests arrive with the UI milestones (M4+).
+Each contract lists preconditions, expected behavior, edge cases, failure behavior, persistence expectations, and the automated tests that pin it. Test names refer to XCTest methods in `TrellisDomainTests`, `TrellisPersistenceTests` or `TrellisTests`. "Manual: ML-n" refers to the checklist in [TESTING.md](TESTING.md).
 
 Terms:
 
