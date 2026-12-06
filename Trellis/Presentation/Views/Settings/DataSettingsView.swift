@@ -12,7 +12,7 @@ struct DataSettingsView: View {
                     model?.export(.backup)
                 }
                 row("Import backup…", detail: "You choose whether to replace your tasks or add to them.") {
-                    model?.importBackup()
+                    Task { await model?.importBackup() }
                 }
             } header: {
                 Text("Back up and restore")

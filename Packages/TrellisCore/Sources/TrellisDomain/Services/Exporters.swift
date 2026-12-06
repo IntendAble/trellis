@@ -27,9 +27,9 @@ public enum MarkdownExporter {
         var lines = ["# Trellis — \(dayFormat.string(from: now))", ""]
         walk(tree) { task, level in
             let indent = String(repeating: "  ", count: level - 1)
-            var parts = [task.title]
+            var parts = [escaped(task.title)]
             if let mark = mark(for: task.priority) { parts.append(mark) }
-            if let category = task.categoryID.flatMap(catalog.category) { parts.append(category.name) }
+            if let category = task.categoryID.flatMap(catalog.category) { parts.append(escaped(category.name)) }
             switch task.due {
             case .moment(let date)?:
                 parts.append("due \(momentFormat.string(from: date))")
@@ -45,13 +45,24 @@ public enum MarkdownExporter {
             if task.isHidden { parts.append("hidden") }
             lines.append("\(indent)- [\(task.isCompleted ? "x" : " ")] \(parts.joined(separator: " · "))")
             if !task.notes.isEmpty {
-                for line in task.notes.components(separatedBy: .newlines) {
+                // Character-wise: "\r\n" is one line end, not two.
+                for line in task.notes.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
                     lines.append("\(indent)  > \(line)")
                 }
             }
         }
         if lines.last == "" { lines.removeLast() }
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// Inline Markdown in titles and names is shown literally.
+    static func escaped(_ text: String) -> String {
+        var result = ""
+        for character in text {
+            if "\\`*_[]<>".contains(character) { result.append("\\") }
+            result.append(character)
+        }
+        return result
     }
 
     static func mark(for priority: TaskPriority) -> String? {
@@ -73,15 +84,15 @@ public enum CSVExporter {
         var rows = [header]
         walk(tree) { task, level in
             let fields: [String] = [
-                task.title,
-                tree.breadcrumb(for: task.id).joined(separator: " › "),
+                neutralized(task.title),
+                neutralized(tree.breadcrumb(for: task.id).joined(separator: " › ")),
                 String(level),
                 task.isCompleted ? "yes" : "no",
                 task.completedAt.map(timestamp) ?? "",
                 name(for: task.priority),
-                task.categoryID.flatMap(catalog.category)?.name ?? "",
+                neutralized(task.categoryID.flatMap(catalog.category)?.name ?? ""),
                 due(task.due),
-                task.notes,
+                neutralized(task.notes),
                 task.isPinned ? "yes" : "no",
                 task.isHidden ? "yes" : "no",
                 timestamp(task.createdAt),
@@ -89,7 +100,14 @@ public enum CSVExporter {
             ]
             rows.append(fields.map(quoted).joined(separator: ","))
         }
-        return rows.joined(separator: "\r\n") + "\r\n"
+        // A byte order mark so Excel reads UTF-8 (accents, emoji) instead of the legacy code page.
+        return "\u{FEFF}" + rows.joined(separator: "\r\n") + "\r\n"
+    }
+
+    /// Spreadsheets run text starting with = + - @ (or tab/CR) as a formula; a leading ' keeps it text.
+    private static func neutralized(_ field: String) -> String {
+        guard let first = field.first, "=+-@\t\r".contains(first) else { return field }
+        return "'" + field
     }
 
     private static func quoted(_ field: String) -> String {

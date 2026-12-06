@@ -25,6 +25,14 @@ struct MenuBarContent: View {
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
+    /// Panels and alerts open after the menu and the popover have closed, so they never sit under the popover.
+    private static func closePopover(then action: @escaping @MainActor () -> Void) {
+        DispatchQueue.main.async {
+            NSApp.keyWindow?.close()
+            DispatchQueue.main.async { action() }
+        }
+    }
+
     private var header: some View {
         HStack(spacing: Tokens.space2) {
             Image("MenuBarIcon")
@@ -41,11 +49,11 @@ struct MenuBarContent: View {
             Menu {
                 if let dataTransfer, dataTransfer.isAvailable {
                     Menu("Export") {
-                        Button("Backup…") { dataTransfer.export(.backup) }
-                        Button("Markdown…") { dataTransfer.export(.markdown) }
-                        Button("CSV…") { dataTransfer.export(.csv) }
+                        Button("Backup…") { Self.closePopover { dataTransfer.export(.backup) } }
+                        Button("Markdown…") { Self.closePopover { dataTransfer.export(.markdown) } }
+                        Button("CSV…") { Self.closePopover { dataTransfer.export(.csv) } }
                     }
-                    Button("Import backup…") { dataTransfer.importBackup() }
+                    Button("Import backup…") { Self.closePopover { Task { await dataTransfer.importBackup() } } }
                     Divider()
                 }
                 SettingsLink { Text("Settings…") }

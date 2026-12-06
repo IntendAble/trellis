@@ -10,7 +10,10 @@ final class BackupTests: XCTestCase {
         let child = TaskItem(parentID: root.id, title: "Copy", isCompleted: true, completedAt: t1, priority: .low,
                              sortIndex: 0, hiddenAt: t2, due: .day(year: 2026, month: 12, day: 5), createdAt: t0, updatedAt: t2)
         let other = TaskItem(title: "Other", priority: .medium, categoryID: garden.id, sortIndex: 1, createdAt: t1, updatedAt: t1)
-        return BackupDocument(appVersion: "0.2.0", exportedAt: t2, tasks: [root, child, other], categories: [work, garden])
+        let high = TaskItem(parentID: root.id, title: "High", priority: .high, sortIndex: 1, createdAt: t0, updatedAt: t0)
+        let plain = TaskItem(parentID: root.id, title: "Plain", sortIndex: 2, createdAt: t0, updatedAt: t0)
+        return BackupDocument(appVersion: "0.2.0", exportedAt: t2, tasks: [root, child, other, high, plain],
+                              categories: [work, garden])
     }
 
     private func json(_ data: Data) throws -> [String: Any] {
@@ -116,5 +119,56 @@ final class BackupTests: XCTestCase {
         let doc = try sampleDocument()
         XCTAssertFalse(BackupMerge.overlaps(doc, tree: TaskTree(tasks: [])))
         XCTAssertTrue(BackupMerge.overlaps(doc, tree: TaskTree(tasks: [doc.tasks[2]])))
+    }
+
+    // MARK: Review fixes
+
+    func test_adding_extremeOrNegativeSortIndexes_rootsFollowCurrentInBackupOrder() throws {
+        var current = TaskTree(tasks: [])
+        try current.add("Existing")
+        let tasks = [
+            TaskItem(title: "Huge", sortIndex: Int.max, createdAt: t0, updatedAt: t0),
+            TaskItem(title: "Negative", sortIndex: -5, createdAt: t0, updatedAt: t0),
+        ]
+        let doc = BackupDocument(appVersion: "0.2.0", exportedAt: t2, tasks: tasks, categories: [])
+        let merged = BackupMerge.adding(doc, to: current, catalog: CategoryCatalog(categories: []), now: t2)
+        XCTAssertEqual(merged.tree.children(of: nil).map(\.title), ["Existing", "Negative", "Huge"])
+    }
+
+    func test_adding_taskWhoseParentIsNotInBackup_goesAfterImportedRoots() throws {
+        let tasks = [
+            TaskItem(parentID: UUID(), title: "Stray", sortIndex: 0, createdAt: t0, updatedAt: t0),
+            TaskItem(title: "Root A", sortIndex: 0, createdAt: t0, updatedAt: t0),
+            TaskItem(title: "Root B", sortIndex: 1, createdAt: t0, updatedAt: t0),
+        ]
+        let doc = BackupDocument(appVersion: "0.2.0", exportedAt: t2, tasks: tasks, categories: [])
+        let merged = BackupMerge.adding(doc, to: TaskTree(tasks: []), catalog: CategoryCatalog(categories: []), now: t2)
+        XCTAssertEqual(merged.tree.children(of: nil).map(\.title), ["Root A", "Root B", "Stray"])
+    }
+
+    func test_decode_normalizesNames_mergesClashingCategories_namesUntitledTasks() throws {
+        let work = Category(name: "Work", symbolName: "briefcase", color: .indigo, sortIndex: 0, createdAt: t0, updatedAt: t0)
+        let clash = Category(name: "  work ", symbolName: "star", color: .red, sortIndex: 1, createdAt: t0, updatedAt: t0)
+        let blank = Category(name: "   ", symbolName: "tag", color: .gray, sortIndex: 2, createdAt: t0, updatedAt: t0)
+        let tasks = [
+            TaskItem(title: "  Spaced   title ", categoryID: clash.id, createdAt: t0, updatedAt: t0),
+            TaskItem(title: "   ", sortIndex: 1, createdAt: t0, updatedAt: t0),
+        ]
+        let data = try BackupCodec.encode(BackupDocument(appVersion: "0.2.0", exportedAt: t2, tasks: tasks,
+                                                         categories: [work, clash, blank]))
+        let doc = try BackupCodec.decode(data)
+        XCTAssertEqual(doc.categories.map(\.name), ["Work", "Category"])
+        XCTAssertEqual(doc.tasks.map(\.title), ["Spaced title", "Untitled task"])
+        XCTAssertEqual(doc.tasks[0].categoryID, work.id)
+    }
+
+    func test_adding_matchesCategoryNamesLikeTheCatalog() throws {
+        let existing = Category(name: "Straße", symbolName: "car", color: .blue, createdAt: t0, updatedAt: t0)
+        let imported = Category(name: "STRASSE", symbolName: "car", color: .red, createdAt: t0, updatedAt: t0)
+        let doc = BackupDocument(appVersion: "0.2.0", exportedAt: t2, tasks: [], categories: [imported])
+        let merged = BackupMerge.adding(doc, to: TaskTree(tasks: []), catalog: CategoryCatalog(categories: [existing]), now: t2)
+        XCTAssertEqual(merged.catalog.ordered.count,
+                       "Straße".compare("STRASSE", options: .caseInsensitive) == .orderedSame ? 1 : 2,
+                       "follows the catalog's own case-insensitive rule")
     }
 }

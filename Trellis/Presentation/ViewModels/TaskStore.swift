@@ -37,6 +37,8 @@ final class TaskStore {
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     /// True while state is being reloaded after a failed write; changes are refused meanwhile.
     @ObservationIgnored private var isRecovering = false
+    /// Counts failed writes, so a caller that awaited `persistenceIdle()` can tell whether its change was saved.
+    @ObservationIgnored private(set) var writeFailures = 0
 
     var canUndo: Bool { history.canUndo }
     var canRedo: Bool { history.canRedo }
@@ -237,6 +239,7 @@ final class TaskStore {
 
     private func recoverFromWriteFailure(_ error: any Error) async {
         writeGeneration += 1
+        writeFailures += 1
         isRecovering = true
         history.clear()
         logger.error("Write failed, reloading: \(String(describing: type(of: error)), privacy: .public)")

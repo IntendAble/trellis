@@ -58,7 +58,8 @@ final class ExporterTests: XCTestCase {
     func test_csv_headerAndRowsInTreeOrder() throws {
         let (tree, catalog) = try sample()
         let text = CSVExporter.render(tree: tree, catalog: catalog)
-        let lines = text.components(separatedBy: "\r\n")
+        XCTAssertTrue(text.hasPrefix("\u{FEFF}"), "BOM so Excel reads UTF-8")
+        let lines = String(text.dropFirst()).components(separatedBy: "\r\n")
         XCTAssertEqual(lines.first, "Title,Path,Level,Completed,Completed at,Priority,Category,Due,Notes,Pinned,Hidden,Created,Updated")
         XCTAssertEqual(CSVExporter.header, lines.first)
         XCTAssertTrue(lines[1].hasPrefix("Launch website,,1,no,,urgent,Work,2026-12-08T17:00:00Z,,yes,no,"))
@@ -74,5 +75,29 @@ final class ExporterTests: XCTestCase {
         try tree.setNotes(id, "a,b", now: t0)
         let text = CSVExporter.render(tree: tree, catalog: CategoryCatalog(categories: []))
         XCTAssertTrue(text.contains("\"Say \"\"hi\"\", then go\",,1,no,,none,,,\"a,b\",no,no,"))
+    }
+
+    func test_csv_neutralizesSpreadsheetFormulas() throws {
+        var tree = TaskTree(tasks: [])
+        let id = try tree.add("=HYPERLINK(\"x\")")
+        try tree.setNotes(id, "+1", now: t0)
+        try tree.add("@sum")
+        try tree.add("-5 degrees")
+        let text = CSVExporter.render(tree: tree, catalog: CategoryCatalog(categories: []))
+        XCTAssertTrue(text.contains("\"'=HYPERLINK(\"\"x\"\")\""))
+        XCTAssertTrue(text.contains(",'+1,"))
+        XCTAssertTrue(text.contains("\r\n'@sum,"))
+        XCTAssertTrue(text.contains("\r\n'-5 degrees,"))
+    }
+
+    func test_markdown_windowsLineEndsAndInlineMarkup() throws {
+        var tree = TaskTree(tasks: [])
+        let id = try tree.add("Fix *all* the [links]_now_")
+        try tree.setNotes(id, "one\r\ntwo", now: t0)
+        let text = MarkdownExporter.render(tree: tree, catalog: CategoryCatalog(categories: []), now: now,
+                                           calendar: calendar, locale: locale)
+        XCTAssertTrue(text.contains("- [ ] Fix \\*all\\* the \\[links\\]\\_now\\_\n"))
+        XCTAssertTrue(text.contains("  > one\n  > two\n"))
+        XCTAssertFalse(text.contains("  > \n"))
     }
 }

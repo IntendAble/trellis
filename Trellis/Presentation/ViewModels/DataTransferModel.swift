@@ -8,9 +8,9 @@ private let logger = Logger(subsystem: "app.trellis", category: "DataTransfer")
 enum ExportKind: CaseIterable, Sendable {
     case backup, markdown, csv
 
-    /// "Trellis 2026-12-06.trellis-backup.json", ".md", ".csv".
+    /// "Trellis 2026-12-06.trellis-backup.json", ".md", ".csv" — Gregorian whatever the user's calendar, in its time zone.
     func fileName(date: Date, calendar: Calendar) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        let parts = calendar.gregorianInSameZone.dateComponents([.year, .month, .day], from: date)
         let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
         return "Trellis \(day).\(fileExtension)"
     }
@@ -21,6 +21,15 @@ enum ExportKind: CaseIterable, Sendable {
         case .markdown: "md"
         case .csv: "csv"
         }
+    }
+}
+
+extension Calendar {
+    /// File names and stamps are always Gregorian (yyyy-MM-dd), in this calendar's time zone.
+    var gregorianInSameZone: Calendar {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = timeZone
+        return gregorian
     }
 }
 
@@ -59,9 +68,12 @@ final class DataTransferModel {
     @ObservationIgnored private let appVersion: String
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let locale: Locale
+    /// Larger files are refused before reading (a real backup of thousands of tasks is a few MB).
+    @ObservationIgnored private let maxFileSize: Int
 
     init(store: TaskStore, dialogs: FileDialogs, backupsDirectory: URL, appVersion: String,
-         calendar: Calendar = .autoupdatingCurrent, locale: Locale = .autoupdatingCurrent) {
+         calendar: Calendar = .autoupdatingCurrent, locale: Locale = .autoupdatingCurrent, maxFileSize: Int = 200_000_000) {
+        self.maxFileSize = maxFileSize
         self.store = store
         self.dialogs = dialogs
         self.backupsDirectory = backupsDirectory
@@ -110,48 +122,85 @@ final class DataTransferModel {
     // MARK: - Import
 
     /// Open a backup, show what's in it, then replace or add as the user chooses. Nothing changes on Cancel or on any
-    /// error; Replace first saves the current data as an automatic backup.
-    func importBackup() {
+    /// error; Replace first saves the current data as an automatic backup. Reading, checking and merging run off the
+    /// main thread; the result is reported only after it has been saved.
+    func importBackup() async {
         guard isAvailable else { return dialogs.showError(Self.notReady) }
         guard let url = dialogs.openURL() else { return }
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        guard size <= maxFileSize else {
+            return dialogs.showError(String(localized: "This file is too large to be a Trellis backup."))
+        }
+        let read = await Task.detached(priority: .userInitiated) { () -> Result<BackupDocument, BackupError> in
+            guard let data = try? Data(contentsOf: url) else { return .failure(.unreadable) }
+            do { return .success(try BackupCodec.decode(data)) } catch let error as BackupError {
+                return .failure(error)
+            } catch {
+                return .failure(.unreadable)
+            }
+        }.value
         let document: BackupDocument
-        do {
-            document = try BackupCodec.decode(Data(contentsOf: url))
-        } catch BackupError.newerVersion {
+        switch read {
+        case .success(let decoded):
+            document = decoded
+        case .failure(.newerVersion):
             return dialogs.showError(String(localized: "This backup was made by a newer Trellis. Update Trellis to import it."))
-        } catch {
+        case .failure:
             return dialogs.showError(String(localized: "This file isn't a Trellis backup Trellis can read."))
         }
         let summary = ImportSummary(taskCount: document.tasks.count, categoryCount: document.categories.count,
                                     exportedAt: document.exportedAt,
                                     overlaps: BackupMerge.overlaps(document, tree: store.tree))
-        switch dialogs.askImportChoice(summary) {
-        case .cancel:
-            return
-        case .add:
-            guard store.addImported(document) else { return dialogs.showError(store.lastError ?? Self.notReady) }
-            logger.info("Imported (add) \(document.tasks.count, privacy: .public) task(s)")
-        case .replace:
-            let saved: URL
+        let choice = dialogs.askImportChoice(summary)
+        guard choice != .cancel else { return }
+
+        var savedBackup: URL?
+        if choice == .replace {
             do {
-                saved = try saveAutomaticBackup()
+                savedBackup = try saveAutomaticBackup()
             } catch {
                 return dialogs.showError(String(localized:
                     "Couldn't save a backup of your current tasks, so nothing was imported. \(error.localizedDescription)"))
             }
-            let contents = BackupCodec.contents(of: document)
-            guard store.replaceAll(tree: contents.tree, catalog: contents.catalog) else {
-                return dialogs.showError(store.lastError ?? Self.notReady)
+        }
+        // Build the new contents off the main thread (repair and merge are linear but can be large).
+        let base = (tree: store.tree, catalog: store.catalog)
+        let now = store.currentDate()
+        let target = await Task.detached(priority: .userInitiated) { () -> (tree: TaskTree, catalog: CategoryCatalog) in
+            if choice == .replace {
+                let contents = BackupCodec.contents(of: document)
+                return (contents.tree, contents.catalog)
             }
-            logger.info("Imported (replace) \(document.tasks.count, privacy: .public) task(s)")
+            return BackupMerge.adding(document, to: base.tree, catalog: base.catalog, now: now)
+        }.value
+        // Add is computed against the data as it was; if anything changed meanwhile, merge again on the current data.
+        let accepted: Bool
+        if choice == .add, store.tree != base.tree || store.catalog != base.catalog {
+            accepted = store.addImported(document)
+        } else {
+            accepted = store.replaceAll(tree: target.tree, catalog: target.catalog)
+        }
+        guard accepted else { return dialogs.showError(store.lastError ?? Self.notReady) }
+
+        let failuresBefore = store.writeFailures
+        await store.persistenceIdle()
+        guard store.writeFailures == failuresBefore else {
+            return dialogs.showError(String(localized:
+                "Couldn't save the imported tasks. Trellis reloaded your saved tasks; nothing was imported."))
+        }
+        logger.info("Imported \(document.tasks.count, privacy: .public) task(s)")
+        let undo = String(localized: "To undo the import, press ⌘Z in the Trellis popover.")
+        if let savedBackup {
             dialogs.showInfo(String(localized:
-                "Your previous tasks were saved as \u{201C}\(saved.lastPathComponent)\u{201D} in the Backups folder. ⌘Z undoes the import."))
+                "Your previous tasks were saved as \u{201C}\(savedBackup.lastPathComponent)\u{201D} in the Backups folder.") + " " + undo)
+        } else {
+            dialogs.showInfo(String(localized: "Added \(document.tasks.count) tasks.") + " " + undo)
         }
     }
 
     private func saveAutomaticBackup() throws -> URL {
         let now = store.currentDate()
-        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
+        let parts = calendar.gregorianInSameZone.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
         let stamp = String(format: "%04d-%02d-%02d %02d.%02d.%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0,
                            parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0)
         try FileManager.default.createDirectory(at: backupsDirectory, withIntermediateDirectories: true)

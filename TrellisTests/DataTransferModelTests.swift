@@ -18,11 +18,12 @@ final class DataTransferModelTests: XCTestCase {
 
     private var backupsDirectory: URL { directory.appendingPathComponent("Backups") }
 
-    private func makeModel(_ fixture: StoreFixture, _ dialogs: FakeFileDialogs, backups: URL? = nil) -> DataTransferModel {
-        var calendar = Calendar(identifier: .gregorian)
+    private func makeModel(_ fixture: StoreFixture, _ dialogs: FakeFileDialogs, backups: URL? = nil,
+                           calendar: Calendar.Identifier = .gregorian, maxFileSize: Int = 200_000_000) -> DataTransferModel {
+        var calendar = Calendar(identifier: calendar)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         return DataTransferModel(store: fixture.store, dialogs: dialogs, backupsDirectory: backups ?? backupsDirectory,
-                                 appVersion: "0.2.0", calendar: calendar)
+                                 appVersion: "0.2.0", calendar: calendar, maxFileSize: maxFileSize)
     }
 
     /// Writes a backup file of `titles` (category "Garden") and returns its URL.
@@ -66,7 +67,9 @@ final class DataTransferModelTests: XCTestCase {
         model.export(.csv)
         XCTAssertEqual(dialogs.suggestedNames, ["Trellis 2027-01-15.md", "Trellis 2027-01-15.csv"])
         XCTAssertTrue(try String(contentsOf: directory.appendingPathComponent("out.md"), encoding: .utf8).contains("- [ ] Water plants"))
-        XCTAssertTrue(try String(contentsOf: directory.appendingPathComponent("out.csv"), encoding: .utf8).hasPrefix(CSVExporter.header))
+        let csv = try Data(contentsOf: directory.appendingPathComponent("out.csv"))
+        XCTAssertEqual(Array(csv.prefix(3)), [0xEF, 0xBB, 0xBF], "UTF-8 byte order mark for Excel")
+        XCTAssertTrue(String(decoding: csv.dropFirst(3), as: UTF8.self).hasPrefix(CSVExporter.header))
     }
 
     func test_export_cancelledPanel_writesNothing() async throws {
@@ -94,7 +97,7 @@ final class DataTransferModelTests: XCTestCase {
         let dialogs = FakeFileDialogs()
         dialogs.openResult = try backupFile(["From backup"])
         dialogs.choice = .replace
-        makeModel(fixture, dialogs).importBackup()
+        await makeModel(fixture, dialogs).importBackup()
         await fixture.store.persistenceIdle()
 
         XCTAssertEqual(dialogs.summaries.first, ImportSummary(taskCount: 1, categoryCount: 1,
@@ -115,7 +118,7 @@ final class DataTransferModelTests: XCTestCase {
         let dialogs = FakeFileDialogs()
         dialogs.openResult = try backupFile(["Imported"])
         dialogs.choice = .add
-        makeModel(fixture, dialogs).importBackup()
+        await makeModel(fixture, dialogs).importBackup()
         await fixture.store.persistenceIdle()
         XCTAssertEqual(Set(fixture.repository.storedTasks.map(\.title)), ["Current task", "Imported"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: backupsDirectory.path))
@@ -126,7 +129,7 @@ final class DataTransferModelTests: XCTestCase {
         await fixture.add("Current task")
         let dialogs = FakeFileDialogs()
         dialogs.openResult = try backupFile(["Imported"])
-        makeModel(fixture, dialogs).importBackup()
+        await makeModel(fixture, dialogs).importBackup()
         await fixture.store.persistenceIdle()
         XCTAssertEqual(fixture.repository.storedTasks.map(\.title), ["Current task"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: backupsDirectory.path))
@@ -137,7 +140,7 @@ final class DataTransferModelTests: XCTestCase {
         let existing = await fixture.add("Same task")
         let dialogs = FakeFileDialogs()
         dialogs.openResult = try backupFile(["Same task"], ids: [existing])
-        makeModel(fixture, dialogs).importBackup()
+        await makeModel(fixture, dialogs).importBackup()
         XCTAssertEqual(dialogs.summaries.first?.overlaps, true)
     }
 
@@ -149,11 +152,11 @@ final class DataTransferModelTests: XCTestCase {
         let junk = directory.appendingPathComponent("junk.json")
         try Data("hello".utf8).write(to: junk)
         dialogs.openResult = junk
-        model.importBackup()
+        await model.importBackup()
         let newer = directory.appendingPathComponent("newer.json")
         try Data(#"{"format":"app.trellis.backup","formatVersion":99}"#.utf8).write(to: newer)
         dialogs.openResult = newer
-        model.importBackup()
+        await model.importBackup()
         XCTAssertEqual(dialogs.errors, [
             "This file isn't a Trellis backup Trellis can read.",
             "This backup was made by a newer Trellis. Update Trellis to import it.",
@@ -171,10 +174,52 @@ final class DataTransferModelTests: XCTestCase {
         let dialogs = FakeFileDialogs()
         dialogs.openResult = try backupFile(["From backup"])
         dialogs.choice = .replace
-        makeModel(fixture, dialogs, backups: blocker.appendingPathComponent("Backups")).importBackup()
+        await makeModel(fixture, dialogs, backups: blocker.appendingPathComponent("Backups")).importBackup()
         await fixture.store.persistenceIdle()
         XCTAssertEqual(dialogs.errors.count, 1)
         XCTAssertTrue(dialogs.errors[0].hasPrefix("Couldn't save a backup of your current tasks, so nothing was imported."))
         XCTAssertEqual(fixture.repository.storedTasks.map(\.title), ["Current task"])
+    }
+
+    // MARK: Review fixes
+
+    func test_fileNames_useGregorianDatesWhateverTheUserCalendar() async throws {
+        let fixture = await StoreFixture()
+        let dialogs = FakeFileDialogs()
+        makeModel(fixture, dialogs, calendar: .buddhist).export(.csv)
+        XCTAssertEqual(dialogs.suggestedNames, ["Trellis 2027-01-15.csv"])
+    }
+
+    func test_import_writeFails_reportsFailureNotSuccess() async throws {
+        let fixture = await StoreFixture()
+        await fixture.add("Current task")
+        await fixture.store.persistenceIdle()
+        let dialogs = FakeFileDialogs()
+        dialogs.openResult = try backupFile(["From backup"])
+        dialogs.choice = .replace
+        fixture.repository.failNextApply = true
+        await makeModel(fixture, dialogs).importBackup()
+        XCTAssertTrue(dialogs.infos.isEmpty, "no success message for an import that wasn't saved")
+        XCTAssertEqual(dialogs.errors.count, 1)
+        XCTAssertTrue(dialogs.errors[0].hasPrefix("Couldn't save the imported tasks."))
+        XCTAssertEqual(fixture.repository.storedTasks.map(\.title), ["Current task"])
+    }
+
+    func test_import_successMessage_saysWhereToUndo() async throws {
+        let fixture = await StoreFixture()
+        let dialogs = FakeFileDialogs()
+        dialogs.openResult = try backupFile(["From backup"])
+        dialogs.choice = .replace
+        await makeModel(fixture, dialogs).importBackup()
+        XCTAssertTrue(dialogs.infos.first?.contains("press ⌘Z in the Trellis popover") == true)
+    }
+
+    func test_import_tooLargeFile_isRefusedWithoutReading() async throws {
+        let fixture = await StoreFixture()
+        let dialogs = FakeFileDialogs()
+        dialogs.openResult = try backupFile(["A", "B", "C"])
+        await makeModel(fixture, dialogs, maxFileSize: 100).importBackup()
+        XCTAssertEqual(dialogs.errors, ["This file is too large to be a Trellis backup."])
+        XCTAssertTrue(dialogs.summaries.isEmpty)
     }
 }

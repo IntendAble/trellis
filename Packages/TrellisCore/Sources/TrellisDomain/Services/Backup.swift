@@ -68,10 +68,30 @@ public enum BackupCodec {
         }
         guard header.formatVersion <= formatVersion else { throw BackupError.newerVersion }
         guard let file = try? decoder.decode(BackupFile.self, from: data) else { throw BackupError.unreadable }
-        let tasks = try file.tasks.map { try $0.item() }
-        let categories = try file.categories.map { try $0.category() }
-        guard Set(tasks.map(\.id)).count == tasks.count, Set(categories.map(\.id)).count == categories.count else {
+        var tasks = try file.tasks.map { try $0.item() }
+        let decodedCategories = try file.categories.map { try $0.category() }
+        guard Set(tasks.map(\.id)).count == tasks.count,
+              Set(decodedCategories.map(\.id)).count == decodedCategories.count else {
             throw BackupError.unreadable
+        }
+        // The file may be hand-edited: apply the app's own name rules. Titles and names are normalized (an empty
+        // one gets a placeholder, never dropped); categories whose names clash are merged into the first one.
+        var categories: [Category] = []
+        var categoryMap: [UUID: UUID] = [:]
+        for var category in decodedCategories.sorted(by: { $0.sortIndex < $1.sortIndex }) {
+            category.name = TitleNormalizer.normalize(category.name) ?? String(localized: "Category")
+            if let first = categories.first(where: { BackupMerge.sameName($0.name, category.name) }) {
+                categoryMap[category.id] = first.id
+            } else {
+                categories.append(category)
+                categoryMap[category.id] = category.id
+            }
+        }
+        for index in tasks.indices {
+            tasks[index].title = TitleNormalizer.normalize(tasks[index].title) ?? String(localized: "Untitled task")
+            if let categoryID = tasks[index].categoryID, let mapped = categoryMap[categoryID] {
+                tasks[index].categoryID = mapped
+            }
         }
         return BackupDocument(appVersion: file.appVersion, exportedAt: file.exportedAt, tasks: tasks, categories: categories)
     }
@@ -95,8 +115,7 @@ public enum BackupMerge {
         var categories = catalog.ordered
         var categoryMap: [UUID: UUID] = [:]
         for imported in document.categories.sorted(by: { $0.sortIndex < $1.sortIndex }) {
-            let key = imported.name.lowercased()
-            if let existing = categories.first(where: { $0.name.lowercased() == key }) {
+            if let existing = categories.first(where: { sameName($0.name, imported.name) }) {
                 categoryMap[imported.id] = existing.id
             } else {
                 let added = Category(name: imported.name, symbolName: imported.symbolName, color: imported.color,
@@ -109,9 +128,17 @@ public enum BackupMerge {
         let importedIDs = Set(document.tasks.map(\.id))
         var taskMap: [UUID: UUID] = [:]
         for task in document.tasks { taskMap[task.id] = UUID() }
+        // Imported roots follow the current roots in their backup order, then tasks whose parent isn't in the backup
+        // (like the repair rule for missing parents). Ranks, not arithmetic on file values, so any sortIndex is safe.
+        let order: (TaskItem, TaskItem) -> Bool = {
+            ($0.sortIndex, $0.createdAt, $0.id.uuidString) < ($1.sortIndex, $1.createdAt, $1.id.uuidString)
+        }
+        let roots = document.tasks.filter { $0.parentID == nil }.sorted(by: order)
+        let strays = document.tasks.filter { $0.parentID.map { !importedIDs.contains($0) } ?? false }.sorted(by: order)
         let rootOffset = tree.children(of: nil).count
+        var rootRank: [UUID: Int] = [:]
+        for (rank, task) in (roots + strays).enumerated() { rootRank[task.id] = rootOffset + rank }
         let imported = document.tasks.map { task -> TaskItem in
-            // A parent outside the backup makes the task a root, like the repair rule for missing parents.
             let parentID = task.parentID.flatMap { importedIDs.contains($0) ? taskMap[$0] : nil }
             return TaskItem(
                 id: taskMap[task.id]!,
@@ -122,7 +149,7 @@ public enum BackupMerge {
                 completedAt: task.completedAt,
                 priority: task.priority,
                 categoryID: task.categoryID.flatMap { categoryMap[$0] },
-                sortIndex: parentID == nil ? rootOffset + task.sortIndex : task.sortIndex,
+                sortIndex: rootRank[task.id] ?? task.sortIndex,
                 pinnedAt: task.pinnedAt,
                 hiddenAt: task.hiddenAt,
                 due: task.due,
@@ -133,6 +160,13 @@ public enum BackupMerge {
         let mergedCatalog = CategoryCatalog(categories: categories)
         let repaired = TaskTree.repaired(tree.allTasks + imported, validCategoryIDs: Set(mergedCatalog.ordered.map(\.id)))
         return (repaired.tree, mergedCatalog)
+    }
+
+    /// Category names match like the catalog's own rule: normalized, ignoring case.
+    static func sameName(_ a: String, _ b: String) -> Bool {
+        let left = TitleNormalizer.normalize(a) ?? a
+        let right = TitleNormalizer.normalize(b) ?? b
+        return left.compare(right, options: [.caseInsensitive]) == .orderedSame
     }
 
     /// True when some of the backup's tasks are already in `tree` (the same backup imported before).
