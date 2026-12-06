@@ -23,7 +23,7 @@ final class SystemFileDialogs: FileDialogs {
         return panel.runModal() == .OK ? panel.url : nil
     }
 
-    func askImportChoice(_ summary: ImportSummary) -> ImportChoice {
+    func askImportChoice(_ summary: ImportSummary) -> ImportDecision {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = String(localized: "Import this backup?")
@@ -44,10 +44,18 @@ final class SystemFileDialogs: FileDialogs {
         replace.hasDestructiveAction = true
         replace.keyEquivalent = ""
         alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = "\u{1b}"
-        switch alert.runModal() {
-        case .alertFirstButtonReturn: return .add
-        case .alertSecondButtonReturn: return .replace
-        default: return .cancel
+        // Off by default: settings change only when asked, whichever button is pressed.
+        if summary.hasSettings {
+            alert.showsSuppressionButton = true
+            alert.suppressionButton?.title = String(localized: "Also restore settings from this backup")
+            alert.suppressionButton?.state = .off
+        }
+        let response = alert.runModal()
+        let restoreSettings = summary.hasSettings && alert.suppressionButton?.state == .on
+        switch response {
+        case .alertFirstButtonReturn: return ImportDecision(choice: .add, restoreSettings: restoreSettings)
+        case .alertSecondButtonReturn: return ImportDecision(choice: .replace, restoreSettings: restoreSettings)
+        default: return ImportDecision(choice: .cancel)
         }
     }
 

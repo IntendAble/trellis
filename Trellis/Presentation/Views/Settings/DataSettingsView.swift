@@ -8,10 +8,10 @@ struct DataSettingsView: View {
     var body: some View {
         Form {
             Section {
-                row("Back up…", detail: "Every task and category in one file Trellis can import again.") {
+                row("Back up…", detail: "Every task, category and setting in one file Trellis can import again.") {
                     model?.export(.backup)
                 }
-                row("Import backup…", detail: "You choose whether to replace your tasks or add to them.") {
+                row("Import backup…", detail: "You choose whether to replace your tasks or add to them, and whether to restore settings.") {
                     Task { await model?.importBackup() }
                 }
             } header: {

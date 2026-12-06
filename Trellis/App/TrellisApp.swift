@@ -24,6 +24,9 @@ struct TrellisApp: App {
             dataTransfer = DataTransferModel(
                 store: store, dialogs: SystemFileDialogs(), backupsDirectory: DataTransferModel.defaultBackupsDirectory,
                 appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")
+            if !AppBootstrap.isTestHost {
+                dataTransfer?.onSettingsRestored = { AppearanceMode.load(store.defaults).apply() }
+            }
             walkthrough = AppBootstrap.isTestHost ? nil : WalkthroughModel(defaults: store.defaults)
             let listModel = TaskListModel(store: store, expansion: ExpansionStore(defaults: store.defaults))
             listModel.clock = clock

@@ -38,7 +38,7 @@ Importing from other apps (Things, Reminders, Todoist…) is a later step; the b
 }
 ```
 
-Every field of `TaskItem` and `Category`, ISO 8601 dates, enums as their raw values. Hidden and completed tasks included. Settings are not.
+Every field of `TaskItem` and `Category`, ISO 8601 dates, enums as their raw values. Hidden and completed tasks included. Settings were added later (2026-12-06, optional `settings` object; see ADR 0008 amendment).
 
 ### Markdown (`.md`)
 

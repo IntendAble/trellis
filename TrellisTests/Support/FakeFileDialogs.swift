@@ -7,6 +7,7 @@ final class FakeFileDialogs: FileDialogs {
     var saveResult: URL?
     var openResult: URL?
     var choice: ImportChoice = .cancel
+    var restoreSettings = false
     private(set) var suggestedNames: [String] = []
     private(set) var summaries: [ImportSummary] = []
     private(set) var errors: [String] = []
@@ -19,9 +20,9 @@ final class FakeFileDialogs: FileDialogs {
 
     func openURL() -> URL? { openResult }
 
-    func askImportChoice(_ summary: ImportSummary) -> ImportChoice {
+    func askImportChoice(_ summary: ImportSummary) -> ImportDecision {
         summaries.append(summary)
-        return choice
+        return ImportDecision(choice: choice, restoreSettings: restoreSettings)
     }
 
     func showError(_ message: String) { errors.append(message) }

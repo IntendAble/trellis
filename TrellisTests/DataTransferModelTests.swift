@@ -27,14 +27,15 @@ final class DataTransferModelTests: XCTestCase {
     }
 
     /// Writes a backup file of `titles` (category "Garden") and returns its URL.
-    private func backupFile(_ titles: [String], ids: [UUID]? = nil) throws -> URL {
+    private func backupFile(_ titles: [String], ids: [UUID]? = nil,
+                            settings: [String: BackupSettingValue]? = nil) throws -> URL {
         let t = Date(timeIntervalSince1970: 1_700_000_000)
         let garden = TrellisDomain.Category(name: "Garden", symbolName: "leaf", color: .green, createdAt: t, updatedAt: t)
         let tasks = titles.enumerated().map { index, title in
             TaskItem(id: ids?[index] ?? UUID(), title: title, categoryID: garden.id, sortIndex: index, createdAt: t, updatedAt: t)
         }
         let url = directory.appendingPathComponent("in-\(UUID().uuidString).trellis-backup.json")
-        let doc = BackupDocument(appVersion: "0.2.0", exportedAt: t, tasks: tasks, categories: [garden])
+        let doc = BackupDocument(appVersion: "0.2.0", exportedAt: t, tasks: tasks, categories: [garden], settings: settings)
         try BackupCodec.encode(doc).write(to: url)
         return url
     }
@@ -222,4 +223,114 @@ final class DataTransferModelTests: XCTestCase {
         XCTAssertEqual(dialogs.errors, ["This file is too large to be a Trellis backup."])
         XCTAssertTrue(dialogs.summaries.isEmpty)
     }
+
+    // MARK: Settings
+
+    func test_exportBackup_includesEffectiveSettings_notUIState() async throws {
+        let fixture = await StoreFixture()
+        fixture.defaults.set("dark", forKey: SettingsKeys.appearance)
+        fixture.defaults.set(false, forKey: SettingsKeys.reminderShowTitles)
+        fixture.defaults.set(true, forKey: SettingsKeys.walkthroughSeen)
+        fixture.defaults.set(true, forKey: SettingsKeys.filterDueOnly)
+        let dialogs = FakeFileDialogs()
+        dialogs.saveResult = directory.appendingPathComponent("out.trellis-backup.json")
+        makeModel(fixture, dialogs).export(.backup)
+        let settings = try XCTUnwrap(try BackupCodec.decode(Data(contentsOf: try XCTUnwrap(dialogs.saveResult))).settings)
+        XCTAssertEqual(settings[SettingsKeys.appearance], .string("dark"))
+        XCTAssertEqual(settings[SettingsKeys.reminderShowTitles], .bool(false))
+        XCTAssertEqual(settings[SettingsKeys.completedDisplay], .string("showInPlace"), "unset settings are saved as their defaults")
+        XCTAssertEqual(settings[SettingsKeys.reminderOffsets]?.isInts, true)
+        XCTAssertEqual(Set(settings.keys), Set(BackupSettings.keys))
+        XCTAssertNil(settings[SettingsKeys.walkthroughSeen])
+        XCTAssertNil(settings[SettingsKeys.filterDueOnly])
+    }
+
+    func test_import_summaryReportsWhetherBackupHasSettings() async throws {
+        let fixture = await StoreFixture()
+        let dialogs = FakeFileDialogs()
+        dialogs.openResult = try backupFile(["A"])
+        await makeModel(fixture, dialogs).importBackup()
+        dialogs.openResult = try backupFile(["A"], settings: [SettingsKeys.appearance: .string("dark")])
+        await makeModel(fixture, dialogs).importBackup()
+        XCTAssertEqual(dialogs.summaries.map(\.hasSettings), [false, true])
+    }
+
+    func test_import_restoreSettingsTicked_appliesValidSettings_skipsInvalidAndUnknown() async throws {
+        let fixture = await StoreFixture()
+        fixture.defaults.set("dueDate", forKey: SettingsKeys.defaultSort)
+        let dialogs = FakeFileDialogs()
+        dialogs.openResult = try backupFile(["Imported"], settings: [
+            SettingsKeys.appearance: .string("dark"),
+            SettingsKeys.defaultSort: .string("bogus"),
+            SettingsKeys.reminderOffsets: .ints([1440, 9999, -1]),
+            SettingsKeys.reminderDateOnlyMinutes: .int(540),
+            SettingsKeys.reminderShowTitles: .string("yes"),
+            SettingsKeys.walkthroughSeen: .bool(true),
+        ])
+        dialogs.choice = .add
+        dialogs.restoreSettings = true
+        let model = makeModel(fixture, dialogs)
+        var restored = 0
+        model.onSettingsRestored = { restored += 1 }
+        await model.importBackup()
+        XCTAssertEqual(fixture.defaults.string(forKey: SettingsKeys.appearance), "dark")
+        XCTAssertEqual(fixture.defaults.string(forKey: SettingsKeys.defaultSort), "dueDate", "invalid value is skipped")
+        XCTAssertNil(fixture.defaults.array(forKey: SettingsKeys.reminderOffsets), "an unknown offset rejects the list")
+        XCTAssertEqual(fixture.defaults.integer(forKey: SettingsKeys.reminderDateOnlyMinutes), 540)
+        XCTAssertNil(fixture.defaults.object(forKey: SettingsKeys.reminderShowTitles), "wrong type is skipped")
+        XCTAssertNil(fixture.defaults.object(forKey: SettingsKeys.walkthroughSeen), "keys outside the list are ignored")
+        XCTAssertEqual(restored, 1)
+        XCTAssertTrue(dialogs.infos.last?.contains("settings") == true)
+    }
+
+    func test_import_restoreSettingsUnticked_keepsCurrentSettings() async throws {
+        let fixture = await StoreFixture()
+        fixture.defaults.set("light", forKey: SettingsKeys.appearance)
+        let dialogs = FakeFileDialogs()
+        dialogs.openResult = try backupFile(["Imported"], settings: [SettingsKeys.appearance: .string("dark")])
+        dialogs.choice = .replace
+        await makeModel(fixture, dialogs).importBackup()
+        XCTAssertEqual(fixture.defaults.string(forKey: SettingsKeys.appearance), "light")
+        XCTAssertEqual(fixture.repository.storedTasks.map(\.title), ["Imported"])
+    }
+
+    func test_import_replace_automaticBackupIncludesCurrentSettings() async throws {
+        let fixture = await StoreFixture()
+        fixture.defaults.set("light", forKey: SettingsKeys.appearance)
+        let dialogs = FakeFileDialogs()
+        dialogs.openResult = try backupFile(["Imported"], settings: [SettingsKeys.appearance: .string("dark")])
+        dialogs.choice = .replace
+        dialogs.restoreSettings = true
+        await makeModel(fixture, dialogs).importBackup()
+        let saved = try FileManager.default.contentsOfDirectory(at: backupsDirectory, includingPropertiesForKeys: nil)
+        let before = try BackupCodec.decode(Data(contentsOf: try XCTUnwrap(saved.first)))
+        XCTAssertEqual(before.settings?[SettingsKeys.appearance], .string("light"))
+        XCTAssertEqual(fixture.defaults.string(forKey: SettingsKeys.appearance), "dark")
+    }
+
+    func test_import_saveFails_doesNotRestoreSettings() async throws {
+        let fixture = await StoreFixture()
+        fixture.defaults.set("light", forKey: SettingsKeys.appearance)
+        let dialogs = FakeFileDialogs()
+        dialogs.openResult = try backupFile(["Imported"], settings: [SettingsKeys.appearance: .string("dark")])
+        dialogs.choice = .add
+        dialogs.restoreSettings = true
+        fixture.repository.failNextApply = true
+        await makeModel(fixture, dialogs).importBackup()
+        XCTAssertEqual(fixture.defaults.string(forKey: SettingsKeys.appearance), "light")
+        XCTAssertFalse(dialogs.errors.isEmpty)
+    }
+
+    func test_notificationSettings_reload_picksUpRestoredSettings() async throws {
+        let fixture = await StoreFixture()
+        let settingsTab = NotificationSettingsModel(defaults: fixture.defaults, center: nil)
+        XCTAssertTrue(settingsTab.prefs.showTitles)
+        BackupSettings.apply([SettingsKeys.reminderShowTitles: .bool(false)], to: fixture.defaults)
+        settingsTab.reload()
+        XCTAssertFalse(settingsTab.prefs.showTitles, "an open Settings window doesn't keep (and later re-save) old values")
+    }
+}
+
+private extension BackupSettingValue {
+    var isInts: Bool { if case .ints = self { true } else { false } }
 }

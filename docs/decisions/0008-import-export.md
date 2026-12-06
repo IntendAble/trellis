@@ -27,3 +27,4 @@ Importing from other apps is a later step.
 - A newer backup format must keep `format`/`formatVersion` at the top level so older versions can refuse it clearly.
 - The repositories gain one combined category-and-task transaction, which undo and redo now use too.
 - Settings has a Data tab; the popover's gear menu has Export and Import items.
+- Amended 2026-12-06 (user request): backups also carry the General and Notifications settings in an optional `settings` object (format version unchanged). Import restores them only when the user ticks "Also restore settings from this backup"; keys are allow-listed and values validated. Open at login, notification permission and UI state are left out.

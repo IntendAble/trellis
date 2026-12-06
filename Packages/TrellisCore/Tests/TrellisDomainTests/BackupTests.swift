@@ -171,4 +171,27 @@ final class BackupTests: XCTestCase {
                        "Straße".compare("STRASSE", options: .caseInsensitive) == .orderedSame ? 1 : 2,
                        "follows the catalog's own case-insensitive rule")
     }
+
+    // MARK: Settings
+
+    func test_settings_roundTrip() throws {
+        var doc = try sampleDocument()
+        doc.settings = ["appearance": .string("dark"), "remindersEnabled": .bool(false),
+                        "reminderOffsets": .ints([1440, 5, -1]), "reminderDateOnlyMinutes": .int(540)]
+        let decoded = try BackupCodec.decode(try BackupCodec.encode(doc))
+        XCTAssertEqual(decoded.settings, doc.settings)
+    }
+
+    func test_settings_absent_decodesNil_andIsNotWritten() throws {
+        let data = try BackupCodec.encode(try sampleDocument())
+        XCTAssertNil(try json(data)["settings"])
+        XCTAssertNil(try BackupCodec.decode(data).settings)
+    }
+
+    func test_settings_unknownShapes_areIgnored() throws {
+        var object = try json(try BackupCodec.encode(try sampleDocument()))
+        object["settings"] = ["nested": ["x": 1], "list": ["a"], "flag": true, "name": "dark", "number": 3]
+        let decoded = try BackupCodec.decode(try JSONSerialization.data(withJSONObject: object))
+        XCTAssertEqual(decoded.settings, ["flag": .bool(true), "name": .string("dark"), "number": .int(3)])
+    }
 }

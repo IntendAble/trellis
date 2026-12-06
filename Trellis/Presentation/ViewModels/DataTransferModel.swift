@@ -37,6 +37,12 @@ enum ImportChoice: Sendable {
     case replace, add, cancel
 }
 
+/// The import dialog's answer: what to do with the tasks, and whether to restore the backup's settings too.
+struct ImportDecision: Equatable, Sendable {
+    var choice: ImportChoice
+    var restoreSettings = false
+}
+
 /// What the import dialog shows before anything changes.
 struct ImportSummary: Equatable, Sendable {
     let taskCount: Int
@@ -44,6 +50,8 @@ struct ImportSummary: Equatable, Sendable {
     let exportedAt: Date
     /// Some of the backup's tasks are already in Trellis; adding makes copies.
     let overlaps: Bool
+    /// The backup carries settings; the dialog then offers to restore them.
+    var hasSettings = false
 }
 
 /// Save/open panels and alerts. `SystemFileDialogs` in the app; a fake in tests.
@@ -51,7 +59,7 @@ struct ImportSummary: Equatable, Sendable {
 protocol FileDialogs: AnyObject {
     func saveURL(suggestedName: String) -> URL?
     func openURL() -> URL?
-    func askImportChoice(_ summary: ImportSummary) -> ImportChoice
+    func askImportChoice(_ summary: ImportSummary) -> ImportDecision
     func showError(_ message: String)
     func showInfo(_ message: String)
 }
@@ -70,6 +78,8 @@ final class DataTransferModel {
     @ObservationIgnored private let locale: Locale
     /// Larger files are refused before reading (a real backup of thousands of tasks is a few MB).
     @ObservationIgnored private let maxFileSize: Int
+    /// Called after settings were restored from a backup (the app re-applies Appearance).
+    @ObservationIgnored var onSettingsRestored: (@MainActor () -> Void)?
 
     init(store: TaskStore, dialogs: FileDialogs, backupsDirectory: URL, appVersion: String,
          calendar: Calendar = .autoupdatingCurrent, locale: Locale = .autoupdatingCurrent, maxFileSize: Int = 200_000_000) {
@@ -116,7 +126,8 @@ final class DataTransferModel {
     }
 
     private func currentDocument(now: Date) -> BackupDocument {
-        BackupDocument(appVersion: appVersion, exportedAt: now, tasks: store.tree.allTasks, categories: store.catalog.ordered)
+        BackupDocument(appVersion: appVersion, exportedAt: now, tasks: store.tree.allTasks, categories: store.catalog.ordered,
+                       settings: BackupSettings.capture(store.defaults))
     }
 
     // MARK: - Import
@@ -150,8 +161,10 @@ final class DataTransferModel {
         }
         let summary = ImportSummary(taskCount: document.tasks.count, categoryCount: document.categories.count,
                                     exportedAt: document.exportedAt,
-                                    overlaps: BackupMerge.overlaps(document, tree: store.tree))
-        let choice = dialogs.askImportChoice(summary)
+                                    overlaps: BackupMerge.overlaps(document, tree: store.tree),
+                                    hasSettings: !(document.settings ?? [:]).isEmpty)
+        let decision = dialogs.askImportChoice(summary)
+        let choice = decision.choice
         guard choice != .cancel else { return }
 
         var savedBackup: URL?
@@ -189,12 +202,20 @@ final class DataTransferModel {
                 "Couldn't save the imported tasks. Trellis reloaded your saved tasks; nothing was imported."))
         }
         logger.info("Imported \(document.tasks.count, privacy: .public) task(s)")
+        // Settings only once the tasks are safely saved, so a failed import changes nothing.
+        var settingsNote = ""
+        if decision.restoreSettings, let settings = document.settings, !settings.isEmpty {
+            let applied = BackupSettings.apply(settings, to: store.defaults)
+            logger.info("Restored \(applied, privacy: .public) setting(s)")
+            onSettingsRestored?()
+            settingsNote = " " + String(localized: "Your settings were restored from the backup; ⌘Z doesn't undo them.")
+        }
         let undo = String(localized: "To undo the import, press ⌘Z in the Trellis popover.")
         if let savedBackup {
             dialogs.showInfo(String(localized:
-                "Your previous tasks were saved as \u{201C}\(savedBackup.lastPathComponent)\u{201D} in the Backups folder.") + " " + undo)
+                "Your previous tasks were saved as \u{201C}\(savedBackup.lastPathComponent)\u{201D} in the Backups folder.") + " " + undo + settingsNote)
         } else {
-            dialogs.showInfo(String(localized: "Added \(document.tasks.count) tasks.") + " " + undo)
+            dialogs.showInfo(String(localized: "Added \(document.tasks.count) tasks.") + " " + undo + settingsNote)
         }
     }
 

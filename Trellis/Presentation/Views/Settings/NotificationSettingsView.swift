@@ -51,7 +51,10 @@ struct NotificationSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .task { await model.refreshAuthorization() }
+        .task {
+            model.reload()
+            await model.refreshAuthorization()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await model.refreshAuthorization() }
         }

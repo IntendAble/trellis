@@ -1,17 +1,52 @@
 import Foundation
 
-/// Everything in a Trellis backup: all tasks and categories (settings are not included).
+/// Everything in a Trellis backup: all tasks and categories, and (from 0.2) the app's settings.
 public struct BackupDocument: Equatable, Sendable {
     public var appVersion: String
     public var exportedAt: Date
     public var tasks: [TaskItem]
     public var categories: [Category]
+    /// Settings by key; nil in backups made without them. The app decides which keys it writes and accepts.
+    public var settings: [String: BackupSettingValue]?
 
-    public init(appVersion: String, exportedAt: Date, tasks: [TaskItem], categories: [Category]) {
+    public init(appVersion: String, exportedAt: Date, tasks: [TaskItem], categories: [Category],
+                settings: [String: BackupSettingValue]? = nil) {
         self.appVersion = appVersion
         self.exportedAt = exportedAt
         self.tasks = tasks
         self.categories = categories
+        self.settings = settings
+    }
+}
+
+/// One setting value in a backup: a JSON boolean, integer, string or list of integers.
+public enum BackupSettingValue: Equatable, Sendable, Codable {
+    case bool(Bool)
+    case int(Int)
+    case string(String)
+    case ints([Int])
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let value = try? container.decode(Bool.self) {
+            self = .bool(value)
+        } else if let value = try? container.decode(Int.self) {
+            self = .int(value)
+        } else if let value = try? container.decode(String.self) {
+            self = .string(value)
+        } else {
+            self = .ints(try container.decode([Int].self))
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .bool(let value): try container.encode(value)
+        case .int(let value): try container.encode(value)
+        case .string(let value): try container.encode(value)
+        case .ints(let value): try container.encode(value)
+        }
     }
 }
 
@@ -41,7 +76,8 @@ public enum BackupCodec {
             appVersion: document.appVersion,
             exportedAt: document.exportedAt,
             categories: document.categories.map(CategoryDTO.init),
-            tasks: document.tasks.map(TaskDTO.init)
+            tasks: document.tasks.map(TaskDTO.init),
+            settings: document.settings.map { $0.mapValues(LossySetting.init) }
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
@@ -93,7 +129,10 @@ public enum BackupCodec {
                 tasks[index].categoryID = mapped
             }
         }
-        return BackupDocument(appVersion: file.appVersion, exportedAt: file.exportedAt, tasks: tasks, categories: categories)
+        // Settings of a shape this version doesn't know are left out, not an error.
+        let settings = file.settings.map { $0.compactMapValues(\.value) }
+        return BackupDocument(appVersion: file.appVersion, exportedAt: file.exportedAt, tasks: tasks, categories: categories,
+                              settings: settings)
     }
 
     /// The backup as a tree and catalog, repaired like data read at launch (no record is dropped).
@@ -206,6 +245,23 @@ private struct BackupFile: Codable {
     let exportedAt: Date
     let categories: [CategoryDTO]
     let tasks: [TaskDTO]
+    /// Absent in backups made before settings were included; `encodeIfPresent` keeps it absent when nil.
+    let settings: [String: LossySetting]?
+}
+
+/// A setting that decodes to nil instead of failing the whole file.
+private struct LossySetting: Codable {
+    let value: BackupSettingValue?
+
+    init(_ value: BackupSettingValue) { self.value = value }
+
+    init(from decoder: Decoder) throws {
+        value = try? BackupSettingValue(from: decoder)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        try value.encode(to: encoder)
+    }
 }
 
 private struct CategoryDTO: Codable {

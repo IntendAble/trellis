@@ -78,6 +78,7 @@
 		A872AF98DC85A4EB737BF563 /* ExpansionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F45EB31A53E398745068700 /* ExpansionStore.swift */; };
 		AAD0DEF6CD77F8CDA3739C7E /* TrellisApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54DB2F2C6ACD71A91FB355F7 /* TrellisApp.swift */; };
 		AC395A2241ADA7C3FFF9DB8C /* CategoriesSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E725B325DCCE0C3FE4F1E8D /* CategoriesSettingsModel.swift */; };
+		AC4D17F8AE6A33562D5DB80A /* BackupSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE52DBF7D07CB7750118FE67 /* BackupSettings.swift */; };
 		AC7B74B15AF49D544D2309CC /* DayClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = F114C91D4F4CBD02BB734C76 /* DayClock.swift */; };
 		ACEA6A5214C04C17FE0F008E /* TrellisDomain in Frameworks */ = {isa = PBXBuildFile; productRef = EC984E2FB8EA59264FA89224 /* TrellisDomain */; };
 		AFA0E30E1A533C4AD039AD82 /* TrellisPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 39330A6E5B1DD6FE5278894B /* TrellisPersistence */; };
@@ -198,6 +199,7 @@
 		A941CB218570728DD1EF10EE /* MenuBarContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContent.swift; sourceTree = "<group>"; };
 		AD67CA718697D2FD51F153AD /* TaskListFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListFilterTests.swift; sourceTree = "<group>"; };
 		ADE14A73AA3E9D90BB3F99A0 /* CategoryDot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryDot.swift; sourceTree = "<group>"; };
+		AE52DBF7D07CB7750118FE67 /* BackupSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupSettings.swift; sourceTree = "<group>"; };
 		B18CEE2F5AD9CAA1719B4E51 /* LatticeLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeLayoutTests.swift; sourceTree = "<group>"; };
 		B1E3C45099F399F34AADAA13 /* DataSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSettingsView.swift; sourceTree = "<group>"; };
 		B1EED18F99CDE4D5487D446F /* CategoriesSettingsModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesSettingsModelTests.swift; sourceTree = "<group>"; };
@@ -443,6 +445,7 @@
 			isa = PBXGroup;
 			children = (
 				17AEDA5E84CF9853DB2E7551 /* AppearanceMode.swift */,
+				AE52DBF7D07CB7750118FE67 /* BackupSettings.swift */,
 				8E725B325DCCE0C3FE4F1E8D /* CategoriesSettingsModel.swift */,
 				234C0D5F7BA6E9AF043031BE /* DataTransferModel.swift */,
 				F114C91D4F4CBD02BB734C76 /* DayClock.swift */,
@@ -636,6 +639,7 @@
 				38B3C045B1EA76A9B81D351B /* AppDependencies.swift in Sources */,
 				B19912D0B84F45C051C3EDF5 /* AppearanceMode.swift in Sources */,
 				34280393E3FE5AC091F09AB4 /* AttributeMenus.swift in Sources */,
+				AC4D17F8AE6A33562D5DB80A /* BackupSettings.swift in Sources */,
 				AC395A2241ADA7C3FFF9DB8C /* CategoriesSettingsModel.swift in Sources */,
 				825FF92E46E4704CEF85B9C0 /* CategoriesSettingsView.swift in Sources */,
 				7B0BB4DEE1621357C3565BB9 /* CategoryDot.swift in Sources */,
