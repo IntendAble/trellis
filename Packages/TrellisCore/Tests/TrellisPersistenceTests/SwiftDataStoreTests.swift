@@ -142,4 +142,17 @@ final class SwiftDataStoreTests: XCTestCase {
         XCTAssertEqual(records.first { $0.title == "Both" }?.item.due, .moment(t0))
         XCTAssertNil(records.first { $0.title == "Bad day" }?.item.due)
     }
+
+    func test_applyCategoriesAndTasks_persistsBothInOneCall() async throws {
+        let store = try makeStore()
+        let category = TrellisDomain.Category(name: "Garden", symbolName: "leaf", color: .green, createdAt: t0, updatedAt: t0)
+        let task = TaskItem(title: "Plant bulbs", categoryID: category.id, createdAt: t0, updatedAt: t0)
+        try await store.apply(categories: CategoryChangeSet(upserts: [category], deletions: []),
+                              tasks: TaskChangeSet(upserts: [task], deletions: []))
+        let relaunched = try makeStore()
+        let tasks = try await relaunched.fetchTasks()
+        let categories = try await relaunched.fetchCategories()
+        XCTAssertEqual(tasks, [task])
+        XCTAssertEqual(categories, [category])
+    }
 }

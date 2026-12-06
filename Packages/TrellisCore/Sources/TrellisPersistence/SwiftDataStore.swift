@@ -56,6 +56,16 @@ public actor SwiftDataStore: TaskRepository, CategoryRepository {
         }
     }
 
+    public func apply(categories: CategoryChangeSet, tasks: TaskChangeSet) async throws {
+        guard !categories.isEmpty || !tasks.isEmpty else { return }
+        try transaction {
+            try writeCategories(categories.upserts)
+            try writeTasks(tasks.upserts)
+            try deleteTasks(tasks.deletions)
+            try deleteCategories(categories.deletions)
+        }
+    }
+
     // MARK: - Private
 
     private func transaction(_ work: () throws -> Void) throws {

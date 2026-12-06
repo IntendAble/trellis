@@ -139,6 +139,31 @@ final class TaskStore {
         }
     }
 
+    // MARK: - Import
+
+    /// "Replace my tasks": the backup's contents become everything in Trellis. One write, one undo step.
+    @discardableResult
+    func replaceAll(tree newTree: TaskTree, catalog newCatalog: CategoryCatalog) -> Bool {
+        guard acceptsChanges() else { return false }
+        let target = StoreSnapshot(tree: newTree, catalog: newCatalog)
+        guard target != snapshot else { return true }
+        history.record(snapshot)
+        restore(target)
+        return true
+    }
+
+    /// "Add to my tasks": the backup's tasks and categories next to the current ones (BackupMerge). One write, one undo step.
+    @discardableResult
+    func addImported(_ document: BackupDocument) -> Bool {
+        guard acceptsChanges() else { return false }
+        let merged = BackupMerge.adding(document, to: tree, catalog: catalog, now: now())
+        let target = StoreSnapshot(tree: merged.tree, catalog: merged.catalog)
+        guard target != snapshot else { return true }
+        history.record(snapshot)
+        restore(target)
+        return true
+    }
+
     func undo() {
         guard acceptsChanges(), let target = history.undo(current: snapshot) else { return }
         restore(target)
@@ -189,12 +214,10 @@ final class TaskStore {
         let taskChanges = TaskChangeSet.between(tree, target.tree)
         catalog = target.catalog
         tree = target.tree
-        // Categories first so restored tasks never reference a category that isn't stored yet.
-        if !categoryChanges.isEmpty {
-            enqueueWrite { [categoryRepository] in try await categoryRepository.apply(categoryChanges) }
-        }
-        if !taskChanges.isEmpty {
-            enqueueWrite { [taskRepository] in try await taskRepository.apply(taskChanges) }
+        guard !categoryChanges.isEmpty || !taskChanges.isEmpty else { return }
+        // One transaction, categories first, so restored tasks never reference a category that isn't stored yet.
+        enqueueWrite { [categoryRepository] in
+            try await categoryRepository.apply(categories: categoryChanges, tasks: taskChanges)
         }
     }
 

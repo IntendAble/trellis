@@ -90,6 +90,17 @@ final class InMemoryRepository: TaskRepository, CategoryRepository, @unchecked S
         }
     }
 
+    func apply(categories changesC: CategoryChangeSet, tasks changesT: TaskChangeSet) async throws {
+        try locked {
+            try consumeFailure()
+            _applyCount += 1
+            for category in changesC.upserts { categories[category.id] = category }
+            for item in changesT.upserts { tasks[item.id] = item }
+            for id in changesT.deletions { tasks[id] = nil }
+            for id in changesC.deletions { categories[id] = nil }
+        }
+    }
+
     private func consumeFailure() throws {
         if _failNextApply {
             _failNextApply = false
