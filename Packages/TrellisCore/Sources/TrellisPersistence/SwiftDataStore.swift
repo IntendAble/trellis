@@ -13,9 +13,16 @@ public actor SwiftDataStore: TaskRepository, CategoryRepository {
 
     public func fetchTasks() async throws -> [TaskItem] {
         let records = try modelContext.fetch(FetchDescriptor<TaskRecord>())
-        let repaired = records.filter(\.hasInvalidDue).count
-        if repaired > 0 {
-            logger.notice("Read \(repaired, privacy: .public) task(s) with invalid due fields; repaired on read")
+        let invalid = records.filter(\.hasInvalidDue)
+        if !invalid.isEmpty {
+            // Store what the fields already read as (the time wins over a stray day; an impossible day is
+            // dropped), so the repair isn't repeated on every launch. The record itself is never removed.
+            do {
+                try transaction { invalid.forEach { $0.repairDue() } }
+                logger.notice("Repaired invalid due fields on \(invalid.count, privacy: .public) task(s)")
+            } catch {
+                logger.error("Saving due repairs failed: \(String(describing: type(of: error)), privacy: .public)")
+            }
         }
         return records.map(\.item)
     }

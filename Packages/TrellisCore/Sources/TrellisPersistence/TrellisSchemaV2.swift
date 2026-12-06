@@ -75,6 +75,11 @@ public enum TrellisSchemaV2: VersionedSchema {
             return dueAt != nil || DueDate.day(fromString: dueDay) == nil
         }
 
+        /// Rewrites the due fields from what they read as (`due`), so a repair made on read is stored.
+        public func repairDue() {
+            (dueDay, dueAt) = Self.storage(for: due)
+        }
+
         private static func storage(for due: DueDate?) -> (String?, Date?) {
             switch due {
             case .none: return (nil, nil)
