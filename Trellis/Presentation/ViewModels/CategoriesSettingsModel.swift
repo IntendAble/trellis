@@ -12,8 +12,19 @@ final class CategoriesSettingsModel {
     /// Names being typed, not saved yet. Saved on Return, focus loss, or when Settings closes.
     private(set) var editedNames: [UUID: String] = [:]
 
+    /// Saves typed names when Trellis quits while Settings is open (the view's onDisappear comes too late).
+    @ObservationIgnored nonisolated(unsafe) private var quitObserver: (any NSObjectProtocol)?
+
     init(store: TaskStore) {
         self.store = store
+        quitObserver = NotificationCenter.default.addObserver(forName: .trellisWillQuit, object: nil, queue: nil) {
+            [weak self] _ in
+            MainActor.assumeIsolated { self?.commitPendingNames() }
+        }
+    }
+
+    deinit {
+        if let quitObserver { NotificationCenter.default.removeObserver(quitObserver) }
     }
 
     var categories: [TrellisDomain.Category] {

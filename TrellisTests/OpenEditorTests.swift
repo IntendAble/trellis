@@ -88,6 +88,24 @@ final class OpenEditorTests: XCTestCase {
         await fulfillment(of: [finished], timeout: 5)
     }
 
+    func test_terminate_savesCategoryNameBeingTypedInSettings() async throws {
+        let fixture = await StoreFixture()
+        let settings = CategoriesSettingsModel(store: fixture.store)
+        let work = try XCTUnwrap(fixture.store.catalog.ordered.first { $0.name == "Work" })
+        settings.editName(work.id, "Office")
+
+        let delegate = AppDelegate()
+        delegate.store = fixture.store
+        let finished = expectation(description: "termination continues")
+        let repository = fixture.repository
+        delegate.finishPendingWrites {
+            XCTAssertTrue(repository.storedCategories.contains { $0.name == "Office" })
+            finished.fulfill()
+        }
+        await fulfillment(of: [finished], timeout: 5)
+        _ = settings
+    }
+
     func test_dropGap_usesNearestRealizedRow() {
         // Rows 0–9 scrolled away (no frames); rows 10–12 realized at y 0, 28, 56.
         let frames: [Int: CGRect] = [

@@ -67,6 +67,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let store = self.store
         Task { @MainActor [weak self] in
             await store?.persistenceIdle()
+            // Posted synchronously on the main thread: open editors elsewhere (Settings) save their text now.
+            NotificationCenter.default.post(name: .trellisWillQuit, object: nil)
             self?.listModel?.commitOpenEditors()
             await store?.persistenceIdle()
             completion()
@@ -113,4 +115,9 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]
     }
+}
+
+extension Notification.Name {
+    /// Trellis is about to quit: save anything being typed. Posted on the main thread before the final writes.
+    static let trellisWillQuit = Notification.Name("app.trellis.willQuit")
 }

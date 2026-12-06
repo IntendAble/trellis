@@ -1,3 +1,4 @@
+import SwiftData
 import XCTest
 import TrellisDomain
 @testable import TrellisPersistence
@@ -118,5 +119,27 @@ final class SwiftDataStoreTests: XCTestCase {
         let fetched = try await store.fetchCategories()
         XCTAssertEqual(CategoryCatalog(categories: fetched), catalog)
         XCTAssertEqual(CategoryCatalog(categories: fetched).ordered.first?.name, "Ideas")
+    }
+
+    func test_fetch_invalidDueFields_areRepairedInStorage() async throws {
+        let container = try PersistenceStack.makeContainer(storeURL: storeURL)
+        let context = ModelContext(container)
+        let bad = TaskRecord(TaskItem(title: "Bad day", createdAt: t0, updatedAt: t0))
+        bad.dueDay = "2026-02-30"
+        let both = TaskRecord(TaskItem(title: "Both", due: .moment(t0), createdAt: t0, updatedAt: t0))
+        both.dueDay = "2026-12-05"
+        context.insert(bad)
+        context.insert(both)
+        try context.save()
+
+        let tasks = try await SwiftDataStore(modelContainer: container).fetchTasks()
+        XCTAssertEqual(Set(tasks.map(\.title)), ["Bad day", "Both"])
+
+        let fresh = ModelContext(try PersistenceStack.makeContainer(storeURL: storeURL))
+        let records = try fresh.fetch(FetchDescriptor<TaskRecord>())
+        XCTAssertEqual(records.count, 2, "repair never drops records")
+        XCTAssertFalse(records.contains(where: \.hasInvalidDue))
+        XCTAssertEqual(records.first { $0.title == "Both" }?.item.due, .moment(t0))
+        XCTAssertNil(records.first { $0.title == "Bad day" }?.item.due)
     }
 }

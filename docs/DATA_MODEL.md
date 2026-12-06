@@ -63,7 +63,7 @@ On launch the store passes fetched records through `TaskTree.repaired(_:validCat
 
 Repairs are persisted; the log records counts only.
 
-Due fields are repaired when a record is read (`TaskRecord.due`): if both `dueDay` and `dueAt` are set, `dueAt` wins; an unparsable `dueDay` reads as no date. The store logs the count of such records.
+Due fields are repaired when a record is read (`TaskRecord.due`): if both `dueDay` and `dueAt` are set, `dueAt` wins; an unparsable `dueDay` reads as no date. The store logs the count of such records. When it reads them, `SwiftDataStore` also writes the repaired fields back (one save; the record is never removed), so the repair happens once.
 
 ## SwiftData schema (V2)
 
