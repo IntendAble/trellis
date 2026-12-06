@@ -10,6 +10,8 @@ struct TrellisApp: App {
     private let clock: DayClock
     /// Local reminders; nil in the unit test host and when storage failed.
     private let scheduler: ReminderScheduler?
+    /// Export and import (Settings → Data, gear menu); nil when storage failed.
+    private let dataTransfer: DataTransferModel?
 
     init() {
         let bootstrap = AppBootstrap.forCurrentProcess()
@@ -17,6 +19,9 @@ struct TrellisApp: App {
         let clock = DayClock(workspaceCenter: NSWorkspace.shared.notificationCenter)
         self.clock = clock
         if case .ready(let store) = bootstrap {
+            dataTransfer = DataTransferModel(
+                store: store, dialogs: SystemFileDialogs(), backupsDirectory: DataTransferModel.defaultBackupsDirectory,
+                appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")
             let listModel = TaskListModel(store: store, expansion: ExpansionStore(defaults: store.defaults))
             listModel.clock = clock
             listModel.completionLinger = .milliseconds(600)
@@ -38,12 +43,13 @@ struct TrellisApp: App {
         } else {
             listModel = nil
             scheduler = nil
+            dataTransfer = nil
         }
     }
 
     var body: some Scene {
         MenuBarExtra {
-            MenuBarContent(bootstrap: bootstrap, listModel: listModel)
+            MenuBarContent(bootstrap: bootstrap, listModel: listModel, dataTransfer: dataTransfer)
         } label: {
             MenuBarLabel(store: bootstrap.store, clock: clock, defaults: bootstrap.store?.defaults ?? .standard)
                 .task {
@@ -63,7 +69,8 @@ struct TrellisApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(store: bootstrap.store, notifications: AppBootstrap.isTestHost ? nil : SystemNotificationCenter())
+            SettingsView(store: bootstrap.store, notifications: AppBootstrap.isTestHost ? nil : SystemNotificationCenter(),
+                         dataTransfer: dataTransfer)
         }
     }
 }

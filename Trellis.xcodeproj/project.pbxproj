@@ -16,6 +16,7 @@
 		09388D01A8C32ADF23A4D363 /* UndoHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B4F612F4C34CCDE2931AAE4 /* UndoHistory.swift */; };
 		0B86883120A7B953D85F7B91 /* FilterBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC2DB3CF45CDD28ACB2280F9 /* FilterBar.swift */; };
 		0C36A5DC3DCA2ACC207E95EC /* SearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A162CC98763F2302A74FA8 /* SearchField.swift */; };
+		0C9779E2DAD098D563A3179D /* DataSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E3C45099F399F34AADAA13 /* DataSettingsView.swift */; };
 		117AABAE0EB121C1990D0285 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FCA431582393A7DBDCFBCF /* GeneralSettingsView.swift */; };
 		12F148740F331B59296D58A8 /* PinnedSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A618C2853A868DC80AE745E9 /* PinnedSection.swift */; };
 		18910DE303460348B64D85EA /* DueLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 679A916F5529D5180F896EFC /* DueLabel.swift */; };
@@ -35,6 +36,7 @@
 		37692208CF0872971F76A524 /* ErrorBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6103B843A654D5BE4BE47A23 /* ErrorBanner.swift */; };
 		38B3C045B1EA76A9B81D351B /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF05EF0539A4AA5B0D23D776 /* AppDependencies.swift */; };
 		3A330D480A48571D90CF631C /* ReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD4DEBDF28B859A687202DE /* ReminderScheduler.swift */; };
+		40201694E5D9BBFD741BFA9E /* SystemFileDialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C335B1A85A0CC0769CD3F8 /* SystemFileDialogs.swift */; };
 		4161F6AD05F9FE81DC1CB04F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76073747BBBC4315F135220C /* AppDelegate.swift */; };
 		43F647573B48DED8531DF0C0 /* RenderSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CC3AA1894A0BB70B1BD195 /* RenderSnapshotTests.swift */; };
 		44635D08C59CEBBF7B02E394 /* ReminderContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ECEFD6A8ACCC604382B579B /* ReminderContent.swift */; };
@@ -136,6 +138,7 @@
 		1BDEF069D03BBA42D60CB27B /* TaskListAttributeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListAttributeTests.swift; sourceTree = "<group>"; };
 		1E3294F28CCF9F2B3FA1AE35 /* TaskDetailsBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskDetailsBar.swift; sourceTree = "<group>"; };
 		1ECEFD6A8ACCC604382B579B /* ReminderContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderContent.swift; sourceTree = "<group>"; };
+		20C335B1A85A0CC0769CD3F8 /* SystemFileDialogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemFileDialogs.swift; sourceTree = "<group>"; };
 		234C0D5F7BA6E9AF043031BE /* DataTransferModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTransferModel.swift; sourceTree = "<group>"; };
 		25F0AF6894D1AC521444255D /* CategoriesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesSettingsView.swift; sourceTree = "<group>"; };
 		260410676DC0E327BF206570 /* ReminderSchedulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderSchedulerTests.swift; sourceTree = "<group>"; };
@@ -190,6 +193,7 @@
 		AD67CA718697D2FD51F153AD /* TaskListFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListFilterTests.swift; sourceTree = "<group>"; };
 		ADE14A73AA3E9D90BB3F99A0 /* CategoryDot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryDot.swift; sourceTree = "<group>"; };
 		B18CEE2F5AD9CAA1719B4E51 /* LatticeLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeLayoutTests.swift; sourceTree = "<group>"; };
+		B1E3C45099F399F34AADAA13 /* DataSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSettingsView.swift; sourceTree = "<group>"; };
 		B1EED18F99CDE4D5487D446F /* CategoriesSettingsModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesSettingsModelTests.swift; sourceTree = "<group>"; };
 		B5E1A6145B6C11186C6A0BCB /* Chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = Chime.wav; sourceTree = "<group>"; };
 		B7E7DFEEACE1710411B93EF7 /* MenuBarLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarLabelTests.swift; sourceTree = "<group>"; };
@@ -321,6 +325,7 @@
 				E0B197DAE044AC8E4F41EA14 /* PriorityMark.swift */,
 				2681508F14DD7A9B40DA410E /* ProgressRing.swift */,
 				D1A162CC98763F2302A74FA8 /* SearchField.swift */,
+				20C335B1A85A0CC0769CD3F8 /* SystemFileDialogs.swift */,
 				1E3294F28CCF9F2B3FA1AE35 /* TaskDetailsBar.swift */,
 				0F470F200484D62268EA4C67 /* TaskRowView.swift */,
 			);
@@ -386,6 +391,7 @@
 			children = (
 				35E6E711B68ECED19AB34364 /* AboutSettingsView.swift */,
 				25F0AF6894D1AC521444255D /* CategoriesSettingsView.swift */,
+				B1E3C45099F399F34AADAA13 /* DataSettingsView.swift */,
 				C6FCA431582393A7DBDCFBCF /* GeneralSettingsView.swift */,
 				3EE044E47551D3EFEBC4F149 /* NotificationSettingsView.swift */,
 				A0F785092B5552D63B9EB478 /* SettingsView.swift */,
@@ -623,6 +629,7 @@
 				AC395A2241ADA7C3FFF9DB8C /* CategoriesSettingsModel.swift in Sources */,
 				825FF92E46E4704CEF85B9C0 /* CategoriesSettingsView.swift in Sources */,
 				7B0BB4DEE1621357C3565BB9 /* CategoryDot.swift in Sources */,
+				0C9779E2DAD098D563A3179D /* DataSettingsView.swift in Sources */,
 				89480E3FF60E0EF85290722E /* DataTransferModel.swift in Sources */,
 				AC7B74B15AF49D544D2309CC /* DayClock.swift in Sources */,
 				7833267E0AC96EA2FD49A2BC /* DeleteConfirmationBar.swift in Sources */,
@@ -662,6 +669,7 @@
 				559697A044585A3F900033A7 /* StatusItemOpener.swift in Sources */,
 				9A301AF362EC0BCA1844C630 /* StoreErrorView.swift in Sources */,
 				1B972E6196A7138E9F7F8BF8 /* SymbolPicker.swift in Sources */,
+				40201694E5D9BBFD741BFA9E /* SystemFileDialogs.swift in Sources */,
 				F5949A08EAF85B32E6A95CF5 /* TaskDetailsBar.swift in Sources */,
 				F931DECEF33CAC3FF4BA1F54 /* TaskListModel+Attributes.swift in Sources */,
 				CF9E0058166783A51B5DA1EC /* TaskListModel+Due.swift in Sources */,

@@ -7,6 +7,8 @@ struct SettingsView: View {
     /// Nil in the unit test host.
     var notifications: (any NotificationCenterClient)?
     var loginItem: LoginItemClient = SystemLoginItem()
+    /// Export and import; nil when the task data couldn't be opened.
+    var dataTransfer: DataTransferModel?
 
     var body: some View {
         TabView {
@@ -26,6 +28,8 @@ struct SettingsView: View {
             NotificationSettingsView(model: NotificationSettingsModel(defaults: store?.defaults ?? .standard,
                                                                       center: notifications))
                 .tabItem { Label("Notifications", systemImage: "bell") }
+            DataSettingsView(model: dataTransfer)
+                .tabItem { Label("Data", systemImage: "externaldrive") }
             ShortcutsSettingsView()
                 .tabItem { Label("Shortcuts", systemImage: "keyboard") }
             AboutSettingsView()

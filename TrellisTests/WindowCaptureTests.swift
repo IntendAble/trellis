@@ -309,3 +309,15 @@ extension WindowCaptureTests {
         _ = try Self.capture("window-completed-hide", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: .light)
     }
 }
+
+extension WindowCaptureTests {
+    /// Settings → Data.
+    func test_capture_dataSettings() async throws {
+        let fixture = await StoreFixture()
+        let model = DataTransferModel(store: fixture.store, dialogs: FakeFileDialogs(),
+                                      backupsDirectory: FileManager.default.temporaryDirectory, appVersion: "0.2.0")
+        for scheme in [ColorScheme.dark, .light] {
+            _ = try Self.capture("window-settings-data", DataSettingsView(model: model).frame(width: 480, height: 480), scheme: scheme)
+        }
+    }
+}

@@ -6,6 +6,7 @@ import TrellisDomain
 struct MenuBarContent: View {
     let bootstrap: AppBootstrap
     let listModel: TaskListModel?
+    var dataTransfer: DataTransferModel?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,6 +39,15 @@ struct MenuBarContent: View {
                 }
             }
             Menu {
+                if let dataTransfer, dataTransfer.isAvailable {
+                    Menu("Export") {
+                        Button("Backup…") { dataTransfer.export(.backup) }
+                        Button("Markdown…") { dataTransfer.export(.markdown) }
+                        Button("CSV…") { dataTransfer.export(.csv) }
+                    }
+                    Button("Import backup…") { dataTransfer.importBackup() }
+                    Divider()
+                }
                 SettingsLink { Text("Settings…") }
                     .simultaneousGesture(TapGesture().onEnded { AppDelegate.activate() })
                 Divider()
