@@ -20,15 +20,44 @@ final class TaskListAttributeTests: XCTestCase {
         XCTAssertEqual(fixture.store.tree.task(parent)?.priority, TaskPriority.none)
     }
 
-    func test_setCategory_childKeepsOwnCategory() async throws {
+    func test_setCategory_subtasksGetSameCategory_inOneUndoStep() async throws {
         let fixture = await StoreFixture()
         let parent = await fixture.add("Parent")
         let child = await fixture.add("Child", under: parent)
+        let grandchild = await fixture.add("Grandchild", under: child)
         let work = try category("Work", in: fixture)
         let model = fixture.makeModel()
         model.setCategory(parent, work.id)
-        XCTAssertEqual(fixture.store.tree.task(parent)?.categoryID, work.id)
-        XCTAssertNil(fixture.store.tree.task(child)?.categoryID)
+        XCTAssertTrue([parent, child, grandchild].allSatisfy { fixture.store.tree.task($0)?.categoryID == work.id })
+        model.undo()
+        XCTAssertTrue([parent, child, grandchild].allSatisfy { fixture.store.tree.task($0)?.categoryID == nil })
+    }
+
+    func test_setCategory_parentAlreadyHasIt_stillAppliesToSubtasks() async throws {
+        let fixture = await StoreFixture()
+        let work = try category("Work", in: fixture)
+        let personal = try category("Personal", in: fixture)
+        let parent = await fixture.add("Parent")
+        let child = await fixture.add("Child", under: parent)
+        fixture.store.mutateTasks { tree, now in
+            try tree.setCategory(parent, work.id, now: now)
+            try tree.setCategory(child, personal.id, now: now)
+        }
+        let model = fixture.makeModel()
+        model.setCategory(parent, work.id)
+        XCTAssertEqual(fixture.store.tree.task(child)?.categoryID, work.id)
+    }
+
+    func test_newSubtask_getsParentCategory() async throws {
+        let fixture = await StoreFixture()
+        let work = try category("Work", in: fixture)
+        let parent = await fixture.add("Parent")
+        let model = fixture.makeModel()
+        model.setCategory(parent, work.id)
+        model.beginSubtaskDraft(under: parent)
+        model.updateDraft("Sub")
+        model.finishDraft()
+        XCTAssertEqual(fixture.store.tree.allTasks.first { $0.title == "Sub" }?.categoryID, work.id)
     }
 
     func test_setCategory_nilClearsAssignment() async throws {

@@ -534,9 +534,14 @@ final class TaskListModel {
     private func createTask(from draft: Draft) -> Bool {
         guard TitleNormalizer.normalize(draft.text) != nil else { return false }
         let id = UUID()
-        // A root task created while one category is filtered gets that category (BC-CREATE-2).
+        // A subtask takes its parent's category (BC-CAT-3); a root task created while one category is filtered
+        // gets that category (BC-CREATE-2).
         var categoryID: UUID?
-        if draft.parentID == nil, case .category(let filtered) = activeFilters.category { categoryID = filtered }
+        if let parentID = draft.parentID {
+            categoryID = store.tree.task(parentID)?.categoryID
+        } else if case .category(let filtered) = activeFilters.category {
+            categoryID = filtered
+        }
         store.mutateTasks { tree, now in
             try tree.create(title: draft.text, parentID: draft.parentID, categoryID: categoryID, id: id, now: now)
         }

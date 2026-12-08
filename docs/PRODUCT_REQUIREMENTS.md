@@ -50,7 +50,7 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 - **FR-CAT-2** Defaults on first launch only: Personal, Work, Projects, Learning, Ideas.
 - **FR-CAT-3** Create, rename, change icon and color, reorder, delete categories.
 - **FR-CAT-4** Deleting a category never deletes tasks; assignments are cleared after a confirmation stating how many tasks are affected.
-- **FR-CAT-5** Each task, nested or not, has its own optional category. Subtasks do not inherit.
+- **FR-CAT-5** Each task, nested or not, has an optional category. Setting a task's category sets it on all its subtasks too, and a new subtask starts with its parent's category (user request, 2026-12-07); a subtask can then be given a different one.
 
 ### Priority (PRI)
 
