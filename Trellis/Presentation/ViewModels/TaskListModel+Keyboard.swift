@@ -5,6 +5,8 @@ extension TaskListModel {
     enum KeyCommand: Equatable {
         case up, down, left, right, space, tab, shiftTab, returnKey, delete, escape, moveUp, moveDown
         case newTask, newSubtask, undo, redo, toggleNotes, editDue
+        /// ⌥1…⌥9: the nth category in Settings order; ⌥0: no category (BC-CAT-3).
+        case setCategory(Int)
     }
 
     /// Routes a key press. Returns false when the key should fall through (to a text field, or to close the popover).
@@ -86,6 +88,16 @@ extension TaskListModel {
             // Only a row on screen: the selection can sit inside a collapsed branch.
             guard let selection = selectedRow?.id else { return false }
             requestDelete(selection)
+        case .setCategory(let number):
+            guard let row = selectedRow, !row.isContextOnly else { return false }
+            let categoryID: UUID?
+            if number == 0 {
+                categoryID = nil
+            } else {
+                guard (1...categories.count).contains(number) else { return false }
+                categoryID = categories[number - 1].id
+            }
+            setCategory(row.id, categoryID)
         case .escape, .newTask, .newSubtask, .toggleNotes:
             return false
         }
