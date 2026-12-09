@@ -29,6 +29,8 @@ final class TaskStore {
     /// Preferences store shared with UI state that belongs to this data (expansion).
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private let now: @Sendable () -> Date
+    /// Names for the categories seeded on first launch, in the app's language.
+    @ObservationIgnored private let categoryNames: DefaultCategoryNames
     @ObservationIgnored private var pendingWrite: Task<Void, Never>?
     /// Bumped on write failure so writes queued behind the failed one are skipped.
     @ObservationIgnored private var writeGeneration = 0
@@ -47,8 +49,10 @@ final class TaskStore {
         tasks: any TaskRepository,
         categories: any CategoryRepository,
         defaults: UserDefaults,
-        now: @escaping @Sendable () -> Date = Date.init
+        now: @escaping @Sendable () -> Date = Date.init,
+        categoryNames: DefaultCategoryNames = AppLanguage.defaultCategoryNames
     ) {
+        self.categoryNames = categoryNames
         taskRepository = tasks
         categoryRepository = categories
         self.defaults = defaults
@@ -258,7 +262,7 @@ final class TaskStore {
         var storedCategories = try await categoryRepository.fetchCategories()
 
         if seedIfNeeded, storedCategories.isEmpty, !defaults.bool(forKey: SettingsKeys.didSeedCategories) {
-            let seeded = CategoryCatalog.defaults(now: now())
+            let seeded = CategoryCatalog.defaults(now: now(), names: categoryNames)
             try await categoryRepository.apply(CategoryChangeSet(upserts: seeded))
             storedCategories = seeded
         }

@@ -272,7 +272,7 @@ private struct DueChip: View {
             model.showList()
             model.setDueOnly(!isOn)
         } label: {
-            Text("\(count) due")
+            Text("\(count) due", comment: "Filter chip: number of tasks due today or overdue. Keep it short.")
                 .font(.caption.weight(.medium).monospacedDigit())
                 .foregroundStyle(isOn ? Color.white : Color(nsColor: .systemRed))
                 .padding(.horizontal, Tokens.space2)
@@ -281,7 +281,7 @@ private struct DueChip: View {
         }
         .buttonStyle(.plain)
         .help(isOn ? Text("Show all tasks") : Text("Show tasks due today and overdue"))
-        .accessibilityLabel(Text("^[\(count) task](inflect: true) due today or overdue"))
+        .accessibilityLabel(Text("\(count) tasks due today or overdue"))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

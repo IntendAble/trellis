@@ -83,7 +83,7 @@ private struct CategorySettingsRow: View {
             }
             .buttonStyle(.plain)
             .help(Text("Color"))
-            .accessibilityLabel(Text("Color: \(category.color.rawValue.capitalized)"))
+            .accessibilityLabel(Text("Color: \(category.color.title)"))
             .popover(isPresented: $showsColors, arrowEdge: .bottom) {
                 CategoryColorPicker(selected: category.color) { color in
                     model.setColor(category.id, color)

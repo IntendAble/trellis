@@ -70,7 +70,7 @@ enum DueText {
         let offset = dayOffset(due, now: now, calendar: calendar)
         let date = referenceDate(due, calendar: calendar)
         switch offset {
-        case 0: return String(localized: "Today")
+        case 0: return String(localized: "Today", comment: "Due date label: due today")
         case 1: return String(localized: "Tomorrow")
         case -1: return String(localized: "Yesterday")
         case 2...6: return date.formatted(format(calendar: calendar, locale: locale).weekday(.wide))

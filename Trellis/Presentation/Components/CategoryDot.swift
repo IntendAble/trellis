@@ -2,6 +2,24 @@ import SwiftUI
 import TrellisDomain
 
 extension CategoryColor {
+    /// The colour's name, for help tags and VoiceOver.
+    var title: String {
+        switch self {
+        case .gray: String(localized: "Gray", comment: "Category colour name")
+        case .red: String(localized: "Red", comment: "Category colour name")
+        case .orange: String(localized: "Orange", comment: "Category colour name")
+        case .yellow: String(localized: "Yellow", comment: "Category colour name")
+        case .green: String(localized: "Green", comment: "Category colour name")
+        case .mint: String(localized: "Mint", comment: "Category colour name")
+        case .teal: String(localized: "Teal", comment: "Category colour name")
+        case .blue: String(localized: "Blue", comment: "Category colour name")
+        case .indigo: String(localized: "Indigo", comment: "Category colour name")
+        case .purple: String(localized: "Purple", comment: "Category colour name")
+        case .pink: String(localized: "Pink", comment: "Category colour name")
+        case .brown: String(localized: "Brown", comment: "Category colour name")
+        }
+    }
+
     /// The system colour for this token; adapts to light and dark mode.
     var color: Color {
         switch self {

@@ -60,5 +60,7 @@ schemes:
       targets:
         Trellis: all
     test:
+      language: en
+      region: US
       targets:
         - TrellisTests

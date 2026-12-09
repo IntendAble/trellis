@@ -12,12 +12,12 @@ struct ShortcutsSettingsView: View {
         ("Tasks", [
             Shortcut(keys: "⌘N", action: "New task"),
             Shortcut(keys: "⇧⌘N", action: "New subtask of the selected task"),
-            Shortcut(keys: "Return", action: "Rename the selected task"),
-            Shortcut(keys: "Space", action: "Complete or reopen"),
+            Shortcut(keys: String(localized: "Return", comment: "Key name (↩)"), action: "Rename the selected task"),
+            Shortcut(keys: String(localized: "Space", comment: "Key name (space bar)"), action: "Complete or reopen"),
             Shortcut(keys: "⌘I", action: "Notes"),
             Shortcut(keys: "⌘D", action: "Due date"),
             Shortcut(keys: "⌥1…⌥9 / ⌥0", action: "Set a category (Settings order) / no category"),
-            Shortcut(keys: "⌫, ⌘⌫ or ⌦", action: "Delete (Return confirms a task with subtasks)"),
+            Shortcut(keys: String(localized: "⌫, ⌘⌫ or ⌦", comment: "Delete keys; translate only “or”"), action: "Delete (Return confirms a task with subtasks)"),
             Shortcut(keys: "⌘Z / ⇧⌘Z", action: "Undo / redo"),
         ]),
         ("Moving around", [
@@ -28,7 +28,7 @@ struct ShortcutsSettingsView: View {
         ]),
         ("Search and app", [
             Shortcut(keys: "⌘F", action: "Search"),
-            Shortcut(keys: "Escape", action: "Close what's open, clear the search, leave Hidden tasks, then close the popover"),
+            Shortcut(keys: String(localized: "Escape", comment: "Key name (esc)"), action: "Close what's open, clear the search, leave Hidden tasks, then close the popover"),
             Shortcut(keys: "⌘,", action: "Settings"),
             Shortcut(keys: "⌘Q", action: "Quit Trellis"),
         ]),

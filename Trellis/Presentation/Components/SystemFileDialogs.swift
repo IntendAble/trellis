@@ -27,9 +27,11 @@ final class SystemFileDialogs: FileDialogs {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = String(localized: "Import this backup?")
-        let counts = AttributedString(localized:
-            "^[\(summary.taskCount) task](inflect: true) and ^[\(summary.categoryCount) category](inflect: true)")
-        var details = String(counts.characters) + ", " + String(localized:
+        let tasks = String(localized: "\(summary.taskCount) tasks", comment: "Import summary: number of tasks")
+        let categories = String(localized: "\(summary.categoryCount) categories",
+                                comment: "Import summary: number of categories")
+        var details = String(localized: "\(tasks) and \(categories)",
+                             comment: "Import summary: “12 tasks and 3 categories”") + ", " + String(localized:
             "exported \(summary.exportedAt.formatted(date: .abbreviated, time: .shortened)).")
         details += "\n\n" + String(localized:
             "Replace my tasks: everything in Trellis is replaced; your current tasks are saved to the Backups folder first.")
