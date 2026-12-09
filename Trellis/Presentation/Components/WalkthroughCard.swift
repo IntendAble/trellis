@@ -95,7 +95,7 @@ extension WalkthroughModel.Step {
         case .addTasks:
             "Press ⌘N for a new task and Return for the next one. ⇧⌘N adds a subtask; Tab indents a task under the one above, up to four levels."
         case .organise:
-            "Right-click a task to set its priority, category or due date (⌘D), or to pin or hide it."
+            "Right-click a task to set its priority, category or due date (⌘D), or to pin or hide it. For a category, click its dot, press ⌥1–⌥9, or type #Work in the title."
         case .find:
             "⌘F searches every task. The filter bar narrows the list by category, priority or completion; \u{201C}N due\u{201D} shows what's due today."
         case .keepSafe:
