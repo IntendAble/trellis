@@ -4,121 +4,121 @@
     "" : {
       "shouldTranslate" : false
     },
-    "%@ and %@" : {
-      "comment" : "Import summary: “12 tasks and 3 categories”",
+    "%@ and %@, exported %@." : {
+      "comment" : "Import dialog: “12 tasks and 3 categories, exported ‹date›.”; arguments: the counts, the backup's date",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ und %2$@"
+            "value" : "%1$@ und %2$@, exportiert am %3$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ and %2$@"
+            "value" : "%1$@ and %2$@, exported %3$@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ y %2$@"
+            "value" : "%1$@ y %2$@, exportadas el %3$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ et %2$@"
+            "value" : "%1$@ et %2$@, exportées le %3$@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ और %2$@"
+            "value" : "%1$@ और %2$@, %3$@ को एक्सपोर्ट किया गया।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ e %2$@"
+            "value" : "%1$@ e %2$@, esportate il %3$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@、%2$@"
+            "value" : "%1$@、%2$@(%3$@に書き出し)。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ 및 %2$@"
+            "value" : "%1$@ 및 %2$@, %3$@에 내보냄."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ en %2$@"
+            "value" : "%1$@ en %2$@, geëxporteerd op %3$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ i %2$@"
+            "value" : "%1$@ i %2$@, eksport: %3$@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ e %2$@"
+            "value" : "%1$@ e %2$@, exportadas em %3$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ и %2$@"
+            "value" : "%1$@ и %2$@, экспорт: %3$@."
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ සහ %2$@"
+            "value" : "%1$@ සහ %2$@, %3$@ දින අපනයනය කළා."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ och %2$@"
+            "value" : "%1$@ och %2$@, exporterad %3$@."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@, %2$@"
+            "value" : "%1$@, %2$@; %3$@ அன்று ஏற்றுமதி செய்யப்பட்டது."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ ve %2$@"
+            "value" : "%1$@ ve %2$@, dışa aktarma: %3$@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ і %2$@"
+            "value" : "%1$@ і %2$@, експорт: %3$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@和%2$@"
+            "value" : "%1$@和%2$@,导出于 %3$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@和%2$@"
+            "value" : "%1$@和%2$@,輸出於 %3$@。"
           }
         }
       }
@@ -10141,7 +10141,9 @@
         }
       }
     },
-    "Completed" : {
+    "Completed (task state)" : {
+      "comment" : "VoiceOver: the state of one task (singular)",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10149,28 +10151,34 @@
             "value" : "Erledigt"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Completed"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Completadas"
+            "value" : "Completada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Terminées"
+            "value" : "Terminée"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "पूरे हुए"
+            "value" : "पूरा हुआ"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Completate"
+            "value" : "Completata"
           }
         },
         "ja" : {
@@ -10200,13 +10208,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Concluídas"
+            "value" : "Concluída"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Выполненные"
+            "value" : "Выполнена"
           }
         },
         "si" : {
@@ -10218,25 +10226,25 @@
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Klara"
+            "value" : "Klar"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "முடிந்தவை"
+            "value" : "முடிந்தது"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tamamlanan"
+            "value" : "Tamamlandı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Виконані"
+            "value" : "Виконано"
           }
         },
         "zh-Hans" : {
@@ -21718,12 +21726,20 @@
         }
       }
     },
-    "Not completed" : {
+    "Not completed (task state)" : {
+      "comment" : "VoiceOver: the state of one task (singular)",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nicht erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not completed"
           }
         },
         "es" : {
@@ -21741,7 +21757,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "अधूरे"
+            "value" : "अधूरा"
           }
         },
         "it" : {
@@ -21783,37 +21799,37 @@
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Невыполненные"
+            "value" : "Не выполнена"
           }
         },
         "si" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "සම්පූර්ණ නැති"
+            "value" : "සම්පූර්ණ නැත"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Inte klara"
+            "value" : "Inte klar"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "முடியாதவை"
+            "value" : "முடியவில்லை"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tamamlanmamış"
+            "value" : "Tamamlanmadı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Невиконані"
+            "value" : "Не виконано"
           }
         },
         "zh-Hans" : {
@@ -35781,119 +35797,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%1$@ %2$@到期"
-          }
-        }
-      }
-    },
-    "exported %@." : {
-      "comment" : "Import dialog, after “12 tasks and 3 categories, ”; the argument is when the backup was made",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "exportiert am %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "exportadas el %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "exportées le %@."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ को एक्सपोर्ट किया गया।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "esportate il %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@に書き出し。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@에 내보냄."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "geëxporteerd op %@."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "eksport: %@."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "exportadas em %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "экспорт: %@."
-          }
-        },
-        "si" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ දින අපනයනය කළා."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "exporterad %@."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ அன்று ஏற்றுமதி செய்யப்பட்டது."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "dışa aktarma: %@."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "експорт: %@."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "导出于 %@。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "輸出於 %@。"
           }
         }
       }

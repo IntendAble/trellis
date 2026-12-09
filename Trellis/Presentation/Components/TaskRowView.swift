@@ -298,10 +298,19 @@ struct TaskRowView: View {
         row.depth == 1 ? .body.weight(.medium) : .body
     }
 
+    /// One task's state for VoiceOver. Own keys: the "Completed" filter option is plural in many languages.
+    static func stateLabel(isCompleted: Bool) -> String {
+        isCompleted
+            ? String(localized: "Completed (task state)", defaultValue: "Completed",
+                     comment: "VoiceOver: the state of one task (singular)")
+            : String(localized: "Not completed (task state)", defaultValue: "Not completed",
+                     comment: "VoiceOver: the state of one task (singular)")
+    }
+
     static func accessibilityValue(
         task: TaskItem, progress: TaskProgress?, depth: Int, category: TrellisDomain.Category?, dueDescription: String? = nil
     ) -> String {
-        var parts = [task.isCompleted ? String(localized: "Completed") : String(localized: "Not completed")]
+        var parts = [stateLabel(isCompleted: task.isCompleted)]
         if let priority = PriorityMark.label(for: task.priority) { parts.append(priority) }
         if let category { parts.append(category.name) }
         if let dueDescription { parts.append(dueDescription) }

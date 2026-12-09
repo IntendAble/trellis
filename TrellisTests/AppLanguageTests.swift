@@ -34,4 +34,10 @@ final class AppLanguageTests: XCTestCase {
         await store.persistenceIdle()
         XCTAssertEqual(store.catalog.ordered.map(\.name), ["Privat", "Arbeit", "Projekte", "Lernen", "Ideen"])
     }
+
+    func test_importSummary_isOneTranslatableSentence() {
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+        let line = SystemFileDialogs.summaryLine(taskCount: 1, categoryCount: 3, exportedAt: date)
+        XCTAssertEqual(line, "1 task and 3 categories, exported \(date.formatted(date: .abbreviated, time: .shortened)).")
+    }
 }

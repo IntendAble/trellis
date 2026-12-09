@@ -110,6 +110,14 @@ final class LocalizationCatalogTests: XCTestCase {
                       "Not in the app bundle: \(Set(Self.languages).subtracting(shipped).sorted())")
     }
 
+    /// One task's VoiceOver state needs singular grammar, unlike the "Completed" filter option, so it has its own keys.
+    func test_catalog_singleTaskStateHasOwnKeys() throws {
+        let keys = Set(try entries().map(\.key))
+        XCTAssertTrue(keys.isSuperset(of: ["Completed (task state)", "Not completed (task state)"]), "Task-state keys missing")
+        XCTAssertEqual(TaskRowView.stateLabel(isCompleted: true), "Completed")
+        XCTAssertEqual(TaskRowView.stateLabel(isCompleted: false), "Not completed")
+    }
+
     func test_placeholders_numberUnpositionedAndNormaliseIntegers() {
         XCTAssertEqual(Self.placeholders("Due %@ at %@"), ["1@", "2@"])
         XCTAssertEqual(Self.placeholders("%2$@ の %1$@"), ["1@", "2@"])

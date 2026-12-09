@@ -48,5 +48,7 @@ jobs:
 
       - name: Check the string catalog matches the code
         run: |
+          python3 -m unittest discover -s scripts -p 'test_*.py'
           scripts/sync-strings.sh build/ci
-          git diff --exit-code Trellis/Resources/Localizable.xcstrings
+          git diff --exit-code Trellis/Resources/Localizable.xcstrings || {
+            echo "Run scripts/sync-strings.sh and commit Trellis/Resources/Localizable.xcstrings."; exit 1; }

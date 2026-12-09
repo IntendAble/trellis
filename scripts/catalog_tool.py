@@ -58,6 +58,13 @@ def export(path, out):
         json.dump(rows, f, ensure_ascii=False, indent=2, sort_keys=True)
 
 
+def reviewed(localization):
+    """True when a native speaker approved this localization: its string or any plural form is "translated"."""
+    units = [localization.get("stringUnit", {})]
+    units += [form.get("stringUnit", {}) for form in localization.get("variations", {}).get("plural", {}).values()]
+    return any(unit.get("state") == "translated" for unit in units)
+
+
 def merge(path, lang, src):
     catalog = load(path)
     drafts = load(src)
@@ -66,9 +73,8 @@ def merge(path, lang, src):
         entry = catalog["strings"].get(key)
         if entry is None:
             sys.exit(f"{lang}: unknown key {key!r}")
-        existing = entry.get("localizations", {}).get(lang, {})
-        if existing.get("stringUnit", {}).get("state") == "translated":
-            continue  # a reviewer's translation is never overwritten by a draft
+        if reviewed(entry.get("localizations", {}).get(lang, {})):
+            continue  # a reviewer's translation (plain or any plural form) is never overwritten by a draft
         if isinstance(value, dict):
             missing = [c for c in needed if c not in value]
             if missing:

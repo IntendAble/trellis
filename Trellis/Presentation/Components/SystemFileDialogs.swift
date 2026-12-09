@@ -23,17 +23,22 @@ final class SystemFileDialogs: FileDialogs {
         return panel.runModal() == .OK ? panel.url : nil
     }
 
+    /// "12 tasks and 3 categories, exported 9 Dec 2026 at 10:00." — one sentence, so translators control its order
+    /// and punctuation; the counts are their own plural keys.
+    static func summaryLine(taskCount: Int, categoryCount: Int, exportedAt: Date) -> String {
+        let tasks = String(localized: "\(taskCount) tasks", comment: "Import summary: number of tasks")
+        let categories = String(localized: "\(categoryCount) categories", comment: "Import summary: number of categories")
+        let date = exportedAt.formatted(date: .abbreviated, time: .shortened)
+        return String(localized: "\(tasks) and \(categories), exported \(date).",
+                      comment: "Import dialog: “12 tasks and 3 categories, exported ‹date›.”; arguments: the counts, the backup's date")
+    }
+
     func askImportChoice(_ summary: ImportSummary) -> ImportDecision {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = String(localized: "Import this backup?")
-        let tasks = String(localized: "\(summary.taskCount) tasks", comment: "Import summary: number of tasks")
-        let categories = String(localized: "\(summary.categoryCount) categories",
-                                comment: "Import summary: number of categories")
-        var details = String(localized: "\(tasks) and \(categories)",
-                             comment: "Import summary: “12 tasks and 3 categories”") + ", " + String(localized:
-            "exported \(summary.exportedAt.formatted(date: .abbreviated, time: .shortened)).",
-            comment: "Import dialog, after “12 tasks and 3 categories, ”; the argument is when the backup was made")
+        var details = Self.summaryLine(taskCount: summary.taskCount, categoryCount: summary.categoryCount,
+                                       exportedAt: summary.exportedAt)
         details += "\n\n" + String(localized:
             "Replace my tasks: everything in Trellis is replaced; your current tasks are saved to the Backups folder first.")
         details += "\n" + String(localized: "Add to my tasks: the backup's tasks are added after yours.")
