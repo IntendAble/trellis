@@ -32,7 +32,8 @@ final class SystemFileDialogs: FileDialogs {
                                 comment: "Import summary: number of categories")
         var details = String(localized: "\(tasks) and \(categories)",
                              comment: "Import summary: “12 tasks and 3 categories”") + ", " + String(localized:
-            "exported \(summary.exportedAt.formatted(date: .abbreviated, time: .shortened)).")
+            "exported \(summary.exportedAt.formatted(date: .abbreviated, time: .shortened)).",
+            comment: "Import dialog, after “12 tasks and 3 categories, ”; the argument is when the backup was made")
         details += "\n\n" + String(localized:
             "Replace my tasks: everything in Trellis is replaced; your current tasks are saved to the Backups folder first.")
         details += "\n" + String(localized: "Add to my tasks: the backup's tasks are added after yours.")

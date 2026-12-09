@@ -24,6 +24,7 @@
 		18D54B47C2C15860BDF83C89 /* TagSuggestionsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD0F4F1340211B4B68D01ADC /* TagSuggestionsRow.swift */; };
 		1B972E6196A7138E9F7F8BF8 /* SymbolPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F81731E580593FA1B6541 /* SymbolPicker.swift */; };
 		1BD5F13414CB526A8B207229 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D01D2A297D543D40EBCB5F80 /* EmptyStateView.swift */; };
+		20C901DD94C622EDEC4B0A2A /* LocalizationCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4065D19E584FEA08E2466F61 /* LocalizationCatalogTests.swift */; };
 		21553C60EEA0A55FF5C06BA3 /* ReleasedWhenClosed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 283F98C828AD91A909A3BD5E /* ReleasedWhenClosed.swift */; };
 		21A29A92F5CB37CF8E305BF6 /* HiddenTasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68791CE2C56B556EED8B72CE /* HiddenTasksView.swift */; };
 		261DC62C9B7B6BD4CD33D5BF /* ShortcutsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03260B187CDB8DA74A15B34B /* ShortcutsSettingsView.swift */; };
@@ -167,6 +168,7 @@
 		3EE044E47551D3EFEBC4F149 /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
 		3FB5CCAC53026F71CF29D059 /* TaskListModel+Keyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaskListModel+Keyboard.swift"; sourceTree = "<group>"; };
 		3FBF693E1F1F15D87B64A107 /* TaskListKeyboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListKeyboardTests.swift; sourceTree = "<group>"; };
+		4065D19E584FEA08E2466F61 /* LocalizationCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationCatalogTests.swift; sourceTree = "<group>"; };
 		440EC4AF752618CF50BF49E5 /* AppLanguageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguageTests.swift; sourceTree = "<group>"; };
 		4572D12BA70132F456211A83 /* FakeNotificationCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeNotificationCenter.swift; sourceTree = "<group>"; };
 		49CC3AA1894A0BB70B1BD195 /* RenderSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderSnapshotTests.swift; sourceTree = "<group>"; };
@@ -303,6 +305,7 @@
 				DDF0C42CA161A2E98C9AB216 /* ExpansionStoreTests.swift */,
 				52D7AB3BD6FEF339D474E084 /* KeyMappingTests.swift */,
 				B18CEE2F5AD9CAA1719B4E51 /* LatticeLayoutTests.swift */,
+				4065D19E584FEA08E2466F61 /* LocalizationCatalogTests.swift */,
 				B7E7DFEEACE1710411B93EF7 /* MenuBarLabelTests.swift */,
 				2F2C6E080A35D3C60F38AAE0 /* NotificationPreferencesTests.swift */,
 				EDF571AF1528E7D5457CB775 /* OpenEditorTests.swift */,
@@ -626,6 +629,7 @@
 				CA4C4346B71F2633750A1D84 /* InMemoryRepository.swift in Sources */,
 				07BAAE1FAE01142B6D70731C /* KeyMappingTests.swift in Sources */,
 				F674C4A5FF067477D846189E /* LatticeLayoutTests.swift in Sources */,
+				20C901DD94C622EDEC4B0A2A /* LocalizationCatalogTests.swift in Sources */,
 				020FCDB971B2A86125237FAD /* MenuBarLabelTests.swift in Sources */,
 				F8D5D7CA3438A53B3260176E /* NotificationPreferencesTests.swift in Sources */,
 				27ECAC40D8C8A218D8DE6284 /* OpenEditorTests.swift in Sources */,
