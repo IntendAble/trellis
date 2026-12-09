@@ -15,6 +15,8 @@ struct TaskRowView: View {
     let onCommitTitle: (String) -> Void
     let onCancelEdit: () -> Void
     let onDisclosure: () -> Void
+    /// Tab while renaming: completes a `#tag` suggestion. Returns false to let Tab do its usual job.
+    var onTabInTitle: () -> Bool = { false }
     /// Single click on the row (not on its checkbox or disclosure button).
     var onSelect: () -> Void = {}
     /// Double click on the row.
@@ -172,6 +174,7 @@ struct TaskRowView: View {
                 .focused(focus, equals: .title(row.id))
                 .onSubmit { onCommitTitle(titleText) }
                 .onExitCommand(perform: onCancelEdit)
+                .onKeyPress(.tab) { onTabInTitle() ? .handled : .ignored }
         } else {
             Text(row.task.title)
                 .font(titleFont)

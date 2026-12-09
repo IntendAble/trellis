@@ -218,8 +218,17 @@ final class TaskListModel {
     /// Empty or unchanged titles end editing without a change or an error (BC-EDIT-1).
     func commitTitle(_ id: UUID, _ text: String) {
         defer { editingTitleID = nil }
-        guard let title = TitleNormalizer.normalize(text), title != store.tree.task(id)?.title else { return }
-        store.mutateTasks { tree, now in try tree.rename(id, to: title, now: now) }
+        // A #Name tag sets the category with the rename, as one undo step (BC-CAT-3); not on context-only rows.
+        let parsed = isContextOnly(id) ? CategoryTag.Parsed(title: text, categoryID: nil) : parseTags(text)
+        guard let title = TitleNormalizer.normalize(parsed.title), let task = store.tree.task(id) else { return }
+        let renames = title != task.title
+        let categoryID = parsed.categoryID
+        let recategorizes = categoryID.map { store.tree.categoryDiffers(in: id, from: $0) } ?? false
+        guard renames || recategorizes else { return }
+        store.mutateTasks { tree, now in
+            if renames { try tree.rename(id, to: title, now: now) }
+            if recategorizes { try tree.setCategory(id, categoryID, now: now) }
+        }
     }
 
     func cancelEditingTitle() {
@@ -532,18 +541,21 @@ final class TaskListModel {
 
     /// Returns true when a task was created.
     private func createTask(from draft: Draft) -> Bool {
-        guard TitleNormalizer.normalize(draft.text) != nil else { return false }
+        let parsed = parseTags(draft.text)
+        guard TitleNormalizer.normalize(parsed.title) != nil else { return false }
         let id = UUID()
-        // A subtask takes its parent's category (BC-CAT-3); a root task created while one category is filtered
-        // gets that category (BC-CREATE-2).
+        // A #Name tag wins; otherwise a subtask takes its parent's category (BC-CAT-3) and a root task created while
+        // one category is filtered gets that category (BC-CREATE-2).
         var categoryID: UUID?
-        if let parentID = draft.parentID {
+        if let tagged = parsed.categoryID {
+            categoryID = tagged
+        } else if let parentID = draft.parentID {
             categoryID = store.tree.task(parentID)?.categoryID
         } else if case .category(let filtered) = activeFilters.category {
             categoryID = filtered
         }
         store.mutateTasks { tree, now in
-            try tree.create(title: draft.text, parentID: draft.parentID, categoryID: categoryID, id: id, now: now)
+            try tree.create(title: parsed.title, parentID: draft.parentID, categoryID: categoryID, id: id, now: now)
         }
         guard store.tree.task(id) != nil else { return false }
         alwaysVisible.insert(id)

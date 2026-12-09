@@ -30,6 +30,7 @@ struct TaskListView: View {
                         rowView(row, index: index)
                             .id(row.id)
                             .transition(.opacity)
+                        if model.editingTitleID == row.id { tagSuggestions(depth: row.depth) }
                         if model.notesEditorID == row.id {
                             VStack(alignment: .leading, spacing: 0) {
                                 NotesEditor(
@@ -137,6 +138,7 @@ struct TaskListView: View {
             onCommitTitle: { model.commitTitle(row.id, $0) },
             onCancelEdit: { model.cancelEditingTitle() },
             onDisclosure: { model.toggleExpanded(row.id) },
+            onTabInTitle: { model.acceptFirstTagSuggestion() },
             onSelect: {
                 guard !row.isContextOnly else { return }
                 model.commitOpenEditors()
@@ -183,8 +185,19 @@ struct TaskListView: View {
                 focus: $focus,
                 draftID: draft.id,
                 onCommit: { model.commitDraft() },
-                onCancel: { model.finishDraft() }
+                onCancel: { model.finishDraft() },
+                onTab: { model.acceptFirstTagSuggestion() }
             )
+            tagSuggestions(depth: draft.parentID.map { model.store.tree.depth(of: $0) + 1 } ?? 1)
+        }
+    }
+
+    /// Category chips for a `#tag` being typed in the draft or the title being edited.
+    @ViewBuilder
+    private func tagSuggestions(depth: Int) -> some View {
+        let suggestions = model.tagSuggestions
+        if !suggestions.isEmpty {
+            TagSuggestionsRow(depth: depth, suggestions: suggestions) { model.acceptTagSuggestion($0) }
         }
     }
 
