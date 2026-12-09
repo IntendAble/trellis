@@ -94,7 +94,7 @@ extension TaskListModel {
             if number == 0 {
                 categoryID = nil
             } else {
-                guard (1...categories.count).contains(number) else { return false }
+                guard number <= categories.count else { return false }
                 categoryID = categories[number - 1].id
             }
             setCategory(row.id, categoryID)

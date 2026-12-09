@@ -198,4 +198,14 @@ final class TaskListMoveKeyTests: XCTestCase {
         XCTAssertFalse(model.handle(.setCategory(0), textFieldFocused: false), "parent is a context-only row")
         XCTAssertEqual(fixture.store.tree.task(child)?.categoryID, work.id)
     }
+
+    func test_key_optionDigit_noCategories_doesNothing() async throws {
+        let fixture = await StoreFixture()
+        let id = await fixture.add("Task")
+        for category in fixture.store.catalog.ordered { fixture.store.deleteCategory(category.id) }
+        XCTAssertTrue(fixture.store.catalog.ordered.isEmpty)
+        let model = fixture.makeModel()
+        model.select(id)
+        XCTAssertFalse(model.handle(.setCategory(1), textFieldFocused: false))
+    }
 }

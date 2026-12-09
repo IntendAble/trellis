@@ -4,8 +4,11 @@ import TrellisDomain
 /// `#Name` tags in titles (BC-CAT-3): parsing at commit, and suggestions while typing.
 extension TaskListModel {
     /// Parses against the categories as they are now, so a deleted category leaves its tag as typed.
-    func parseTags(_ text: String) -> CategoryTag.Parsed {
-        CategoryTag.parse(text, categories: categories)
+    /// Tags already in `oldTitle` (typed as text, kept before their category existed) are left as text, so
+    /// renaming for a typo never recategorizes a task.
+    func parseTags(_ text: String, ignoringTagsIn oldTitle: String = "") -> CategoryTag.Parsed {
+        let candidates = categories.filter { oldTitle.range(of: "#" + $0.name, options: .caseInsensitive) == nil }
+        return CategoryTag.parse(text, categories: candidates)
     }
 
     /// Categories matching the tag being typed at the end of the draft (when one is open) or the title being edited.

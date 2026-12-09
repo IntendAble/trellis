@@ -75,4 +75,13 @@ final class RowPresentationTests: XCTestCase {
         XCTAssertEqual(state(.trailingDot, category: true, editing: true), .staticDot)
         XCTAssertEqual(state(.checkbox, category: true, selected: true, editing: true), .hidden)
     }
+
+    /// A borderless menu button is as big as its label image, so the image carries the 16-pt hit area (spec).
+    func test_categoryButton_hitAreaIsAtLeast16pt() {
+        XCTAssertGreaterThanOrEqual(CategoryDot.columnWidth, 16)
+        for image in [MenuDotImage.rowDot(for: .blue), MenuDotImage.rowRing] {
+            XCTAssertGreaterThanOrEqual(image.size.width, 16)
+            XCTAssertGreaterThanOrEqual(image.size.height, 16)
+        }
+    }
 }

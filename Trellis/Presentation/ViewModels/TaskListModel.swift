@@ -219,8 +219,11 @@ final class TaskListModel {
     func commitTitle(_ id: UUID, _ text: String) {
         defer { editingTitleID = nil }
         // A #Name tag sets the category with the rename, as one undo step (BC-CAT-3); not on context-only rows.
-        let parsed = isContextOnly(id) ? CategoryTag.Parsed(title: text, categoryID: nil) : parseTags(text)
-        guard let title = TitleNormalizer.normalize(parsed.title), let task = store.tree.task(id) else { return }
+        guard let task = store.tree.task(id) else { return }
+        let parsed = isContextOnly(id)
+            ? CategoryTag.Parsed(title: text, categoryID: nil)
+            : parseTags(text, ignoringTagsIn: task.title)
+        guard let title = TitleNormalizer.normalize(parsed.title) else { return }
         let renames = title != task.title
         let categoryID = parsed.categoryID
         let recategorizes = categoryID.map { store.tree.categoryDiffers(in: id, from: $0) } ?? false

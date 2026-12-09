@@ -27,7 +27,7 @@ struct CategoryDot: View {
     var size: CGFloat = 7
 
     /// Width of the trailing dot column, reserved on every row; also the dot button's hit area.
-    static let columnWidth: CGFloat = 14
+    static let columnWidth: CGFloat = 16
     /// Width of the leading bar style.
     static let barWidth: CGFloat = 3
 

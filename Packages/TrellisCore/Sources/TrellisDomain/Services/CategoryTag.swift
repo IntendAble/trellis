@@ -3,7 +3,7 @@ import Foundation
 /// `#Name` tags typed in a title set the task's category (BC-CAT-3).
 ///
 /// A tag starts with `#` at the start of the text or after whitespace, followed by a category's name (ignoring case,
-/// as `CategoryCatalog` compares names), then the end of the text, whitespace or punctuation. Text that matches no
+/// as `CategoryCatalog` compares names), then the end of the text, whitespace or sentence punctuation. Text that matches no
 /// category is never touched, so `C#`, `#1` and `Issue #42` stay as typed.
 public enum CategoryTag {
     public struct Parsed: Equatable, Sendable {
@@ -65,6 +65,10 @@ public enum CategoryTag {
 
     // MARK: - Private
 
+    /// Sentence punctuation that may follow a tag. Word punctuation (`-`, `'`, `/`, `_`, `#`, `@`) continues a word,
+    /// so `#work-log` or `#Work's` is text, not a tag.
+    private static let tagEnds: Set<Character> = [".", ",", ";", ":", "!", "?", ")", "]", "}", "\"", "”", "»"]
+
     private static func isTagStart(_ chars: [Character], at index: Int) -> Bool {
         chars[index] == "#" && (index == 0 || chars[index - 1].isWhitespace)
     }
@@ -80,7 +84,7 @@ public enum CategoryTag {
             let candidate = String(rest.prefix(length))
             guard candidate.compare(category.name, options: .caseInsensitive) == .orderedSame else { continue }
             let next = index + 1 + length
-            if next < chars.count, chars[next].isLetter || chars[next].isNumber { continue }
+            if next < chars.count, !chars[next].isWhitespace, !tagEnds.contains(chars[next]) { continue }
             best = (length, category.id)
         }
         return best

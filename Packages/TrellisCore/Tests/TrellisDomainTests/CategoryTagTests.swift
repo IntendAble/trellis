@@ -71,4 +71,13 @@ final class CategoryTagTests: XCTestCase {
         XCTAssertEqual(CategoryTag.complete("Buy #wo", with: work), "Buy #Work ")
         XCTAssertEqual(CategoryTag.complete("#", with: side), "#Side projects ")
     }
+
+    func test_parse_tagFollowedByWordPunctuation_noMatch() {
+        for text in ["Fix #work-assistant config", "Return #Work's laptop", "Sync #work/home notes",
+                     "Note #work_log", "Learn #work# now", "Ask #work@team"] {
+            XCTAssertEqual(parse(text), .init(title: text, categoryID: nil), text)
+        }
+        XCTAssertEqual(parse("Done, #work!"), .init(title: "Done,!", categoryID: work.id))
+        XCTAssertEqual(parse("Call \"#work\""), .init(title: "Call \"#work\"", categoryID: nil), "# after a quote isn't a tag start")
+    }
 }

@@ -104,4 +104,20 @@ final class TaskListTagTests: XCTestCase {
         XCTAssertFalse(model.acceptFirstTagSuggestion())
         XCTAssertEqual(model.draft?.text, "Plain text")
     }
+
+    func test_rename_tagAlreadyInOldTitle_isLeftAlone() async throws {
+        let fixture = await StoreFixture()
+        let id = await fixture.add("Lern #Ideas")       // typed as text when Ideas didn't exist, kept as typed
+        let child = await fixture.add("Child", under: id)
+        let model = fixture.makeModel()
+        model.beginEditingTitle(id)
+        model.commitTitle(id, "Learn #Ideas")
+        XCTAssertEqual(fixture.store.tree.task(id)?.title, "Learn #Ideas")
+        XCTAssertNil(fixture.store.tree.task(id)?.categoryID)
+        XCTAssertNil(fixture.store.tree.task(child)?.categoryID)
+        model.beginEditingTitle(id)
+        model.commitTitle(id, "Learn #Ideas #work")   // a new tag still applies
+        XCTAssertEqual(fixture.store.tree.task(id)?.title, "Learn #Ideas")
+        XCTAssertEqual(fixture.store.tree.task(id)?.categoryID, try category("Work", in: fixture).id)
+    }
 }
