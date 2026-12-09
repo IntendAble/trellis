@@ -88,7 +88,7 @@ public enum BackupCodec {
         return try encoder.encode(file)
     }
 
-    public static func decode(_ data: Data) throws -> BackupDocument {
+    public static func decode(_ data: Data, fallbacks: BackupFallbacks = .english) throws -> BackupDocument {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()
@@ -115,7 +115,7 @@ public enum BackupCodec {
         var categories: [Category] = []
         var categoryMap: [UUID: UUID] = [:]
         for var category in decodedCategories.sorted(by: { $0.sortIndex < $1.sortIndex }) {
-            category.name = TitleNormalizer.normalize(category.name) ?? String(localized: "Category")
+            category.name = TitleNormalizer.normalize(category.name) ?? fallbacks.category
             if let first = categories.first(where: { BackupMerge.sameName($0.name, category.name) }) {
                 categoryMap[category.id] = first.id
             } else {
@@ -124,7 +124,7 @@ public enum BackupCodec {
             }
         }
         for index in tasks.indices {
-            tasks[index].title = TitleNormalizer.normalize(tasks[index].title) ?? String(localized: "Untitled task")
+            tasks[index].title = TitleNormalizer.normalize(tasks[index].title) ?? fallbacks.untitledTask
             if let categoryID = tasks[index].categoryID, let mapped = categoryMap[categoryID] {
                 tasks[index].categoryID = mapped
             }
@@ -347,4 +347,17 @@ private struct TaskDTO: Codable {
                         completedAt: completedAt, priority: priority, categoryID: categoryID, sortIndex: sortIndex,
                         pinnedAt: pinnedAt, hiddenAt: hiddenAt, due: dueDate, createdAt: createdAt, updatedAt: updatedAt)
     }
+}
+
+/// Names given at import to a task or category whose name is empty, in the app's language (passed in by the app).
+public struct BackupFallbacks: Sendable, Equatable {
+    public var untitledTask: String
+    public var category: String
+
+    public init(untitledTask: String, category: String) {
+        self.untitledTask = untitledTask
+        self.category = category
+    }
+
+    public static let english = BackupFallbacks(untitledTask: "Untitled task", category: "Category")
 }

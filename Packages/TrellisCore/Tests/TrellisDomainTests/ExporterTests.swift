@@ -48,6 +48,19 @@ final class ExporterTests: XCTestCase {
         """)
     }
 
+    func test_markdown_usesGivenLabels_andLocaleDateTemplate() throws {
+        let (tree, catalog) = try sample()
+        let labels = MarkdownLabels(heading: { "Trellis – Stand \($0)" }, due: { "fällig \($0)" },
+                                    pinned: "angeheftet", hidden: "ausgeblendet")
+        let text = MarkdownExporter.render(tree: tree, catalog: catalog, now: now, calendar: calendar,
+                                           locale: Locale(identifier: "de_DE"), labels: labels)
+        let lines = text.components(separatedBy: "\n")
+        XCTAssertTrue(lines[0].hasPrefix("# Trellis – Stand 6. Dez"), lines[0])
+        XCTAssertTrue(lines[2].contains("· fällig 8. Dez. 2026 17:00 · angeheftet"), lines[2])
+        XCTAssertTrue(lines[4].contains("· fällig 5. Dez. 2026 · ausgeblendet"), lines[4])
+        XCTAssertFalse(text.contains("pinned") || text.contains("hidden") || text.contains("due "), text)
+    }
+
     func test_markdown_emptyTree_hasHeadingOnly() {
         let text = MarkdownExporter.render(tree: TaskTree(tasks: []), catalog: CategoryCatalog(categories: []),
                                            now: now, calendar: calendar, locale: locale)
