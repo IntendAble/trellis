@@ -141,4 +141,71 @@ final class TaskListMoveKeyTests: XCTestCase {
         XCTAssertEqual(model.selection, c)
         XCTAssertFalse(model.handle(.moveDown, textFieldFocused: true))       // typing: ignored
     }
+
+    // MARK: - ⌥1…⌥9, ⌥0 (BC-CAT-3, BC-KEY-1)
+
+    func test_key_optionDigit_setsCategoryInSettingsOrder_andSubtasks() async throws {
+        let fixture = await StoreFixture()
+        let parent = await fixture.add("Parent")
+        let child = await fixture.add("Child", under: parent)
+        let model = fixture.makeModel()
+        model.select(parent)
+        let first = try XCTUnwrap(fixture.store.catalog.ordered.first)
+        XCTAssertTrue(model.handle(.setCategory(1), textFieldFocused: false))
+        XCTAssertEqual(fixture.store.tree.task(parent)?.categoryID, first.id)
+        XCTAssertEqual(fixture.store.tree.task(child)?.categoryID, first.id)
+        let third = fixture.store.catalog.ordered[2]
+        XCTAssertTrue(model.handle(.setCategory(3), textFieldFocused: false))
+        XCTAssertEqual(fixture.store.tree.task(parent)?.categoryID, third.id)
+    }
+
+    func test_key_optionZero_clearsCategory() async throws {
+        let fixture = await StoreFixture()
+        let id = await fixture.add("Task")
+        let model = fixture.makeModel()
+        model.select(id)
+        XCTAssertTrue(model.handle(.setCategory(2), textFieldFocused: false))
+        XCTAssertTrue(model.handle(.setCategory(0), textFieldFocused: false))
+        XCTAssertNil(fixture.store.tree.task(id)?.categoryID)
+    }
+
+    func test_key_optionDigitBeyondCategories_doesNothing() async throws {
+        let fixture = await StoreFixture()
+        let id = await fixture.add("Task")
+        let model = fixture.makeModel()
+        model.select(id)
+        XCTAssertEqual(fixture.store.catalog.ordered.count, 5)
+        let before = fixture.store.tree
+        XCTAssertFalse(model.handle(.setCategory(9), textFieldFocused: false))
+        XCTAssertFalse(model.handle(.setCategory(6), textFieldFocused: false))
+        XCTAssertEqual(fixture.store.tree, before)
+    }
+
+    func test_key_optionDigit_ignoredWhileTextFieldFocused_andOnContextOnlyRow() async throws {
+        let fixture = await StoreFixture()
+        let parent = await fixture.add("Parent")
+        let child = await fixture.add("Child", under: parent)
+        let work = try XCTUnwrap(fixture.store.catalog.ordered.first { $0.name == "Work" })
+        let model = fixture.makeModel()
+        model.select(parent)
+        XCTAssertFalse(model.handle(.setCategory(1), textFieldFocused: true), "typing: ⌥1 types its character")
+        XCTAssertNil(fixture.store.tree.task(parent)?.categoryID)
+        fixture.store.mutateTasks { tree, now in
+            try tree.setCategory(child, work.id, now: now)
+        }
+        model.setCategoryFilter(.category(work.id))
+        model.select(parent)
+        XCTAssertFalse(model.handle(.setCategory(0), textFieldFocused: false), "parent is a context-only row")
+        XCTAssertEqual(fixture.store.tree.task(child)?.categoryID, work.id)
+    }
+
+    func test_key_optionDigit_noCategories_doesNothing() async throws {
+        let fixture = await StoreFixture()
+        let id = await fixture.add("Task")
+        for category in fixture.store.catalog.ordered { fixture.store.deleteCategory(category.id) }
+        XCTAssertTrue(fixture.store.catalog.ordered.isEmpty)
+        let model = fixture.makeModel()
+        model.select(id)
+        XCTAssertFalse(model.handle(.setCategory(1), textFieldFocused: false))
+    }
 }

@@ -54,4 +54,34 @@ final class RowPresentationTests: XCTestCase {
             "Not completed, due 5 December 2026, overdue"
         )
     }
+
+    func test_categoryButtonState_coversStylesHoverAndContextOnly() {
+        typealias S = TaskRowView.CategoryButtonState
+        func state(_ style: CategoryIndicatorStyle, category: Bool, hovered: Bool = false, selected: Bool = false,
+                   contextOnly: Bool = false, editing: Bool = false) -> S {
+            TaskRowView.categoryButtonState(style: style, hasCategory: category, isHovered: hovered,
+                                            isSelected: selected, isContextOnly: contextOnly, isEditing: editing)
+        }
+        XCTAssertEqual(state(.trailingDot, category: true), .dot)
+        XCTAssertEqual(state(.trailingDot, category: false), .hidden)
+        XCTAssertEqual(state(.trailingDot, category: false, hovered: true), .empty)
+        XCTAssertEqual(state(.trailingDot, category: false, selected: true), .empty)
+        XCTAssertEqual(state(.checkbox, category: true), .hidden)
+        XCTAssertEqual(state(.checkbox, category: true, selected: true), .dot)
+        XCTAssertEqual(state(.leadingBar, category: false, hovered: true), .empty)
+        XCTAssertEqual(state(.leadingBar, category: true, hovered: true), .dot)
+        XCTAssertEqual(state(.trailingDot, category: true, hovered: true, contextOnly: true), .staticDot)
+        XCTAssertEqual(state(.trailingDot, category: false, hovered: true, contextOnly: true), .hidden)
+        XCTAssertEqual(state(.trailingDot, category: true, editing: true), .staticDot)
+        XCTAssertEqual(state(.checkbox, category: true, selected: true, editing: true), .hidden)
+    }
+
+    /// A borderless menu button is as big as its label image, so the image carries the 16-pt hit area (spec).
+    func test_categoryButton_hitAreaIsAtLeast16pt() {
+        XCTAssertGreaterThanOrEqual(CategoryDot.columnWidth, 16)
+        for image in [MenuDotImage.rowDot(for: .blue), MenuDotImage.rowRing] {
+            XCTAssertGreaterThanOrEqual(image.size.width, 16)
+            XCTAssertGreaterThanOrEqual(image.size.height, 16)
+        }
+    }
 }

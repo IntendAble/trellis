@@ -90,4 +90,37 @@ enum MenuDotImage {
         cache[color] = image
         return image
     }
+
+    private static var rowCache: [CategoryColor: NSImage] = [:]
+
+    /// The row button's image: 16 × 16 pt, which is also its hit area (a borderless menu button is as big as its
+    /// label), with the 7-pt mark centred.
+    private static let rowImageSize = NSSize(width: 16, height: 16)
+    private static let rowMarkRect = NSRect(x: 4.5, y: 4.5, width: 7, height: 7)
+
+    /// A 7-pt dot for a row's category button. A borderless `Menu` draws only text and images in its label.
+    static func rowDot(for color: CategoryColor) -> NSImage {
+        if let cached = rowCache[color] { return cached }
+        let image = NSImage(size: rowImageSize, flipped: false) { _ in
+            NSColor(color.color).setFill()
+            NSBezierPath(ovalIn: rowMarkRect).fill()
+            return true
+        }
+        image.isTemplate = false
+        rowCache[color] = image
+        return image
+    }
+
+    /// An empty 7-pt circle for a row without a category; drawn per appearance.
+    static let rowRing: NSImage = {
+        let image = NSImage(size: rowImageSize, flipped: false) { _ in
+            NSColor.tertiaryLabelColor.setStroke()
+            let path = NSBezierPath(ovalIn: rowMarkRect.insetBy(dx: 0.5, dy: 0.5))
+            path.lineWidth = 1
+            path.stroke()
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }()
 }

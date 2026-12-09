@@ -15,6 +15,8 @@ struct TaskRowView: View {
     let onCommitTitle: (String) -> Void
     let onCancelEdit: () -> Void
     let onDisclosure: () -> Void
+    /// Tab while renaming: completes a `#tag` suggestion. Returns false to let Tab do its usual job.
+    var onTabInTitle: () -> Bool = { false }
     /// Single click on the row (not on its checkbox or disclosure button).
     var onSelect: () -> Void = {}
     /// Double click on the row.
@@ -38,6 +40,10 @@ struct TaskRowView: View {
 
     /// Where the category colour is drawn.
     var categoryStyle: CategoryIndicatorStyle = .trailingDot
+    /// Categories for the dot's menu, in Settings order.
+    var categories: [TrellisDomain.Category] = []
+    /// A category (or nil for none) was picked from the dot's menu.
+    var onCategory: (UUID?) -> Void = { _ in }
 
     @State private var isHovered = false
 
@@ -62,20 +68,7 @@ struct TaskRowView: View {
                 ProgressRing(progress: progress)
                     .allowsHitTesting(false)
             }
-            if categoryStyle == .trailingDot {
-                // The slot is always reserved so dates, marks and dots line up from row to row.
-                Group {
-                    if let category {
-                        CategoryDot(color: category.color)
-                    } else {
-                        Color.clear
-                    }
-                }
-                .frame(width: CategoryDot.columnWidth)
-                .opacity(categoryDimmed ? 0.5 : 1)
-                .accessibilityHidden(true)
-                .allowsHitTesting(false)
-            }
+            categorySlot
         }
         .padding(.leading, Tokens.rowLeading + Tokens.inset(forDepth: row.depth))
         .padding(.trailing, Tokens.space3)
@@ -172,6 +165,7 @@ struct TaskRowView: View {
                 .focused(focus, equals: .title(row.id))
                 .onSubmit { onCommitTitle(titleText) }
                 .onExitCommand(perform: onCancelEdit)
+                .onKeyPress(.tab) { onTabInTitle() ? .handled : .ignored }
         } else {
             Text(row.task.title)
                 .font(titleFont)
@@ -215,6 +209,70 @@ struct TaskRowView: View {
                  arrowEdge: .bottom) {
             dueEditor()
         }
+    }
+
+    /// What the category column shows (BC-CAT-3): a dot that opens the category menu, an empty circle (no category)
+    /// on hover or selection, or nothing.
+    enum CategoryButtonState: Equatable { case hidden, staticDot, dot, empty }
+
+    static func categoryButtonState(style: CategoryIndicatorStyle, hasCategory: Bool, isHovered: Bool,
+                                    isSelected: Bool, isContextOnly: Bool, isEditing: Bool) -> CategoryButtonState {
+        if isContextOnly || isEditing {
+            return style == .trailingDot && hasCategory ? .staticDot : .hidden
+        }
+        let active = isHovered || isSelected
+        if style == .trailingDot {
+            return hasCategory ? .dot : (active ? .empty : .hidden)
+        }
+        return active ? (hasCategory ? .dot : .empty) : .hidden
+    }
+
+    private var categoryState: CategoryButtonState {
+        Self.categoryButtonState(style: categoryStyle, hasCategory: category != nil, isHovered: isHovered,
+                                 isSelected: isSelected, isContextOnly: row.isContextOnly, isEditing: isEditing)
+    }
+
+    /// In the "Dot at the right" style the column is always reserved so dates, marks and dots line up from row to row.
+    @ViewBuilder
+    private var categorySlot: some View {
+        let state = categoryState
+        if state != .hidden || categoryStyle == .trailingDot {
+            Group {
+                switch state {
+                case .hidden:
+                    Color.clear
+                case .staticDot:
+                    if let category {
+                        CategoryDot(color: category.color)
+                            .opacity(categoryDimmed ? 0.5 : 1)
+                            .accessibilityHidden(true)
+                    }
+                case .dot, .empty:
+                    categoryMenu(isEmpty: state == .empty)
+                }
+            }
+            .frame(width: CategoryDot.columnWidth, height: Tokens.rowHeight)
+        }
+    }
+
+    private func categoryMenu(isEmpty: Bool) -> some View {
+        Menu {
+            CategoryMenuContent(categories: categories, current: row.task.categoryID, onPick: onCategory)
+        } label: {
+            if let category, !isEmpty {
+                Image(nsImage: MenuDotImage.rowDot(for: category.color))
+            } else {
+                Image(nsImage: MenuDotImage.rowRing)
+            }
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .opacity(!isEmpty && categoryDimmed ? 0.5 : 1)
+        .frame(width: CategoryDot.columnWidth, height: Tokens.rowHeight)
+        .contentShape(Rectangle())
+        .help(isEmpty ? Text("Add category") : Text("Change category"))
+        .accessibilityLabel(isEmpty ? Text("Add category") : Text("Change category"))
     }
 
     private var showsAddDate: Bool {

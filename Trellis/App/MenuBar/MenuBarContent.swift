@@ -232,6 +232,12 @@ private struct ReadyContent: View {
                 .keyboardShortcut("i", modifiers: .command)
             Button("Due date") { _ = model.handle(.editDue, textFieldFocused: model.isEditingText) }
                 .keyboardShortcut("d", modifiers: .command)
+            // ⌥1…⌥9 / ⌥0 set the selected task's category. Off while typing anywhere, so ⌥ keeps typing ¡™£….
+            ForEach(0...9, id: \.self) { number in
+                Button("Category \(number)") { _ = model.handle(.setCategory(number), textFieldFocused: false) }
+                    .keyboardShortcut(KeyEquivalent(Character("\(number)")), modifiers: .option)
+                    .disabled(model.isEditingText || model.isSearching || model.isShowingHidden)
+            }
             Button("Search") { model.focusSearch() }
                 .keyboardShortcut("f", modifiers: .command)
             Button("Undo") { _ = model.handle(.undo, textFieldFocused: false) }

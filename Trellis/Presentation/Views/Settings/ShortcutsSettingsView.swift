@@ -16,6 +16,7 @@ struct ShortcutsSettingsView: View {
             Shortcut(keys: "Space", action: "Complete or reopen"),
             Shortcut(keys: "⌘I", action: "Notes"),
             Shortcut(keys: "⌘D", action: "Due date"),
+            Shortcut(keys: "⌥1…⌥9 / ⌥0", action: "Set a category (Settings order) / no category"),
             Shortcut(keys: "⌫, ⌘⌫ or ⌦", action: "Delete (Return confirms a task with subtasks)"),
             Shortcut(keys: "⌘Z / ⇧⌘Z", action: "Undo / redo"),
         ]),

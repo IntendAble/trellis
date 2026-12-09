@@ -9,6 +9,8 @@ struct DraftRowView: View {
     let draftID: UUID
     let onCommit: () -> Void
     let onCancel: () -> Void
+    /// Tab: completes a `#tag` suggestion. Returns false to let Tab do its usual job.
+    var onTab: () -> Bool = { false }
 
     var body: some View {
         HStack(spacing: Tokens.space1 + 2) {
@@ -22,6 +24,7 @@ struct DraftRowView: View {
                 .focused(focus, equals: .draft(draftID))
                 .onSubmit(onCommit)
                 .onExitCommand(perform: onCancel)
+                .onKeyPress(.tab) { onTab() ? .handled : .ignored }
         }
         .padding(.leading, Tokens.rowLeading + Tokens.inset(forDepth: depth))
         .padding(.trailing, Tokens.space3)
