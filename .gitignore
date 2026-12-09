@@ -23,3 +23,4 @@ Packages/*/.swiftpm/
 # Local launch-video and brag tool output (large; never commit)
 brag-output/
 launch-video/
+__pycache__/

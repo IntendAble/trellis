@@ -50,7 +50,7 @@ Success = no failures / `** TEST SUCCEEDED **`. Never mask exit codes.
 - Domain types are `Sendable` structs; inject `now: Date` instead of reading the clock in domain code.
 - Typed errors (`TaskTreeError`); no `fatalError` for recoverable conditions.
 - Naming: types `UpperCamelCase`, files named after their primary type, extensions as `Type+Topic.swift`; tests `test_<behavior>_<condition>_<expectation>`.
-- User-visible strings in `Trellis/Resources/Localizable.xcstrings`, sentence case, plain verbs; errors say what happened and what to do.
+- User-visible strings in `Trellis/Resources/Localizable.xcstrings`, sentence case, plain verbs; errors say what happened and what to do. Add a translator `comment:` where meaning is ambiguous. After changing copy run `scripts/sync-strings.sh`; every string needs all 18 languages in the same change (drafts as `needs_review` via `scripts/catalog_tool.py merge`; see `docs/TRANSLATING.md`). TrellisDomain holds no translations — the app passes localized text in (`AppLanguage`).
 - Logger subsystem `app.trellis`; never log titles, notes or category names.
 - 4-space indent; zero compiler warnings.
 - Use the project skill `frontend-design` (`.agents/skills/frontend-design`) for UI and visual design work; native macOS constraints win over web-oriented advice.

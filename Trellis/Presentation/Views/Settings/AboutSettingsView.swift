@@ -1,9 +1,12 @@
 import AppKit
 import SwiftUI
 
-/// Settings → About: name, version, licence.
+/// Settings → About: name, version, licence, and a link to the translation guide (BC-SET-2).
 struct AboutSettingsView: View {
     var bundle: Bundle = .main
+
+    /// The contributor guide for translations; opens in the default browser (Trellis has no network code).
+    static let translationGuideURL = URL(string: "https://github.com/IntendAble/trellis/blob/main/docs/TRANSLATING.md")!
 
     static func versionText(_ info: [String: Any]?) -> String {
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
@@ -33,6 +36,11 @@ struct AboutSettingsView: View {
             Text("Your tasks are stored only on this Mac.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
+            Link(String(localized: "Help translate Trellis", comment: "About: link to the guide for improving translations"),
+                 destination: Self.translationGuideURL)
+                .font(.callout)
+                .padding(.top, Tokens.space2)
+                .help(Self.translationGuideURL.absoluteString)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

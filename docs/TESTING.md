@@ -28,6 +28,10 @@ xcodebuild -project Trellis.xcodeproj -scheme Trellis -destination 'platform=mac
 
 Success means `swift test` reports no failures and `xcodebuild` ends with `** TEST SUCCEEDED **`.
 
+The test scheme runs in English (`language: en`, `region: US` in `project.yml`), so text assertions hold on any Mac. After changing user-visible text run `scripts/sync-strings.sh` and commit the catalog; CI runs it on the test build and fails on any difference. `LocalizationCatalogTests` fails until every new or changed string has all 18 languages with the same placeholders and the plural forms each needs.
+
+Language renders: `xcodebuild … test -only-testing:TrellisTests/LocalizedRenderTests -testLanguage de` (and `ja`) writes `localized-*-‹lang›.png` to `$TMPDIR/TrellisRenders/`; check them by eye for clipped or overlapping text.
+
 ## Manual lifecycle checklist
 
 Results are recorded in [ADR 0005](decisions/0005-menu-bar-lifecycle.md).
@@ -79,6 +83,7 @@ Run on the latest macOS available, and on macOS 14 when a machine is available.
 | ML-41 | Reset with `defaults delete app.trellis.Trellis walkthroughSeen`, relaunch, open the popover; step through with Next and Back; close and reopen the popover midway; finish with Done; relaunch; then gear menu → Show walkthrough | Welcome card appears above the list with 5 dots; the step is kept when reopening; after Done it doesn't return on relaunch; Show walkthrough starts again at Welcome; the popover never grows past its usual height |
 | ML-42 | Release build: launch, note Trellis in Activity Monitor (Memory); open and close the popover; open Settings, visit every tab (open a category's symbol picker), type a new category name, close Settings with the name unsubmitted; reopen Settings | About 15 MB after launch and under 30 MB after the popover; memory drops back after Settings closes instead of staying up; the typed category name was saved; reopened Settings shows every tab normally, never blank |
 | ML-43 | Quick category: in each Category colour style, hover a row and click its dot / empty circle, pick a category; select a task, press ⌥1 then ⌥0; rename a task and press ⌥2 while typing; add a task typing "Buy milk #wo", press Tab, then Return; add "Learn C#" and "Fix #1" | The menu opens from the dot in every style and sets the category (subtasks follow); ⌥1 sets the first category, ⌥0 clears; ⌥2 types ™ in the title; a Work chip shows under the row, Tab completes "#Work ", the task is "Buy milk" in Work; "Learn C#" and "Fix #1" keep their text and get no category |
+| ML-44 | Languages: in System Settings → General → Language & Region → Applications set Trellis to German, then Japanese, then Sinhala (relaunch each time); walk the popover (add a task with a due date, open filters, delete a task with subtasks), let a reminder fire, visit every Settings tab, Show walkthrough; in About click Help translate Trellis | Every text is in the chosen language (task data stays as typed), nothing is cut off or overlaps in the 360 pt popover, plural counts read naturally, dates use the language's format; the link opens docs/TRANSLATING.md on GitHub in the browser |
 
 ## Render snapshots
 

@@ -36,6 +36,7 @@ Rendered from the app's own views by `WindowCaptureTests` (sample data).
 | Reduce Motion, Increase Contrast and VoiceOver support | Implemented |
 | Backup and restore, Markdown and CSV export (Settings → Data) | Implemented |
 | First-start walkthrough (gear menu → Show walkthrough) | Implemented |
+| 19 languages: English, German, French, Spanish, Italian, Portuguese (Brazil), Japanese, Korean, Chinese (Simplified, Traditional), Dutch, Russian, Polish, Turkish, Swedish, Ukrainian, Hindi, Sinhala, Tamil — translations other than English need review by native speakers ([help translate](docs/TRANSLATING.md)) | Implemented |
 
 The full scope and what comes later live in [docs/ROADMAP.md](docs/ROADMAP.md).
 

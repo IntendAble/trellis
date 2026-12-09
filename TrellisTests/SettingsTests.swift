@@ -160,6 +160,11 @@ final class SettingsTests: XCTestCase {
                        "Version 0.1.0 (7)")
     }
 
+    func test_about_translationGuideURL_pointsAtGuide() {
+        XCTAssertEqual(AboutSettingsView.translationGuideURL.absoluteString,
+                       "https://github.com/IntendAble/trellis/blob/main/docs/TRANSLATING.md")
+    }
+
     // MARK: Launch at login
 
     func test_launchAtLogin_registersAndReflectsStatus() {
