@@ -153,7 +153,9 @@ struct TaskListView: View {
             onEditDue: { model.openDueEditor(row.id) },
             dueEditor: { AnyView(dueEditor(for: row)) },
             onDueEditorDismissed: { if model.dueEditorID == row.id { model.dueEditorID = nil } },
-            categoryStyle: CategoryIndicatorStyle(rawValue: categoryStyleRaw) ?? .trailingDot
+            categoryStyle: CategoryIndicatorStyle(rawValue: categoryStyleRaw) ?? .trailingDot,
+            categories: model.categories,
+            onCategory: { model.setCategory(row.id, $0) }
         )
         // onGeometryChange reports every change, including position-only moves; the GeometryReader +
         // preference pattern did not, which left stale frames (and a wrong lattice) after loading at launch.
