@@ -41,6 +41,12 @@ jobs:
           -project Trellis.xcodeproj
           -scheme Trellis
           -destination 'platform=macOS'
+          -derivedDataPath build/ci
           CODE_SIGNING_ALLOWED=NO
           SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
           test
+
+      - name: Check the string catalog matches the code
+        run: |
+          scripts/sync-strings.sh build/ci
+          git diff --exit-code Trellis/Resources/Localizable.xcstrings

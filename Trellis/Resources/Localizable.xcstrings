@@ -1,21 +1,37 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%lld tasks will become uncategorized.": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld task will become uncategorized."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+      "shouldTranslate" : false
+    },
+    "%@ and %@" : {
+      "comment" : "Import summary: “12 tasks and 3 categories”",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and %2$@"
+          }
+        }
+      }
+    },
+    "%@ due" : {},
+    "%lld categories" : {
+      "comment" : "Import summary: number of categories",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld category"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld tasks will become uncategorized."
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld categories"
                 }
               }
             }
@@ -23,28 +39,610 @@
         }
       }
     },
-    "Delete \"%@\" and %lld subtasks?": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Delete \"%1$@\" and %2$lld subtask?"
+    "%lld completed" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld completed"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Delete \"%1$@\" and %2$lld subtasks?"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld completed"
                 }
               }
             }
           }
         }
       }
+    },
+    "%lld due" : {
+      "comment" : "Filter chip: number of tasks due today or overdue. Keep it short."
+    },
+    "%lld results" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld result"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld results"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tasks" : {
+      "comment" : "Import summary: number of tasks",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld task"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tasks due today or overdue" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld task due today or overdue"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks due today or overdue"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tasks will become uncategorized." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld task will become uncategorized."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks will become uncategorized."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1 day before" : {},
+    "1 hour before" : {},
+    "1 week before" : {},
+    "15 minutes before" : {},
+    "2 days before" : {},
+    "30 minutes before" : {},
+    "5 minutes before" : {},
+    "A category with this name already exists." : {},
+    "A little structure for everything on your mind." : {},
+    "A little structure for everything on your mind. Your tasks stay on this Mac; nothing goes online." : {},
+    "A task can't be moved inside itself." : {},
+    "A task is due" : {},
+    "About" : {},
+    "Add category" : {},
+    "Add due date" : {},
+    "Add subtask" : {},
+    "Add tasks" : {},
+    "Add time" : {},
+    "Add to my tasks" : {},
+    "Add to my tasks: the backup's tasks are added after yours." : {},
+    "Added %lld tasks." : {
+      "comment" : "After adding a backup's tasks",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld task."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld tasks."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "All" : {},
+    "All open tasks" : {},
+    "All tasks" : {},
+    "Allow Trellis in Login Items to finish." : {},
+    "Allowed" : {},
+    "Also restore settings from this backup" : {},
+    "An outline with checkboxes, for notes and documents." : {},
+    "Any priority" : {},
+    "Appearance" : {},
+    "At due time" : {},
+    "Back" : {},
+    "Back up and restore" : {},
+    "Back up your tasks in Settings → Data. Press Escape to close Trellis; it stays in the menu bar." : {},
+    "Back up…" : {},
+    "Backup imported" : {},
+    "Backup…" : {},
+    "Bar at the left" : {},
+    "Before replacing your tasks, Trellis saves them to its Backups folder. Exports and backups are plain files and aren't encrypted." : {},
+    "Bell" : {},
+    "Blue" : {
+      "comment" : "Category colour name"
+    },
+    "Brown" : {
+      "comment" : "Category colour name"
+    },
+    "CSV…" : {},
+    "Cancel" : {},
+    "Categories" : {},
+    "Categories are unavailable while your task data can't be opened." : {},
+    "Category" : {
+      "comment" : "Name for an imported category with an empty name"
+    },
+    "Category %lld" : {},
+    "Category colour" : {},
+    "Category names can't be empty." : {},
+    "Category suggestions" : {},
+    "Category: %@" : {},
+    "Change category" : {},
+    "Change due date" : {},
+    "Checkbox colour" : {},
+    "Chime" : {},
+    "Choose a Trellis backup" : {},
+    "Clear filters" : {},
+    "Clear search" : {},
+    "Close what's open, clear the search, leave Hidden tasks, then close the popover" : {},
+    "Collapse" : {},
+    "Collapse or expand; ← on a subtask selects its parent" : {},
+    "Collapsed" : {},
+    "Color" : {},
+    "Color: %@" : {},
+    "Complete or reopen" : {},
+    "Completed" : {},
+    "Completed tasks" : {},
+    "Copy" : {},
+    "Couldn't save a backup of your current tasks, so nothing was imported. %@" : {},
+    "Couldn't save the export. %@" : {},
+    "Couldn't save the imported tasks. Trellis reloaded your saved tasks; nothing was imported." : {},
+    "Couldn't save your last change. Trellis reloaded your saved tasks." : {},
+    "Couldn't turn off Open at login. Remove Trellis in System Settings → General → Login Items instead." : {},
+    "Couldn't turn on Open at login. Add Trellis in System Settings → General → Login Items instead." : {},
+    "Custom order" : {},
+    "Cut" : {},
+    "Dark" : {},
+    "Data" : {},
+    "Date" : {},
+    "Date created" : {},
+    "Date updated" : {},
+    "Date-only tasks remind at" : {},
+    "Default" : {},
+    "Default sort" : {},
+    "Delete" : {},
+    "Delete \"%@\" and %lld subtasks?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete \"%1$@\" and %2$lld subtask?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete \"%1$@\" and %2$lld subtasks?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete \"%@\"?" : {},
+    "Delete (Return confirms a task with subtasks)" : {},
+    "Delete category…" : {},
+    "Delete…" : {},
+    "Dismiss" : {},
+    "Done" : {},
+    "Dot at the right" : {},
+    "Due %@" : {},
+    "Due %@ at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Due %1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "Due date" : {},
+    "Due date…" : {},
+    "Due today" : {},
+    "Due today and overdue" : {},
+    "Due today at %@" : {},
+    "Due tomorrow" : {},
+    "Due tomorrow at %@" : {},
+    "Due yesterday" : {},
+    "Due yesterday at %@" : {},
+    "Edit" : {},
+    "Escape" : {
+      "comment" : "Key name (esc)"
+    },
+    "Every task, category and setting in one file Trellis can import again." : {},
+    "Expand" : {},
+    "Expanded" : {},
+    "Export" : {},
+    "Export as CSV…" : {},
+    "Export as Markdown…" : {},
+    "Filter and sort" : {},
+    "Find things" : {},
+    "General" : {},
+    "Gray" : {
+      "comment" : "Category colour name"
+    },
+    "Green" : {
+      "comment" : "Category colour name"
+    },
+    "Hidden (%lld)" : {},
+    "Hidden completed tasks are one click away under “N completed” in the popover. The default sort applies each time Trellis starts." : {},
+    "Hidden tasks" : {},
+    "Hide" : {
+      "comment" : "Command: hide this task (verb), not the state “hidden”"
+    },
+    "Hide completed" : {},
+    "Hide notes" : {},
+    "High" : {
+      "comment" : "Priority level"
+    },
+    "High and above" : {},
+    "High priority" : {},
+    "Icon" : {},
+    "Ideas" : {
+      "comment" : "Default category name"
+    },
+    "Import backup…" : {},
+    "Import this backup?" : {},
+    "In a hidden task" : {},
+    "Indent" : {},
+    "Indent / outdent (Custom order, no filters)" : {},
+    "Indigo" : {
+      "comment" : "Category colour name"
+    },
+    "Keep a copy" : {},
+    "Learning" : {
+      "comment" : "Default category name"
+    },
+    "Light" : {},
+    "Low" : {
+      "comment" : "Priority level"
+    },
+    "Low and above" : {},
+    "Low priority" : {},
+    "Mark as completed" : {},
+    "Mark as not completed" : {},
+    "Mark done" : {},
+    "Markdown…" : {},
+    "Medium" : {
+      "comment" : "Priority level"
+    },
+    "Medium and above" : {},
+    "Medium priority" : {},
+    "Menu bar count" : {},
+    "Mint" : {
+      "comment" : "Category colour name"
+    },
+    "More actions for %@" : {},
+    "Move among siblings (Custom order, no filters)" : {},
+    "Moving around" : {},
+    "Name" : {},
+    "New category" : {},
+    "New subtask of the selected task" : {},
+    "New task" : {},
+    "Next" : {},
+    "Next week" : {},
+    "No category" : {},
+    "No hidden tasks match “%@”." : {},
+    "No hidden tasks. Hide a task from its menu to tuck it away here." : {},
+    "No tasks match these filters." : {},
+    "No tasks match “%@”." : {},
+    "None" : {
+      "comment" : "Priority: no priority"
+    },
+    "Not allowed" : {},
+    "Not completed" : {},
+    "Notes" : {},
+    "Nothing on your mind yet." : {},
+    "Notifications" : {},
+    "Notifications can appear on the lock screen. When titles are off, they say “A task is due”." : {},
+    "Off" : {},
+    "One task per row, for spreadsheets." : {},
+    "Open Login Items" : {},
+    "Open System Settings" : {},
+    "Open at login" : {},
+    "Open source under the MIT License." : {},
+    "Open tasks" : {},
+    "Orange" : {
+      "comment" : "Category colour name"
+    },
+    "Organise" : {},
+    "Outdent" : {},
+    "Paste" : {},
+    "Permission" : {},
+    "Personal" : {
+      "comment" : "Default category name"
+    },
+    "Pin" : {
+      "comment" : "Command: pin this task to the top (verb)"
+    },
+    "Pink" : {
+      "comment" : "Category colour name"
+    },
+    "Pinned" : {},
+    "Pinned, %lld tasks" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pinned, %lld task"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pinned, %lld tasks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Play sound" : {},
+    "Pluck" : {},
+    "Press ⌘N for a new task and Return for the next one. ⇧⌘N adds a subtask; Tab indents a task under the one above, up to four levels." : {},
+    "Press ⌘N or click New task to add your first one." : {},
+    "Priority" : {},
+    "Priority: %@" : {},
+    "Projects" : {
+      "comment" : "Default category name"
+    },
+    "Purple" : {
+      "comment" : "Category colour name"
+    },
+    "Quit Trellis" : {},
+    "Red" : {
+      "comment" : "Category colour name"
+    },
+    "Redo" : {},
+    "Reminder %lld" : {},
+    "Reminders" : {},
+    "Remove date" : {},
+    "Rename the selected task" : {},
+    "Replace my tasks" : {},
+    "Replace my tasks: everything in Trellis is replaced; your current tasks are saved to the Backups folder first." : {},
+    "Restore" : {},
+    "Return" : {
+      "comment" : "Key name (↩)"
+    },
+    "Right-click a task to set its priority, category or due date (⌘D), or to pin or hide it. For a category, click its dot, press ⌥1–⌥9, or type #Work in the title." : {},
+    "Search" : {},
+    "Search and app" : {},
+    "Search hidden tasks" : {},
+    "Select All" : {},
+    "Select the previous or next task" : {},
+    "Set a category (Settings order) / no category" : {},
+    "Set category to %@" : {},
+    "Settings" : {},
+    "Settings and quit" : {},
+    "Settings…" : {},
+    "Shortcuts" : {},
+    "Show" : {},
+    "Show Backups folder in Finder" : {},
+    "Show all tasks" : {},
+    "Show completed tasks until the popover closes" : {},
+    "Show hidden tasks" : {},
+    "Show in Finder" : {},
+    "Show in list" : {},
+    "Show in place" : {},
+    "Show notes" : {},
+    "Show task titles in notifications" : {},
+    "Show tasks due today and overdue" : {},
+    "Show walkthrough" : {},
+    "Shown next to the Trellis icon when it's above zero." : {},
+    "Skip" : {},
+    "Snooze 10 min" : {},
+    "Some of these tasks are already in Trellis. Adding makes copies." : {},
+    "Something went wrong. Try again." : {},
+    "Sort by" : {},
+    "Sound" : {},
+    "Space" : {
+      "comment" : "Key name (space bar)"
+    },
+    "Subtasks done: %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Subtasks done: %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Switch to Custom order to rearrange" : {},
+    "System" : {},
+    "Task keys work while the list has focus, not while you're typing." : {},
+    "Tasks" : {},
+    "Tasks can be nested up to 4 levels." : {},
+    "Teal" : {
+      "comment" : "Category colour name"
+    },
+    "That category no longer exists." : {},
+    "That date doesn't exist. Pick another day." : {},
+    "That position isn't available." : {},
+    "That task no longer exists." : {},
+    "There's no task above to indent under." : {},
+    "This backup was made by a newer Trellis. Update Trellis to import it." : {},
+    "This file is too large to be a Trellis backup." : {},
+    "This file isn't a Trellis backup Trellis can read." : {},
+    "This task is already at the top level." : {},
+    "Time" : {},
+    "Title" : {},
+    "Titles can't be empty." : {},
+    "To undo the import, press ⌘Z in the Trellis popover." : {},
+    "Today" : {
+      "comment" : "Due date label: due today"
+    },
+    "Tomorrow" : {},
+    "Trellis" : {
+      "shouldTranslate" : false
+    },
+    "Trellis asks the first time you set a due date." : {},
+    "Trellis couldn't open your task data." : {},
+    "Trellis couldn't read your task data, so changes are turned off. Quit and reopen Trellis." : {},
+    "Trellis couldn't read your task data." : {},
+    "Trellis is reloading your tasks. Try again in a moment." : {},
+    "Trellis is still loading your tasks. Try again in a moment." : {},
+    "Trellis — %@" : {
+      "comment" : "Markdown export heading; the argument is today's date"
+    },
+    "Unavailable" : {},
+    "Undo" : {},
+    "Undo / redo" : {},
+    "Unpin" : {
+      "comment" : "Command: unpin this task (verb)"
+    },
+    "Untitled task" : {
+      "comment" : "Name for an imported task with an empty title"
+    },
+    "Urgent" : {
+      "comment" : "Priority level"
+    },
+    "Urgent only" : {},
+    "Urgent priority" : {},
+    "Version %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Version %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Walkthrough, step %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Walkthrough, step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Welcome to Trellis" : {},
+    "Work" : {
+      "comment" : "Default category name"
+    },
+    "Yellow" : {
+      "comment" : "Category colour name"
+    },
+    "Yesterday" : {},
+    "You can undo this with ⌘Z." : {},
+    "You choose whether to replace your tasks or add to them, and whether to restore settings." : {},
+    "Your previous tasks were saved as “%@” in the Backups folder." : {},
+    "Your settings were restored from the backup; ⌘Z doesn't undo them." : {},
+    "Your tasks are stored only on this Mac." : {},
+    "due %@" : {
+      "comment" : "Markdown export: a task's due date; the argument is the date"
+    },
+    "due %@ at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "due %1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "exported %@." : {},
+    "hidden" : {
+      "comment" : "Markdown export: the task is hidden (lowercase mark)"
+    },
+    "in %@" : {},
+    "overdue" : {},
+    "pinned" : {
+      "comment" : "Markdown export: the task is pinned (lowercase mark)"
+    },
+    "subtasks done: %lld of %lld, level %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "subtasks done: %1$lld of %2$lld, level %3$lld"
+          }
+        }
+      }
+    },
+    "⌘F searches every task. The filter bar narrows the list by category, priority or completion; “N due” shows what's due today." : {},
+    "⌫, ⌘⌫ or ⌦" : {
+      "comment" : "Delete keys; translate only “or”"
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
