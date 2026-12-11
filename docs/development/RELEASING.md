@@ -41,6 +41,9 @@ migrated data.
    4. creates the GitHub Release from the CHANGELOG section plus install help, with the four files attached.
 5. Download one disk image, open it on a Mac and check the version in Settings → About.
 
+Dry run without releasing: Actions → Release → Run workflow (on `main`). It checks the version in `project.yml`, tests
+and builds both disk images (downloadable from the run as artifacts) but doesn't publish.
+
 Building a disk image locally: `scripts/build-release.sh arm64` (or `x86_64`); output in `build/release/`.
 
 ## If a release goes wrong

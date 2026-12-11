@@ -1,10 +1,12 @@
 name: Release
 
 # Pushing a tag vX.Y.Z (or vX.Y.Z-beta.1 for a pre-release) tests, builds Apple silicon and Intel disk images and
-# publishes them as a GitHub Release. How to cut a release: docs/development/RELEASING.md.
+# publishes them as a GitHub Release. Run it by hand (Actions → Release → Run workflow) for a dry run that does
+# everything except publish. How to cut a release: docs/development/RELEASING.md.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,9 +20,15 @@ jobs:
     name: Check version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Tag matches project.yml and a dated CHANGELOG section
-        run: python3 scripts/release_tool.py check-version "$GITHUB_REF_NAME"
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [ "$GITHUB_EVENT_NAME" != push ]; then
+            tag="v$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^" ]*\).*/\1/p' project.yml | head -n 1)"
+            echo "Dry run: checking $tag"
+          fi
+          python3 scripts/release_tool.py check-version "$tag"
 
   test:
     name: Test
@@ -36,7 +44,7 @@ jobs:
       matrix:
         arch: [arm64, x86_64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the build number is the commit count
 
@@ -49,7 +57,7 @@ jobs:
       - name: Build disk image
         run: scripts/build-release.sh ${{ matrix.arch }} dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: trellis-${{ matrix.arch }}
           path: dist/
@@ -58,13 +66,14 @@ jobs:
   publish:
     name: Publish release
     needs: build
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
