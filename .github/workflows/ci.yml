@@ -7,7 +7,7 @@ on:
   workflow_call: # the release workflow runs these tests before building
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }} # a release run calls this workflow; keep it apart from push CI
   cancel-in-progress: true
 
 jobs:

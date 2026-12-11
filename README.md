@@ -1,6 +1,6 @@
-
-
 https://github.com/user-attachments/assets/ee4b9684-9fe2-42a5-907f-c07a32a1b471
+
+*A 32-second tour. No player? [Download the video](docs/media/trellis-launch.mp4).*
 
 # Trellis
 
@@ -12,10 +12,6 @@ https://github.com/user-attachments/assets/ee4b9684-9fe2-42a5-907f-c07a32a1b471
 Trellis is a lightweight, native macOS task manager that lives in the menu bar. Click the icon, a compact popover opens, and your tasks are there — nested up to four levels deep, organized by category and priority, without a main window or a Dock icon getting in the way. Everything stays on your Mac.
 
 > **Status: 0.1.0.** Every feature planned for the first release is built and covered by automated tests. Download it for Apple silicon or Intel (below), or build it yourself.
-
-[![Watch the 32-second tour of Trellis](https://github.com/user-attachments/assets/ee4b9684-9fe2-42a5-907f-c07a32a1b471)]
-
-*A 32-second tour (click to play).*
 
 ## Download
 
