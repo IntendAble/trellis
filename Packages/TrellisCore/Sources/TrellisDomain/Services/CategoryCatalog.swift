@@ -66,14 +66,14 @@ public struct CategoryCatalog: Sendable, Equatable {
         return removed
     }
 
-    /// Categories created on first launch.
-    public static func defaults(now: Date) -> [Category] {
+    /// Categories created on first launch, named in the app's language (the app passes the names in).
+    public static func defaults(now: Date, names: DefaultCategoryNames = .english) -> [Category] {
         let specs: [(String, String, CategoryColor)] = [
-            ("Personal", "person", .blue),
-            ("Work", "briefcase", .indigo),
-            ("Projects", "folder", .orange),
-            ("Learning", "book", .green),
-            ("Ideas", "lightbulb", .yellow),
+            (names.personal, "person", .blue),
+            (names.work, "briefcase", .indigo),
+            (names.projects, "folder", .orange),
+            (names.learning, "book", .green),
+            (names.ideas, "lightbulb", .yellow),
         ]
         return specs.enumerated().map { index, spec in
             Category(name: spec.0, symbolName: spec.1, color: spec.2, sortIndex: index, createdAt: now, updatedAt: now)
@@ -102,4 +102,21 @@ public struct CategoryCatalog: Sendable, Equatable {
             ordered[index].sortIndex = index
         }
     }
+}
+
+/// Names of the categories seeded on first launch. The app passes them in its own language; the domain holds no
+/// translations.
+public struct DefaultCategoryNames: Sendable, Equatable {
+    public var personal, work, projects, learning, ideas: String
+
+    public init(personal: String, work: String, projects: String, learning: String, ideas: String) {
+        self.personal = personal
+        self.work = work
+        self.projects = projects
+        self.learning = learning
+        self.ideas = ideas
+    }
+
+    public static let english = DefaultCategoryNames(personal: "Personal", work: "Work", projects: "Projects",
+                                                     learning: "Learning", ideas: "Ideas")
 }

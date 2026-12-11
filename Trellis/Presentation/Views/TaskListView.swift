@@ -230,9 +230,10 @@ struct TaskListView: View {
         .disabled(row.isContextOnly)
         Button("Due date…") { model.openDueEditor(row.id) }
             .disabled(row.isContextOnly)
-        Button(row.task.isPinned ? "Unpin" : "Pin") { model.setPinned(row.id, !row.task.isPinned) }
+        Button(row.task.isPinned ? String(localized: "Unpin", comment: "Command: unpin this task (verb)")
+                                  : String(localized: "Pin", comment: "Command: pin this task to the top (verb)")) { model.setPinned(row.id, !row.task.isPinned) }
             .disabled(row.isContextOnly)
-        Button("Hide") { model.hide(row.id) }
+        Button(String(localized: "Hide", comment: "Command: hide this task (verb), not the state “hidden”")) { model.hide(row.id) }
             .disabled(row.isContextOnly)
         Divider()
         Button("Indent") { model.indent(row.id) }

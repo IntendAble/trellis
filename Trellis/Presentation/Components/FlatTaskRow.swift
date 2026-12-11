@@ -68,8 +68,9 @@ struct FlatTaskRow<Menu: View>: View {
         .accessibilityAction(named: Text("Show in list"), onOpen)
         .accessibilityAddTraits(isHighlighted ? .isSelected : [])
         .accessibilityLabel(Text(task.title))
-        .accessibilityValue(Text(([task.isCompleted ? String(localized: "Completed") : String(localized: "Not completed")]
-            + (row.breadcrumb.isEmpty ? [] : [String(localized: "in \(row.breadcrumb.joined(separator: ", "))")])
+        .accessibilityValue(Text(([TaskRowView.stateLabel(isCompleted: task.isCompleted)]
+            + (row.breadcrumb.isEmpty ? [] : [String(localized: "in \(row.breadcrumb.joined(separator: ", "))",
+                                                                   comment: "VoiceOver: where a task sits; the argument is its parent tasks’ titles")])
             + [model.dueDisplay(for: task)?.spoken].compactMap { $0 }).joined(separator: ", ")))
     }
 }

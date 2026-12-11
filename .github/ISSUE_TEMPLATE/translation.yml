@@ -1,0 +1,65 @@
+name: Translation
+description: A word or sentence in Trellis reads wrong in your language. No code needed.
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping. See docs/TRANSLATING.md for how translations work.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - German
+        - French
+        - Spanish
+        - Italian
+        - Portuguese (Brazil)
+        - Japanese
+        - Korean
+        - Chinese (Simplified)
+        - Chinese (Traditional)
+        - Dutch
+        - Russian
+        - Polish
+        - Turkish
+        - Swedish
+        - Ukrainian
+        - Hindi
+        - Sinhala
+        - Tamil
+        - Other (a new language)
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in Trellis
+      placeholder: "e.g. the right-click menu on a task, Settings → Notifications"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: Copy it exactly as Trellis shows it.
+    validations:
+      required: true
+  - type: textarea
+    id: suggested
+    attributes:
+      label: Suggested text
+      description: Keep it about as short as the current text; the popover is narrow.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Drag an image here.
+  - type: input
+    id: credit
+    attributes:
+      label: Credit (optional)
+      description: Your GitHub handle, if you'd like to be listed as a reviewer for this language.

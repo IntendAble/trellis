@@ -162,6 +162,17 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(doc.tasks[0].categoryID, work.id)
     }
 
+    func test_decode_usesGivenFallbacks() throws {
+        let blank = Category(name: " ", symbolName: "tag", color: .gray, createdAt: t0, updatedAt: t0)
+        let tasks = [TaskItem(title: "  ", createdAt: t0, updatedAt: t0)]
+        let data = try BackupCodec.encode(BackupDocument(appVersion: "0.2.0", exportedAt: t2, tasks: tasks,
+                                                         categories: [blank]))
+        let doc = try BackupCodec.decode(data, fallbacks: BackupFallbacks(untitledTask: "Unbenannte Aufgabe",
+                                                                         category: "Kategorie"))
+        XCTAssertEqual(doc.categories.map(\.name), ["Kategorie"])
+        XCTAssertEqual(doc.tasks.map(\.title), ["Unbenannte Aufgabe"])
+    }
+
     func test_adding_matchesCategoryNamesLikeTheCatalog() throws {
         let existing = Category(name: "Straße", symbolName: "car", color: .blue, createdAt: t0, updatedAt: t0)
         let imported = Category(name: "STRASSE", symbolName: "car", color: .red, createdAt: t0, updatedAt: t0)

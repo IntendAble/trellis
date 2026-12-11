@@ -57,7 +57,7 @@ struct PinnedSection: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Pinned, ^[\(count) task](inflect: true)"))
+        .accessibilityLabel(Text("Pinned, \(count) tasks"))
         .accessibilityValue(isCollapsed ? Text("Collapsed") : Text("Expanded"))
     }
 }

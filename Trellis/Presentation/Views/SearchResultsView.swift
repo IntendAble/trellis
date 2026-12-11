@@ -39,7 +39,7 @@ struct SearchResultsView: View {
                         if results.indices.contains(index) { proxy.scrollTo(results[index].id) }
                     }
                 }
-                Text("^[\(results.count) result](inflect: true)")
+                Text("\(results.count) results")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

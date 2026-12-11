@@ -11,20 +11,44 @@ private func walk(_ tree: TaskTree, _ visit: (TaskItem, Int) -> Void) {
     emit(nil, level: 1)
 }
 
+/// The words in a Markdown export, in the app's language. The app passes them in; the domain holds no translations.
+public struct MarkdownLabels: Sendable {
+    /// The heading after "# ", given the formatted date.
+    public var heading: @Sendable (String) -> String
+    /// A due mark, given the formatted date (and time).
+    public var due: @Sendable (String) -> String
+    public var pinned: String
+    public var hidden: String
+
+    public init(heading: @escaping @Sendable (String) -> String, due: @escaping @Sendable (String) -> String,
+                pinned: String, hidden: String) {
+        self.heading = heading
+        self.due = due
+        self.pinned = pinned
+        self.hidden = hidden
+    }
+
+    public static let english = MarkdownLabels(heading: { "Trellis — \($0)" }, due: { "due \($0)" },
+                                               pinned: "pinned", hidden: "hidden")
+}
+
 /// The task list as a Markdown outline with GitHub task checkboxes.
 public enum MarkdownExporter {
-    public static func render(tree: TaskTree, catalog: CategoryCatalog, now: Date, calendar: Calendar, locale: Locale) -> String {
-        func formatter(_ format: String) -> DateFormatter {
+    public static func render(tree: TaskTree, catalog: CategoryCatalog, now: Date, calendar: Calendar, locale: Locale,
+                              labels: MarkdownLabels = .english) -> String {
+        func formatter(template: String) -> DateFormatter {
             let formatter = DateFormatter()
             formatter.locale = locale
             formatter.calendar = calendar
             formatter.timeZone = calendar.timeZone
-            formatter.dateFormat = format
+            formatter.setLocalizedDateFormatFromTemplate(template)
             return formatter
         }
-        let dayFormat = formatter("d MMM yyyy")
-        let momentFormat = formatter("d MMM yyyy HH:mm")
-        var lines = ["# Trellis — \(dayFormat.string(from: now))", ""]
+        // Dates follow the locale's own order and month names; the time is added after a space, 24-hour.
+        let dayFormat = formatter(template: "dMMMyyyy")
+        let timeFormat = formatter(template: "HHmm")
+        func moment(_ date: Date) -> String { "\(dayFormat.string(from: date)) \(timeFormat.string(from: date))" }
+        var lines = ["# \(labels.heading(dayFormat.string(from: now)))", ""]
         walk(tree) { task, level in
             let indent = String(repeating: "  ", count: level - 1)
             var parts = [escaped(task.title)]
@@ -32,17 +56,17 @@ public enum MarkdownExporter {
             if let category = task.categoryID.flatMap(catalog.category) { parts.append(escaped(category.name)) }
             switch task.due {
             case .moment(let date)?:
-                parts.append("due \(momentFormat.string(from: date))")
+                parts.append(labels.due(moment(date)))
             case let .day(year, month, day)?:
                 // A calendar day: format it at noon in the same calendar, so no time zone moves it.
                 if let date = calendar.dueDates.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) {
-                    parts.append("due \(dayFormat.string(from: date))")
+                    parts.append(labels.due(dayFormat.string(from: date)))
                 }
             case nil:
                 break
             }
-            if task.isPinned { parts.append("pinned") }
-            if task.isHidden { parts.append("hidden") }
+            if task.isPinned { parts.append(labels.pinned) }
+            if task.isHidden { parts.append(labels.hidden) }
             lines.append("\(indent)- [\(task.isCompleted ? "x" : " ")] \(parts.joined(separator: " · "))")
             if !task.notes.isEmpty {
                 // Character-wise: "\r\n" is one line end, not two.

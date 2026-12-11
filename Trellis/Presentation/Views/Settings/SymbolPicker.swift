@@ -52,8 +52,8 @@ struct CategoryColorPicker: View {
                     .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .help(Text(color.rawValue.capitalized))
-                .accessibilityLabel(Text(color.rawValue.capitalized))
+                .help(Text(color.title))
+                .accessibilityLabel(Text(color.title))
                 .accessibilityAddTraits(color == selected ? .isSelected : [])
             }
         }

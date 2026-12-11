@@ -11,11 +11,11 @@ struct PriorityMenuContent: View {
 
     static func title(for priority: TaskPriority) -> String {
         switch priority {
-        case .none: String(localized: "None")
-        case .low: String(localized: "Low")
-        case .medium: String(localized: "Medium")
-        case .high: String(localized: "High")
-        case .urgent: String(localized: "Urgent")
+        case .none: String(localized: "None", comment: "Priority: no priority")
+        case .low: String(localized: "Low", comment: "Priority level")
+        case .medium: String(localized: "Medium", comment: "Priority level")
+        case .high: String(localized: "High", comment: "Priority level")
+        case .urgent: String(localized: "Urgent", comment: "Priority level")
         }
     }
 

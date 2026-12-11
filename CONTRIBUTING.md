@@ -32,8 +32,15 @@ Thanks for your interest in Trellis. This guide covers how to propose changes.
 - Swift 6 language mode with strict concurrency; no warnings.
 - 4-space indentation (see `.editorconfig`).
 - Value types for domain models; dependency injection over singletons.
-- User-visible text goes through `Localizable.xcstrings`, in sentence case.
+- User-visible text goes through `Localizable.xcstrings`, in sentence case. Add a `comment:` when the meaning isn't obvious.
 - Never log task titles, notes or category names.
+
+## Translations
+
+Translators don't need Swift: see [docs/TRANSLATING.md](docs/TRANSLATING.md). If you change or add user-visible text,
+run `scripts/sync-strings.sh` and commit `Trellis/Resources/Localizable.xcstrings`. Every string needs all 18 languages
+(a test checks); you may leave the new translations to a maintainer, who drafts them (marked "needs review") before
+merging.
 
 ## Reporting bugs and requesting features
 

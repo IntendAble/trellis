@@ -82,7 +82,7 @@ final class DataTransferModel {
     @ObservationIgnored var onSettingsRestored: (@MainActor () -> Void)?
 
     init(store: TaskStore, dialogs: FileDialogs, backupsDirectory: URL, appVersion: String,
-         calendar: Calendar = .autoupdatingCurrent, locale: Locale = .autoupdatingCurrent, maxFileSize: Int = 200_000_000) {
+         calendar: Calendar = .autoupdatingCurrent, locale: Locale = AppLanguage.locale, maxFileSize: Int = 200_000_000) {
         self.maxFileSize = maxFileSize
         self.store = store
         self.dialogs = dialogs
@@ -119,7 +119,8 @@ final class DataTransferModel {
             return try BackupCodec.encode(currentDocument(now: now))
         case .markdown:
             return Data(MarkdownExporter.render(tree: store.tree, catalog: store.catalog, now: now,
-                                                calendar: calendar, locale: locale).utf8)
+                                                calendar: calendar, locale: locale,
+                                                labels: AppLanguage.markdownLabels).utf8)
         case .csv:
             return Data(CSVExporter.render(tree: store.tree, catalog: store.catalog).utf8)
         }
@@ -142,9 +143,10 @@ final class DataTransferModel {
         guard size <= maxFileSize else {
             return dialogs.showError(String(localized: "This file is too large to be a Trellis backup."))
         }
+        let fallbacks = AppLanguage.backupFallbacks
         let read = await Task.detached(priority: .userInitiated) { () -> Result<BackupDocument, BackupError> in
             guard let data = try? Data(contentsOf: url) else { return .failure(.unreadable) }
-            do { return .success(try BackupCodec.decode(data)) } catch let error as BackupError {
+            do { return .success(try BackupCodec.decode(data, fallbacks: fallbacks)) } catch let error as BackupError {
                 return .failure(error)
             } catch {
                 return .failure(.unreadable)
@@ -215,7 +217,7 @@ final class DataTransferModel {
             dialogs.showInfo(String(localized:
                 "Your previous tasks were saved as \u{201C}\(savedBackup.lastPathComponent)\u{201D} in the Backups folder.") + " " + undo + settingsNote)
         } else {
-            dialogs.showInfo(String(localized: "Added \(document.tasks.count) tasks.") + " " + undo + settingsNote)
+            dialogs.showInfo(String(localized: "Added \(document.tasks.count) tasks.", comment: "After adding a backup's tasks") + " " + undo + settingsNote)
         }
     }
 

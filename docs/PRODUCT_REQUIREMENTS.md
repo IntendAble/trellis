@@ -80,7 +80,12 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 ### Settings (SET)
 
 - **FR-SET-1** General: Appearance (System/Light/Dark), Completed tasks (Show in place/Hide), Launch at Login, Default sort.
-- **FR-SET-2** Categories management, keyboard shortcut reference, About (version, license, repository link).
+- **FR-SET-2** Categories management, keyboard shortcut reference, About (version, license, "Help translate Trellis" link to the contributor guide).
+
+### Languages (I18N)
+
+- **FR-I18N-1** The interface is available in English, German, French, Spanish, Italian, Portuguese (Brazil), Japanese, Korean, Chinese (Simplified, Traditional), Dutch, Russian, Polish, Turkish, Swedish, Ukrainian, Hindi, Sinhala and Tamil, following the Mac's (or Trellis's own) language setting.
+- **FR-I18N-2** Anyone fluent can improve a translation without Swift, through an issue form or an edit to the string catalog (`docs/TRANSLATING.md`). Drafted translations are marked as needing review until a native speaker approves them.
 - **FR-SET-3** No setting exists without a working feature behind it.
 
 ## Non-functional requirements

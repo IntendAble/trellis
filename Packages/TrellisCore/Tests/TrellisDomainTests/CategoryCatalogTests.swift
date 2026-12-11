@@ -48,4 +48,13 @@ final class CategoryCatalogTests: XCTestCase {
         XCTAssertEqual(defaults.map(\.sortIndex), [0, 1, 2, 3, 4])
         XCTAssertEqual(Set(defaults.map(\.id)).count, 5)
     }
+
+    func test_defaults_useGivenNames() {
+        let names = DefaultCategoryNames(personal: "Privat", work: "Arbeit", projects: "Projekte", learning: "Lernen",
+                                         ideas: "Ideen")
+        let defaults = CategoryCatalog.defaults(now: t0, names: names)
+        XCTAssertEqual(defaults.map(\.name), ["Privat", "Arbeit", "Projekte", "Lernen", "Ideen"])
+        XCTAssertEqual(defaults.map(\.symbolName), ["person", "briefcase", "folder", "book", "lightbulb"])
+        XCTAssertEqual(DefaultCategoryNames.english.work, "Work")
+    }
 }

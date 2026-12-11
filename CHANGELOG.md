@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Trellis speaks 18 more languages: German, French, Spanish, Italian, Portuguese (Brazil), Japanese, Korean, Chinese (Simplified and Traditional), Dutch, Russian, Polish, Turkish, Swedish, Ukrainian, Hindi, Sinhala and Tamil. It follows your Mac's language, or the one you choose for Trellis in System Settings → General → Language & Region. The translations are drafts that still need review by native speakers.
+- Settings → About has a "Help translate Trellis" link to a guide for improving translations on GitHub, plus a Translation issue form.
+- New installs get their default categories, and Markdown exports their heading and labels, in the app's language. Existing category names don't change.
 - Quicker ways to set a category: click a task's colour dot (an empty circle on hover when it has none), press ⌥1…⌥9 (⌥0 for none), or type #Work in a title — matching categories show as you type; Tab completes.
 - A short walkthrough on first start (five cards in the popover: adding, organising, finding and backing up tasks). Skip it any time; bring it back from the gear menu.
 - Settings → Data (and the popover's gear menu): back up every task and category to a file, export as Markdown or CSV, and import a backup — replacing your tasks (after an automatic backup of them) or adding to them. Either way it's one ⌘Z. Backups also carry your General and Notifications settings; tick "Also restore settings" when importing to apply them.

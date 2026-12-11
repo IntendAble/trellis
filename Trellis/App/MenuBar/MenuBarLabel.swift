@@ -24,7 +24,7 @@ struct MenuBarLabel: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Trellis"))
-        .accessibilityValue(count.map { Text("\($0) due") } ?? Text(""))
+        .accessibilityValue(count.map { Text("\($0) due", comment: "VoiceOver value of the menu bar icon: number of tasks due today or overdue") } ?? Text(""))
     }
 
     /// The chosen mode; missing or unknown values mean "Due today and overdue".
