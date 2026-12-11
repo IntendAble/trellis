@@ -111,6 +111,7 @@ final class LocalizationCatalogTests: XCTestCase {
     }
 
     /// One task's VoiceOver state needs singular grammar, unlike the "Completed" filter option, so it has its own keys.
+    @MainActor
     func test_catalog_singleTaskStateHasOwnKeys() throws {
         let keys = Set(try entries().map(\.key))
         XCTAssertTrue(keys.isSuperset(of: ["Completed (task state)", "Not completed (task state)"]), "Task-state keys missing")
