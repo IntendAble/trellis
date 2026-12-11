@@ -58,7 +58,7 @@ Releases: SemVer, `MARKETING_VERSION` in `project.yml`, dated CHANGELOG section,
 - Logger subsystem `app.trellis`; never log titles, notes or category names.
 - 4-space indent; zero compiler warnings.
 - Use the project skill `frontend-design` (`.agents/skills/frontend-design`) for UI and visual design work; native macOS constraints win over web-oriented advice.
-- Conventional Commits; small focused commits; `main` stays buildable; feature branches.
+- Conventional Commits; small focused commits; feature branches off `develop` (the default) with pull requests into `develop`; `develop` → `main` by pull request (CI runs there, not on `develop`); `main` stays releasable; hotfixes from `main`.
 
 ## Documentation requirements
 

@@ -1,9 +1,12 @@
 name: CI
 
+# Branches (docs/development/RELEASING.md): work lands on develop with no CI. Tests run when develop (or a hotfix)
+# goes to main — on the pull request and on the merged commit — and before every release build.
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-  pull_request:
   workflow_call: # the release workflow runs these tests before building
 
 concurrency:
