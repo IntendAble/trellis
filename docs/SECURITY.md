@@ -38,7 +38,7 @@ Out of scope: malware running as the user, physical attackers with the user's pa
 
 ## Code signing
 
-Development and CI builds are ad-hoc signed. There is no notarized distribution for the MVP; users building from source run their own build.
+Development, CI and release builds are ad-hoc signed and not notarized ([ADR 0009](decisions/0009-binary-releases.md)). Release disk images are built by GitHub Actions from a tagged commit, with no secrets other than GitHub's own token, and carry a SHA-256 checksum. macOS warns on first open (Gatekeeper); people confirm with Open Anyway or build from source.
 
 ## Reporting vulnerabilities
 

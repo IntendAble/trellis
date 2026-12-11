@@ -7,13 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+## [0.1.0] - 2026-12-11
 
-- Uses less memory: about 14 MB after launch (was 19) and 26 MB after using the popover (was 31–34); closing Settings now releases its memory.
-- Completed tasks: Hide now keeps completed subtasks in view until their whole top-level task is done.
-- Setting a task's category now sets it on all its subtasks too, and new subtasks start with their parent's category. A subtask can still be given a different one.
+First release. Everything below is new. Download the disk image for Apple silicon or Intel from the Releases page, or build from source.
 
-### Added
+### Highlights
 
 - Trellis speaks 18 more languages: German, French, Spanish, Italian, Portuguese (Brazil), Japanese, Korean, Chinese (Simplified and Traditional), Dutch, Russian, Polish, Turkish, Swedish, Ukrainian, Hindi, Sinhala and Tamil. It follows your Mac's language, or the one you choose for Trellis in System Settings → General → Language & Region. The translations are drafts that still need review by native speakers.
 - Settings → About has a "Help translate Trellis" link to a guide for improving translations on GitHub, plus a Translation issue form.
@@ -22,15 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A short walkthrough on first start (five cards in the popover: adding, organising, finding and backing up tasks). Skip it any time; bring it back from the gear menu.
 - Settings → Data (and the popover's gear menu): back up every task and category to a file, export as Markdown or CSV, and import a backup — replacing your tasks (after an automatic backup of them) or adding to them. Either way it's one ⌘Z. Backups also carry your General and Notifications settings; tick "Also restore settings" when importing to apply them.
 
-## [0.1.0] - not yet tagged
-
-First release (source only). Everything below is new.
-
 ### Tasks
 
 - Menu bar app with a popover; no Dock icon, not in ⌘Tab. Quitting waits for any pending save.
 - Tasks and subtasks up to four levels: add inline (⌘N, ⌘⇧N), rename, notes, expand and collapse (remembered), indent and outdent (Tab, ⇧Tab), reorder and nest by drag and drop, full keyboard control.
-- Independent completion with progress on parents (hierarchy guides and a ring on collapsed parents). Completed tasks can stay in place or be hidden, with "N completed" to show them.
+- Independent completion with progress on parents (hierarchy guides and a ring on collapsed parents). Completed tasks can stay in place or be hidden (Hide keeps completed subtasks in view until their whole top-level task is done), with "N completed" to show them.
+- Setting a task's category also sets it on its subtasks; new subtasks start with their parent's category.
 - Delete with an inline confirmation for tasks with subtasks; undo and redo (⌘Z, ⇧⌘Z) for every change.
 - Priorities (Low to Urgent) and categories (name, icon, colour, order) on any task; the category colour shows as a dot, the checkbox colour or a bar.
 - Due dates (a day, or a day and time) with a date popover (⌘D); a menu bar count of tasks due today and overdue, all open tasks, or off.
@@ -52,4 +47,8 @@ First release (source only). Everything below is new.
 
 ### Project
 
-- Documentation (requirements, behavior contracts, architecture, data model, design system, security, testing, decisions) and GitHub Actions CI (both test suites, warnings as errors).
+- Light on memory: about 14 MB after launch and 26 MB after using the popover; closing Settings releases its memory.
+- Documentation (requirements, behavior contracts, architecture, data model, design system, security, testing, decisions) and GitHub Actions CI (both test suites, warnings as errors). Pushing a version tag tests, builds Apple silicon and Intel disk images and publishes a GitHub Release.
+
+[Unreleased]: https://github.com/IntendAble/trellis/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/IntendAble/trellis/releases/tag/v0.1.0

@@ -3,19 +3,38 @@
 **A little structure for everything on your mind.**
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/IntendAble/trellis?include_prereleases)](../../releases/latest)
 
 Trellis is a lightweight, native macOS task manager that lives in the menu bar. Click the icon, a compact popover opens, and your tasks are there — nested up to four levels deep, organized by category and priority, without a main window or a Dock icon getting in the way. Everything stays on your Mac.
 
-> **Status: 0.1.0 release candidate.** Every feature planned for the first release is built and covered by automated tests; the manual test pass ([docs/TESTING.md](docs/TESTING.md)) is in progress. Source-only: build it yourself (below).
+> **Status: 0.1.0.** Every feature planned for the first release is built and covered by automated tests. Download it for Apple silicon or Intel (below), or build it yourself.
+
+[![Watch the 32-second tour of Trellis](docs/media/trellis-launch-poster.jpg)](docs/media/trellis-launch.mp4)
+
+*A 32-second tour (click to play).*
+
+## Download
+
+Get the latest disk image from [Releases](../../releases/latest):
+
+- **Apple silicon** (M1 and later): `Trellis-x.y.z-apple-silicon.dmg`
+- **Intel**: `Trellis-x.y.z-intel.dmg`
+
+Not sure which? Apple menu → About This Mac: "Chip" means Apple silicon, "Processor" means Intel. Open the disk image and drag Trellis to Applications.
+
+These builds aren't notarized by Apple, so the first time you open Trellis macOS says it can't check it. Close that message, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the message about Trellis. You only need to do this once. Each disk image has a `.sha256` checksum next to it.
 
 ## Screenshots
 
 | | |
 |---|---|
-| ![The popover with pinned tasks and a nested list](docs/images/popover-light.png) | ![Search results with the path to each task](docs/images/search-dark.png) |
-| ![Due dates in the list, dark appearance](docs/images/due-dates-dark.png) | ![Settings, General tab](docs/images/settings-general.png) |
+| ![The popover with pinned tasks and a nested list](docs/images/popover-light.png) | ![Tasks nested four levels deep with hierarchy guides](docs/images/nested-light.png) |
+| ![Priority marks and category colour dots on tasks](docs/images/priorities-categories-light.png) | ![Search results with the path to each task](docs/images/search-dark.png) |
+| ![Due dates in the list, dark appearance](docs/images/due-dates-dark.png) | ![The first-start walkthrough card in the popover](docs/images/walkthrough-light.png) |
+| ![The popover in Japanese](docs/images/popover-japanese.png) | ![Settings, General tab](docs/images/settings-general.png) |
+| ![Settings, Data tab: back up, import, export as Markdown or CSV](docs/images/settings-data.png) | |
 
-Rendered from the app's own views by `WindowCaptureTests` (sample data).
+Rendered from the app's own views by the app's render tests (sample data).
 
 ## Features
 
@@ -55,7 +74,7 @@ The full scope and what comes later live in [docs/ROADMAP.md](docs/ROADMAP.md).
 Prerequisites: Xcode 16 or later, and XcodeGen (`brew install xcodegen`).
 
 ```sh
-git clone <repository-url> trellis
+git clone https://github.com/IntendAble/trellis.git
 cd trellis
 xcodegen generate
 open Trellis.xcodeproj
@@ -68,7 +87,7 @@ swift test --package-path Packages/TrellisCore
 xcodebuild -project Trellis.xcodeproj -scheme Trellis -destination 'platform=macOS' test
 ```
 
-More detail: [docs/development/SETUP.md](docs/development/SETUP.md), [BUILDING.md](docs/development/BUILDING.md), [DEBUGGING.md](docs/development/DEBUGGING.md).
+More detail: [docs/development/SETUP.md](docs/development/SETUP.md), [BUILDING.md](docs/development/BUILDING.md), [DEBUGGING.md](docs/development/DEBUGGING.md). Versions and releases: [RELEASING.md](docs/development/RELEASING.md).
 
 ## Documentation
 

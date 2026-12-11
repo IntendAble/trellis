@@ -104,4 +104,4 @@ A lightweight, native macOS task manager that lives entirely in the menu bar. On
 
 ## Out of scope for the MVP
 
-Protected/private tasks (see [ADR 0006](decisions/0006-protected-tasks-deferred.md)); iCloud/CloudKit and any sync; accounts or authentication; backends or remote APIs; App Store distribution and notarization; payments; collaboration; AI features; widgets; import/export. See [ROADMAP.md](ROADMAP.md). Due dates and local reminders were added to the MVP on 2026-12-04 ([ADR 0007](decisions/0007-local-reminders.md)).
+Protected/private tasks (see [ADR 0006](decisions/0006-protected-tasks-deferred.md)); iCloud/CloudKit and any sync; accounts or authentication; backends or remote APIs; App Store distribution and notarization; payments; collaboration; AI features; widgets; import/export. See [ROADMAP.md](ROADMAP.md). Due dates and local reminders were added to the MVP on 2026-12-04 ([ADR 0007](decisions/0007-local-reminders.md)). Downloadable Apple silicon and Intel disk images (ad-hoc signed, not notarized) built from version tags were added on 2026-12-11 ([ADR 0009](decisions/0009-binary-releases.md)).
