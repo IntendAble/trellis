@@ -1,0 +1,80 @@
+name: Release
+
+# Pushing a tag vX.Y.Z (or vX.Y.Z-beta.1 for a pre-release) tests, builds Apple silicon and Intel disk images and
+# publishes them as a GitHub Release. How to cut a release: docs/development/RELEASING.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches project.yml and a dated CHANGELOG section
+        run: python3 scripts/release_tool.py check-version "$GITHUB_REF_NAME"
+
+  test:
+    name: Test
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build (${{ matrix.arch }})
+    needs: test
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        arch: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build number is the commit count
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -n 1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE"
+
+      - name: Build disk image
+        run: scripts/build-release.sh ${{ matrix.arch }} dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trellis-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/release_tool.py notes "$GITHUB_REF_NAME" > notes.md
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Trellis ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag $prerelease
