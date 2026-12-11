@@ -42,6 +42,12 @@ run `scripts/sync-strings.sh` and commit `Trellis/Resources/Localizable.xcstring
 (a test checks); you may leave the new translations to a maintainer, who drafts them (marked "needs review") before
 merging.
 
+## Releases
+
+Maintainers release by tagging `main` (`vX.Y.Z`, Semantic Versioning); GitHub Actions builds the Apple silicon and
+Intel disk images and publishes the release. Contributors don't change version numbers. See
+[docs/development/RELEASING.md](docs/development/RELEASING.md).
+
 ## Reporting bugs and requesting features
 
 Use the issue templates. For security problems, follow [SECURITY.md](SECURITY.md) instead.

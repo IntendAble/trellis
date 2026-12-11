@@ -32,7 +32,7 @@ Swift 6 (language mode 6, strict concurrency), SwiftUI, AppKit where needed, Swi
 project.yml  Trellis.xcodeproj/  Trellis/  TrellisTests/  Packages/TrellisCore/
 docs/ (PRODUCT_REQUIREMENTS, ARCHITECTURE, DATA_MODEL, BEHAVIOR_CONTRACTS, UI_DESIGN_SYSTEM,
        SECURITY, TESTING, ROADMAP, decisions/, development/, superpowers/)
-.github/ (workflows/ci.yml, issue + PR templates)
+.github/ (workflows/ci.yml, workflows/release.yml, issue + PR templates)
 ```
 
 ## Commands
@@ -41,8 +41,12 @@ docs/ (PRODUCT_REQUIREMENTS, ARCHITECTURE, DATA_MODEL, BEHAVIOR_CONTRACTS, UI_DE
 xcodegen generate                                   # after editing project.yml; commit Trellis.xcodeproj
 swift test --package-path Packages/TrellisCore
 xcodebuild -project Trellis.xcodeproj -scheme Trellis -destination 'platform=macOS' test
+python3 -m unittest discover -s scripts -p 'test_*.py'
+scripts/build-release.sh arm64|x86_64              # release disk image in build/release/
 ```
 Success = no failures / `** TEST SUCCEEDED **`. Never mask exit codes.
+
+Releases: SemVer, `MARKETING_VERSION` in `project.yml`, dated CHANGELOG section, tag `vX.Y.Z` → `.github/workflows/release.yml` publishes Apple silicon and Intel disk images (ad-hoc signed, not notarized). Steps: `docs/development/RELEASING.md`. Tags and pushes need the maintainer's approval.
 
 ## Conventions
 
@@ -72,4 +76,4 @@ Local-only: no network code, no telemetry. Trellis does not encrypt task content
 
 ## Out of MVP scope (do not build without approval)
 
-Protected tasks, iCloud/CloudKit or any sync, accounts/auth, backend/remote APIs, App Store/notarization, payments, collaboration, AI features, widgets, importing other apps' data. (Due dates and local reminders are in scope since ADR 0007; backup, Markdown/CSV export and backup import since ADR 0008.)
+Protected tasks, iCloud/CloudKit or any sync, accounts/auth, backend/remote APIs, App Store/notarization, payments, collaboration, AI features, widgets, importing other apps' data. (Due dates and local reminders are in scope since ADR 0007; backup, Markdown/CSV export and backup import since ADR 0008; ad-hoc signed release disk images from tags since ADR 0009.)

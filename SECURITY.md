@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes target the latest release (0.1.0 and later). Trellis is distributed as source only.
+Security fixes target the latest release (0.1.0 and later). Trellis is distributed as source and as ad-hoc signed, non-notarized disk images on the [Releases](https://github.com/IntendAble/trellis/releases) page, built by GitHub Actions from a tagged commit; each has a SHA-256 checksum.
 
 ## Reporting a vulnerability
 
