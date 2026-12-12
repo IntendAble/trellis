@@ -6,8 +6,21 @@ import AppKit
 @MainActor
 enum StatusItemOpener {
     static func open() {
-        let popoverOpen = NSApp.windows.contains { $0.isVisible && $0.className.contains("MenuBarExtra") }
-        guard !popoverOpen else { return }
+        guard !isPopoverOpen else { return }
+        clickStatusItem()
+    }
+
+    /// The global shortcut (BC-KEY-2): opens the popover with keyboard focus, or closes it when it's open.
+    static func toggle() {
+        if !isPopoverOpen { NSApp.activate(ignoringOtherApps: true) }
+        clickStatusItem()
+    }
+
+    private static var isPopoverOpen: Bool {
+        NSApp.windows.contains { $0.isVisible && $0.className.contains("MenuBarExtra") }
+    }
+
+    private static func clickStatusItem() {
         for window in NSApp.windows where window.className.contains("StatusBarWindow") {
             if let button = statusButton(in: window.contentView) {
                 button.performClick(nil)

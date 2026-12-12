@@ -53,7 +53,8 @@ Rendered from the app's own views by the app's render tests (sample data).
 | Search, filtering (category, priority, completion, due) and sorting | Implemented |
 | Undo and redo | Implemented |
 | Keyboard control (reference in Settings → Shortcuts) | Implemented |
-| Settings: appearance, open at login, completed tasks, default sort, category colour, menu bar count, categories, notifications | Implemented |
+| Settings: appearance, accent colour, row density, open at login, completed tasks, default sort, category colour, menu bar count, categories, notifications | Implemented |
+| Global shortcut to open or close the popover from any app (Settings → General) | Implemented |
 | Reduce Motion, Increase Contrast and VoiceOver support | Implemented |
 | Backup and restore, Markdown and CSV export (Settings → Data) | Implemented |
 | First-start walkthrough (gear menu → Show walkthrough) | Implemented |

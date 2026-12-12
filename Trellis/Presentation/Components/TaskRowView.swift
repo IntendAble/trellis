@@ -4,6 +4,7 @@ import TrellisDomain
 
 /// One task in the outline. Stateless apart from the text being edited.
 struct TaskRowView: View {
+    @Environment(\.theme) private var theme
     let row: VisibleRow
     let isSelected: Bool
     let isEditing: Bool
@@ -72,7 +73,7 @@ struct TaskRowView: View {
         }
         .padding(.leading, Tokens.rowLeading + Tokens.inset(forDepth: row.depth))
         .padding(.trailing, Tokens.space3)
-        .frame(minHeight: Tokens.rowHeight)
+        .frame(minHeight: theme.rowHeight)
         .background {
             // Row clicks live on a layer *behind* the content, so the checkbox, disclosure and notes
             // buttons on top receive their own clicks. Title text and spacing don't take hits, so clicks
@@ -89,7 +90,7 @@ struct TaskRowView: View {
                 }
                 if isSelected {
                     RoundedRectangle(cornerRadius: Tokens.selectionRadius)
-                        .fill(Color.accentColor.opacity(0.16))
+                        .fill(theme.accent.opacity(0.16))
                         .padding(.horizontal, Tokens.space1)
                 }
                 // One tap gesture, using AppKit's click count: the first click selects at once,
@@ -123,7 +124,7 @@ struct TaskRowView: View {
                     .foregroundStyle(.secondary)
                     .rotationEffect(.degrees(row.isExpanded ? 90 : 0))
                     .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: row.isExpanded)
-                    .frame(width: Tokens.disclosureWidth, height: Tokens.rowHeight)
+                    .frame(width: Tokens.disclosureWidth, height: theme.rowHeight)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -151,7 +152,7 @@ struct TaskRowView: View {
         if categoryStyle == .checkbox, let category {
             return AnyShapeStyle(category.color.color.opacity(categoryDimmed && !row.task.isCompleted ? 0.5 : 1))
         }
-        return row.task.isCompleted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary)
+        return row.task.isCompleted ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.tertiary)
     }
 
     private var categoryDimmed: Bool { row.task.isCompleted || row.isContextOnly }
@@ -184,7 +185,7 @@ struct TaskRowView: View {
             if let due {
                 Button(action: onEditDue) {
                     DueLabel(display: due, isCompleted: row.task.isCompleted, isDimmed: row.isContextOnly)
-                        .frame(height: Tokens.rowHeight)
+                        .frame(height: theme.rowHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -194,15 +195,15 @@ struct TaskRowView: View {
                 Button(action: onEditDue) {
                     Image(systemName: "calendar")
                         .font(.system(size: 11))
-                        .foregroundStyle(isDueEditorOpen ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
-                        .frame(width: 18, height: Tokens.rowHeight)
+                        .foregroundStyle(isDueEditorOpen ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                        .frame(width: 18, height: theme.rowHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help(Text("Add due date"))
                 .accessibilityLabel(Text("Add due date"))
             } else {
-                Color.clear.frame(width: 0, height: Tokens.rowHeight)
+                Color.clear.frame(width: 0, height: theme.rowHeight)
             }
         }
         .popover(isPresented: Binding(get: { isDueEditorOpen }, set: { if !$0 { onDueEditorDismissed() } }),
@@ -251,7 +252,7 @@ struct TaskRowView: View {
                     categoryMenu(isEmpty: state == .empty)
                 }
             }
-            .frame(width: CategoryDot.columnWidth, height: Tokens.rowHeight)
+            .frame(width: CategoryDot.columnWidth, height: theme.rowHeight)
         }
     }
 
@@ -269,7 +270,7 @@ struct TaskRowView: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .opacity(!isEmpty && categoryDimmed ? 0.5 : 1)
-        .frame(width: CategoryDot.columnWidth, height: Tokens.rowHeight)
+        .frame(width: CategoryDot.columnWidth, height: theme.rowHeight)
         .contentShape(Rectangle())
         .help(isEmpty ? Text("Add category") : Text("Change category"))
         .accessibilityLabel(isEmpty ? Text("Add category") : Text("Change category"))
@@ -285,8 +286,8 @@ struct TaskRowView: View {
         Button(action: onToggleNotes) {
             Image(systemName: "note.text")
                 .font(.system(size: 11))
-                .foregroundStyle(isNotesOpen ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
-                .frame(width: 18, height: Tokens.rowHeight)
+                .foregroundStyle(isNotesOpen ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                .frame(width: 18, height: theme.rowHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
