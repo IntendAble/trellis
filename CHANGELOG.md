@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Global shortcut: set a key combination in Settings → General → Open Trellis to open or close the popover from any app. No extra permission needed.
+- Accent colour: System (the Mac's accent, as before), Green, Blue, Purple, Pink, Orange or Graphite for selection, checkboxes and progress in the popover.
+- Row density: Compact, Standard or Roomy rows.
+- Backups now include the accent colour and row density.
+
 ## [0.1.0] - 2026-12-11
 
 First release. Everything below is new. Download the disk image for Apple silicon or Intel from the Releases page, or build from source.

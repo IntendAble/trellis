@@ -4,6 +4,7 @@ import TrellisDomain
 /// A task outside the outline (pinned section, search results): checkbox, title, breadcrumb, priority and due date.
 /// Clicking it calls `onOpen` (show it in the list).
 struct FlatTaskRow<Menu: View>: View {
+    @Environment(\.theme) private var theme
     let model: TaskListModel
     let row: BreadcrumbRow
     let isHighlighted: Bool
@@ -18,7 +19,7 @@ struct FlatTaskRow<Menu: View>: View {
             Button { model.toggleCompleted(task.id) } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: Tokens.checkboxSize))
-                    .foregroundStyle(task.isCompleted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
+                    .foregroundStyle(task.isCompleted ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.tertiary))
                     .frame(width: Tokens.checkboxWidth)
             }
             .buttonStyle(.plain)
@@ -50,12 +51,12 @@ struct FlatTaskRow<Menu: View>: View {
         .padding(.leading, Tokens.rowLeading)
         .padding(.trailing, Tokens.space3)
         .padding(.vertical, Tokens.space1 + 1)
-        .frame(minHeight: Tokens.rowHeight)
+        .frame(minHeight: theme.rowHeight)
         .background {
             ZStack {
                 if isHighlighted {
                     RoundedRectangle(cornerRadius: Tokens.selectionRadius)
-                        .fill(Color.accentColor.opacity(0.16))
+                        .fill(theme.accent.opacity(0.16))
                         .padding(.horizontal, Tokens.space1)
                 }
                 Color.clear

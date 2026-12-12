@@ -15,7 +15,7 @@
 | M8 | Search, filtering, sorting (incl. "Due date" sort and "Due" filter; refuse priority/category changes on context-only rows — BC-PRI-1, BC-CAT-3) — **done** |
 | M9 | Settings: appearance, completed tasks, launch at login, default sort, shortcuts, about — **done** |
 | M10 | UI polish, dark mode, animation, empty states, accessibility — **done** |
-| M11 | Final quality pass, documentation check; tagged releases build Apple silicon and Intel disk images ([ADR 0009](decisions/0009-binary-releases.md), [releasing](development/RELEASING.md)) — **done**; v0.1.0 tag pending |
+| M11 | Final quality pass, documentation check; tagged releases build Apple silicon and Intel disk images ([ADR 0009](decisions/0009-binary-releases.md), [releasing](development/RELEASING.md)) — **done**; released as v0.1.0 on 2026-12-11 |
 
 ## Also in v0.1.0
 
@@ -23,6 +23,12 @@
 |---|---|
 | M12 | Backup, Markdown and CSV export, backup import (replace or add) — **done** ([design](superpowers/specs/2026-12-06-import-export-design.md), [ADR 0008](decisions/0008-import-export.md)) |
 | M13 | First-start walkthrough; quicker category setting (dot, ⌥1–⌥9, #tags); 18 languages with a translation guide — **done** |
+
+## Next (v0.2.0)
+
+| Milestone | Scope |
+|---|---|
+| M14 | Global shortcut to open the popover (BC-KEY-2); accent colour and row density settings (BC-SET-1) — **done** |
 
 ## Future possibilities
 
@@ -33,8 +39,8 @@ These are ideas, not commitments, in no particular order. None are being built.
 - Importing from other apps (Things, Reminders, Todoist…)
 - Notarized builds (Apple Developer ID), so macOS doesn't warn on first open
 - Widgets
-- More customization (themes, row density)
-- Additional macOS integrations (Shortcuts actions, a global hotkey)
+- More customization (full themes beyond the accent colour)
+- Additional macOS integrations (Shortcuts and Siri actions)
 
 ## Explicitly not planned
 

@@ -2,13 +2,13 @@ import Foundation
 import TrellisDomain
 
 /// The settings a backup carries (BC-DATA-1, BC-DATA-3): Settings → General choices and Settings → Notifications.
-/// Not included: Open at login (macOS owns it, per Mac), notification permission, and UI state such as filters,
+/// Not included: Open at login (macOS owns it, per Mac), the global shortcut (per Mac and keyboard), notification permission, and UI state such as filters,
 /// expanded rows or the walkthrough.
 enum BackupSettings {
     /// Every key written to a backup and the only keys accepted from one.
     static let keys: [String] = [
         SettingsKeys.appearance, SettingsKeys.completedDisplay, SettingsKeys.defaultSort,
-        SettingsKeys.categoryIndicator, SettingsKeys.menuBarCount,
+        SettingsKeys.categoryIndicator, SettingsKeys.menuBarCount, SettingsKeys.accentTheme, SettingsKeys.rowDensity,
         SettingsKeys.remindersEnabled, SettingsKeys.reminderOffsets, SettingsKeys.reminderDateOnlyMinutes,
         SettingsKeys.reminderSound, SettingsKeys.reminderShowTitles,
     ]
@@ -22,6 +22,8 @@ enum BackupSettings {
             SettingsKeys.defaultSort: .string(string(defaults, SettingsKeys.defaultSort, TaskSort.custom)),
             SettingsKeys.categoryIndicator: .string(CategoryIndicatorStyle.load(defaults).rawValue),
             SettingsKeys.menuBarCount: .string(string(defaults, SettingsKeys.menuBarCount, MenuBarCountMode.dueToday)),
+            SettingsKeys.accentTheme: .string(AccentTheme.load(defaults).rawValue),
+            SettingsKeys.rowDensity: .string(RowDensity.load(defaults).rawValue),
             SettingsKeys.remindersEnabled: .bool(prefs.rules.isEnabled),
             SettingsKeys.reminderOffsets: .ints(prefs.rules.offsets.map { $0?.rawValue ?? -1 }),
             SettingsKeys.reminderDateOnlyMinutes: .int(prefs.rules.dateOnlyHour * 60 + prefs.rules.dateOnlyMinute),
@@ -50,6 +52,8 @@ enum BackupSettings {
         case (SettingsKeys.defaultSort, .string(let raw)): TaskSort(rawValue: raw).map { _ in raw }
         case (SettingsKeys.categoryIndicator, .string(let raw)): CategoryIndicatorStyle(rawValue: raw).map { _ in raw }
         case (SettingsKeys.menuBarCount, .string(let raw)): MenuBarCountMode(rawValue: raw).map { _ in raw }
+        case (SettingsKeys.accentTheme, .string(let raw)): AccentTheme(rawValue: raw).map { _ in raw }
+        case (SettingsKeys.rowDensity, .string(let raw)): RowDensity(rawValue: raw).map { _ in raw }
         case (SettingsKeys.reminderSound, .string(let raw)): ReminderSound(rawValue: raw).map { _ in raw }
         case (SettingsKeys.remindersEnabled, .bool(let flag)), (SettingsKeys.reminderShowTitles, .bool(let flag)): flag
         case (SettingsKeys.reminderDateOnlyMinutes, .int(let minutes)): (0..<24 * 60).contains(minutes) ? minutes : nil

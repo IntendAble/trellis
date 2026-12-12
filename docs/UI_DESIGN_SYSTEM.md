@@ -41,6 +41,8 @@ How Trellis looks, moves and speaks. Written with the project's `frontend-design
 | `growth` | `#3F7D58` (sage green) | `#6FBF8E` | progress on guides and rings, app icon. Never used for text |
 | `accent` | `controlAccentColor` | `controlAccentColor` | selection, focus, checkboxes, primary buttons |
 
+**Accent colour setting** (BC-SET-1, user request 2026-12-12): popover views read `accent` and `growth` from `Theme` in the environment, never `Color.accentColor` directly. The default, System, is the table above. The other choices are an explicit user override of the rule in §1 and set both tokens to one colour (light/dark): Green `#3F7D58`/`#6FBF8E`, Blue `#2F6FB5`/`#6FA8E8`, Purple `#7A4FB0`/`#B392E6`, Pink `#B04A7A`/`#E890B8`, Orange `#B0601C`/`#F0A060`, Graphite `#5E6268`/`#A3A8AF`. Settings keeps the system accent.
+
 Contrast: `growth` is used only for strokes ≥ 1.5 pt next to `lattice`, never as the only carrier of information (progress is also exposed through accessibility values and the ring's fraction tooltip).
 
 **Category colors** (`CategoryColor` token → SwiftUI system color, which adapts to dark mode automatically): gray → `.gray`, red → `.red`, orange → `.orange`, yellow → `.yellow`, green → `.green`, mint → `.mint`, teal → `.teal`, blue → `.blue`, indigo → `.indigo`, purple → `.purple`, pink → `.pink`, brown → `.brown`.
@@ -66,7 +68,7 @@ Numerals in counts use `.monospacedDigit()` so they don't jitter.
 | `space3` | 12 | popover side padding |
 | `space4` | 16 | section gaps |
 | `indent` | 14 | horizontal step per hierarchy level (reduced from 18 after manual testing) |
-| `rowHeight` | 28 (min) | single-line row; grows with Dynamic Type |
+| `rowHeight` | 28 (min) | single-line row; grows with Dynamic Type. Row density (BC-SET-1) makes it 24 (Compact) or 34 (Roomy); views read `theme.rowHeight` |
 
 **Corner radii by hierarchy** (not one radius everywhere): popover — system; selection highlight — 6; filter chips — capsule; inline editor field — 5; checkboxes — system.
 

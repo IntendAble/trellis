@@ -3,6 +3,7 @@ import SwiftUI
 /// The popover's search field (BC-FIND-1). ⌘F focuses it; ↑/↓ move through results and Return opens one;
 /// Escape clears the query, and a second Escape hands focus back to the list.
 struct SearchField: View {
+    @Environment(\.theme) private var theme
     let model: TaskListModel
 
     @FocusState private var isFocused: Bool
@@ -30,7 +31,7 @@ struct SearchField: View {
         .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: Tokens.fieldRadius))
         .overlay {
             RoundedRectangle(cornerRadius: Tokens.fieldRadius)
-                .strokeBorder(isFocused ? Color.accentColor.opacity(0.6) : Color(nsColor: .separatorColor))
+                .strokeBorder(isFocused ? theme.accent.opacity(0.6) : Color(nsColor: .separatorColor))
         }
         .padding(.horizontal, Tokens.space3)
         .padding(.bottom, Tokens.space2)

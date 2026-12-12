@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The row being typed for a new task. Return creates it; Escape cancels.
 struct DraftRowView: View {
+    @Environment(\.theme) private var theme
     let depth: Int
     @Binding var text: String
     /// Focus is owned by `TaskListView`; this row only declares which value means "me".
@@ -28,6 +29,6 @@ struct DraftRowView: View {
         }
         .padding(.leading, Tokens.rowLeading + Tokens.inset(forDepth: depth))
         .padding(.trailing, Tokens.space3)
-        .frame(minHeight: Tokens.rowHeight)
+        .frame(minHeight: theme.rowHeight)
     }
 }

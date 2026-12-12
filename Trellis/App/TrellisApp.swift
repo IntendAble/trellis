@@ -14,12 +14,17 @@ struct TrellisApp: App {
     private let dataTransfer: DataTransferModel?
     /// First-start walkthrough in the popover; nil when storage failed and in the unit test host.
     private let walkthrough: WalkthroughModel?
+    /// Opens or closes the popover from any app (BC-KEY-2); nil in the unit test host.
+    private let globalShortcut: GlobalShortcutModel?
 
     init() {
         let bootstrap = AppBootstrap.forCurrentProcess()
         self.bootstrap = bootstrap
         let clock = DayClock(workspaceCenter: NSWorkspace.shared.notificationCenter)
         self.clock = clock
+        globalShortcut = AppBootstrap.isTestHost ? nil : GlobalShortcutModel(
+            defaults: bootstrap.store?.defaults ?? .standard, registrar: CarbonHotKeyRegistrar(),
+            onPress: { StatusItemOpener.toggle() })
         if case .ready(let store) = bootstrap {
             dataTransfer = DataTransferModel(
                 store: store, dialogs: SystemFileDialogs(), backupsDirectory: DataTransferModel.defaultBackupsDirectory,
@@ -64,6 +69,7 @@ struct TrellisApp: App {
                     if !AppBootstrap.isTestHost {
                         AppearanceMode.load(bootstrap.store?.defaults ?? .standard).apply()
                     }
+                    globalShortcut?.start()
                     guard case .ready(let store) = bootstrap else { return }
                     appDelegate.store = store
                     appDelegate.listModel = listModel
@@ -80,7 +86,7 @@ struct TrellisApp: App {
             // Closing Settings releases its views; reopening builds them again (memory).
             ReleasedWhenClosed {
                 SettingsView(store: bootstrap.store, notifications: AppBootstrap.isTestHost ? nil : SystemNotificationCenter(),
-                             dataTransfer: dataTransfer)
+                             dataTransfer: dataTransfer, globalShortcut: globalShortcut)
             }
             .frame(width: 480, height: 480)
         }

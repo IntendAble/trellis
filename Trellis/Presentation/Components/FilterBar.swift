@@ -3,6 +3,7 @@ import TrellisDomain
 
 /// Category chips and the filter and sort menu (BC-FILTER-*, BC-SORT-1).
 struct FilterBar: View {
+    @Environment(\.theme) private var theme
     let model: TaskListModel
 
     var body: some View {
@@ -39,16 +40,16 @@ struct FilterBar: View {
                 if let symbol {
                     Image(systemName: symbol)
                         .font(.caption2)
-                        .foregroundStyle(isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(color ?? .secondary))
+                        .foregroundStyle(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(color ?? .secondary))
                 }
                 title
             }
             .font(.callout)
-            .foregroundStyle(isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+            .foregroundStyle(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
             .padding(.horizontal, Tokens.space2)
             .padding(.vertical, 3)
             .background {
-                Capsule().fill(isSelected ? Color.accentColor.opacity(0.15) : Color.clear)
+                Capsule().fill(isSelected ? theme.accent.opacity(0.15) : Color.clear)
             }
             .contentShape(Capsule())
         }
@@ -89,7 +90,7 @@ struct FilterBar: View {
             }
         } label: {
             Image(systemName: menuIsActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                .foregroundStyle(menuIsActive || model.sort != .custom ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                .foregroundStyle(menuIsActive || model.sort != .custom ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)

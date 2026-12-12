@@ -42,8 +42,6 @@ enum Tokens {
 }
 
 extension Color {
-    /// Progress/growth accent. Never used for text (UI_DESIGN_SYSTEM §2).
-    static let growth = Color("Growth")
     /// Hierarchy guides and ring tracks. Tertiary label rather than separator: separators are
     /// nearly invisible on a dark popover, which hid the lattice.
     static let lattice = Color(nsColor: .tertiaryLabelColor)

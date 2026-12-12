@@ -68,6 +68,7 @@ struct HiddenTasksView: View {
 }
 
 private struct HiddenRowView: View {
+    @Environment(\.theme) private var theme
     let model: TaskListModel
     let row: BreadcrumbRow
 
@@ -109,6 +110,6 @@ private struct HiddenRowView: View {
         .padding(.leading, Tokens.space3 + Tokens.space1)
         .padding(.trailing, Tokens.space3)
         .padding(.vertical, Tokens.space1 + 1)
-        .frame(minHeight: Tokens.rowHeight)
+        .frame(minHeight: theme.rowHeight)
     }
 }

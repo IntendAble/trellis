@@ -27,6 +27,8 @@ struct ShortcutsSettingsView: View {
             Shortcut(keys: "⇧↑ ⇧↓", action: "Move among siblings (Custom order, no filters)"),
         ]),
         ("Search and app", [
+            Shortcut(keys: String(localized: "Your choice", comment: "Shortcuts list: the key is set in Settings → General"),
+                     action: "Open or close Trellis from any app (set in General)"),
             Shortcut(keys: "⌘F", action: "Search"),
             Shortcut(keys: String(localized: "Escape", comment: "Key name (esc)"), action: "Close what's open, clear the search, leave Hidden tasks, then close the popover"),
             Shortcut(keys: "⌘,", action: "Settings"),

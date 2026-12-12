@@ -8,6 +8,24 @@ struct MenuBarContent: View {
     let listModel: TaskListModel?
     var dataTransfer: DataTransferModel?
     var walkthrough: WalkthroughModel?
+    /// Settings → General → Accent colour and Row density, handed to every popover view as `\.theme`.
+    @AppStorage private var accentRaw: String
+    @AppStorage private var densityRaw: String
+
+    init(bootstrap: AppBootstrap, listModel: TaskListModel?, dataTransfer: DataTransferModel? = nil,
+         walkthrough: WalkthroughModel? = nil) {
+        self.bootstrap = bootstrap
+        self.listModel = listModel
+        self.dataTransfer = dataTransfer
+        self.walkthrough = walkthrough
+        let defaults = bootstrap.store?.defaults ?? .standard
+        _accentRaw = AppStorage(wrappedValue: AccentTheme.system.rawValue, SettingsKeys.accentTheme, store: defaults)
+        _densityRaw = AppStorage(wrappedValue: RowDensity.standard.rawValue, SettingsKeys.rowDensity, store: defaults)
+    }
+
+    private var theme: Theme {
+        Theme(accentTheme: AccentTheme(rawValue: accentRaw) ?? .system, density: RowDensity(rawValue: densityRaw) ?? .standard)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,6 +40,8 @@ struct MenuBarContent: View {
             }
         }
         .frame(width: Tokens.popoverWidth)
+        .environment(\.theme, theme)
+        .tint(theme.accent)
         // The menu bar window is translucent by default; whatever is behind it made rows hard to read.
         .background(Color(nsColor: .windowBackgroundColor))
     }
@@ -37,7 +57,7 @@ struct MenuBarContent: View {
     private var header: some View {
         HStack(spacing: Tokens.space2) {
             Image("MenuBarIcon")
-                .foregroundStyle(Color.growth)
+                .foregroundStyle(theme.growth)
                 .accessibilityHidden(true)
             Text("Trellis").font(.headline)
             Spacer()
