@@ -15,7 +15,7 @@ Thanks for your interest in Trellis. This guide covers how to propose changes.
 
 ## Workflow
 
-1. Fork and branch from `main`. Use descriptive branch names such as `feature/task-hierarchy` or `fix/progress-after-move`.
+1. Fork and branch from `develop` (the default branch). Use descriptive branch names such as `feature/task-hierarchy` or `fix/progress-after-move`.
 2. Run `xcodegen generate` after changing `project.yml`, and commit the regenerated `Trellis.xcodeproj`.
 3. Write tests first for domain and store logic. Keep business logic out of SwiftUI views.
 4. Run the full test suite:
@@ -25,7 +25,18 @@ Thanks for your interest in Trellis. This guide covers how to propose changes.
    ```
 5. Update documentation alongside code: behavior contracts, data model, README feature status, CHANGELOG (`Unreleased`).
 6. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `build:`, `ci:`, `chore:`). Keep commits focused; do not mix unrelated changes.
-7. Open a pull request using the template.
+7. Open a pull request into `develop` using the template. CI doesn't run there, so step 4 is yours to run; it runs when `develop` goes to `main`.
+
+### Branches
+
+| Branch | Holds | CI |
+|---|---|---|
+| `develop` (default) | Finished work waiting for the next release; feature and fix branches merge here | None |
+| `main` | Released or about-to-be-released code; changes only by pull request from `develop` (or a hotfix branch) | On the pull request and on the merge |
+| `feature/…`, `fix/…`, `docs/…`, `chore/…` | One change each, branched from `develop` | None |
+| `hotfix/…` | An urgent fix to a release, branched from `main`, merged to `main` and then into `develop` | On the pull request to `main` |
+
+Releases are tags on `main` (see below).
 
 ## Code style
 
