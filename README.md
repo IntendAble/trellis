@@ -1,7 +1,3 @@
-https://github.com/user-attachments/assets/ee4b9684-9fe2-42a5-907f-c07a32a1b471
-
-*A 32-second tour. No player? [Download the video](docs/media/trellis-launch.mp4).*
-
 # Trellis
 
 **A little structure for everything on your mind.**
@@ -23,6 +19,12 @@ Get the latest disk image from [Releases](../../releases/latest):
 Not sure which? Apple menu → About This Mac: "Chip" means Apple silicon, "Processor" means Intel. Open the disk image and drag Trellis to Applications.
 
 These builds aren't notarized by Apple, so the first time you open Trellis macOS says it can't check it. Close that message, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the message about Trellis. You only need to do this once. Each disk image has a `.sha256` checksum next to it.
+
+## Video tour
+
+https://github.com/user-attachments/assets/ee4b9684-9fe2-42a5-907f-c07a32a1b471
+
+A 32-second tour. No player? [Download the video](docs/media/trellis-launch.mp4).
 
 ## Screenshots
 
