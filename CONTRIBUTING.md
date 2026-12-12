@@ -38,6 +38,16 @@ Thanks for your interest in Trellis. This guide covers how to propose changes.
 
 Releases are tags on `main` (see below).
 
+### Merging pull requests
+
+| Pull request | Merge button | Why |
+|---|---|---|
+| Feature or fix branch → `develop` | **Squash and merge** | One commit per change on `develop`. Make the squash title a Conventional Commit. |
+| `develop` → `main` | **Create a merge commit** | Keeps `main` and `develop` sharing the same commits; a squash would leave them diverged and the next release pull request would conflict. |
+| `hotfix/…` → `main` | **Create a merge commit** | Same reason; then merge `main` into `develop`. |
+
+Don't use **Rebase and merge**: it rewrites commits. Delete the branch after merging.
+
 ## Code style
 
 - Swift 6 language mode with strict concurrency; no warnings.
