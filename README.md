@@ -1,12 +1,8 @@
-https://github.com/user-attachments/assets/ee4b9684-9fe2-42a5-907f-c07a32a1b471
-
-*A 32-second tour. No player? [Download the video](docs/media/trellis-launch.mp4).*
-
 # Trellis
 
 **A little structure for everything on your mind.**
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml?query=branch%3Amain)
 [![Release](https://img.shields.io/github/v/release/IntendAble/trellis?include_prereleases)](../../releases/latest)
 
 Trellis is a lightweight, native macOS task manager that lives in the menu bar. Click the icon, a compact popover opens, and your tasks are there — nested up to four levels deep, organized by category and priority, without a main window or a Dock icon getting in the way. Everything stays on your Mac.
@@ -23,6 +19,12 @@ Get the latest disk image from [Releases](../../releases/latest):
 Not sure which? Apple menu → About This Mac: "Chip" means Apple silicon, "Processor" means Intel. Open the disk image and drag Trellis to Applications.
 
 These builds aren't notarized by Apple, so the first time you open Trellis macOS says it can't check it. Close that message, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the message about Trellis. You only need to do this once. Each disk image has a `.sha256` checksum next to it.
+
+## Video tour
+
+https://github.com/user-attachments/assets/ee4b9684-9fe2-42a5-907f-c07a32a1b471
+
+A 32-second tour. No player? [Download the video](docs/media/trellis-launch.mp4).
 
 ## Screenshots
 
@@ -51,7 +53,8 @@ Rendered from the app's own views by the app's render tests (sample data).
 | Search, filtering (category, priority, completion, due) and sorting | Implemented |
 | Undo and redo | Implemented |
 | Keyboard control (reference in Settings → Shortcuts) | Implemented |
-| Settings: appearance, open at login, completed tasks, default sort, category colour, menu bar count, categories, notifications | Implemented |
+| Settings: appearance, accent colour, row density, open at login, completed tasks, default sort, category colour, menu bar count, categories, notifications | Implemented |
+| Global shortcut to open or close the popover from any app (Settings → General) | Implemented |
 | Reduce Motion, Increase Contrast and VoiceOver support | Implemented |
 | Backup and restore, Markdown and CSV export (Settings → Data) | Implemented |
 | First-start walkthrough (gear menu → Show walkthrough) | Implemented |

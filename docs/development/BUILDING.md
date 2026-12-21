@@ -26,7 +26,7 @@ The project uses ad-hoc signing (`CODE_SIGN_IDENTITY = "-"`). No team ID is requ
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request, on GitHub's `macos-latest` runner with the newest Xcode installed there. It:
+`.github/workflows/ci.yml` runs on pull requests into `main` and on pushes to `main` (not on `develop`, the default branch, or pull requests into it — see [RELEASING.md](RELEASING.md#branches)), on GitHub's `macos-latest` runner with the newest Xcode installed there. It:
 
 1. installs XcodeGen and fails if the committed `Trellis.xcodeproj` differs from `xcodegen generate` output;
 2. runs `swift test --package-path Packages/TrellisCore`;

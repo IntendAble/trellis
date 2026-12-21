@@ -1,6 +1,6 @@
 # 0005. Menu bar lifecycle: MenuBarExtra (window style)
 
-- Status: Accepted
+- Status: Superseded by [0010](0010-appkit-status-item.md) on 2026-12-21
 - Date: 2026-11-19
 
 ## Context

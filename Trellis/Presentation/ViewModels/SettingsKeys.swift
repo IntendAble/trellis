@@ -7,6 +7,10 @@ enum SettingsKeys {
     static let menuBarCount = "menuBarCount"
     static let appearance = "appearance"
     static let categoryIndicator = "categoryIndicator"
+    static let accentTheme = "accentTheme"
+    static let rowDensity = "rowDensity"
+    /// The global shortcut that opens the popover (BC-KEY-2); absent when none is set.
+    static let globalShortcut = "globalShortcut"
     /// The popover's Pinned section is collapsed.
     static let pinnedCollapsed = "pinnedSectionCollapsed"
     /// Remembered popover filters (BC-FILTER-4).
