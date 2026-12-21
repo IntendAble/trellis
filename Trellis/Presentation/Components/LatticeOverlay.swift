@@ -5,6 +5,7 @@ import SwiftUI
 /// The vertical guide fills with growth to the parent's progress; the branch into each completed
 /// child turns growth too, so finished subtasks read at a glance.
 struct LatticeOverlay: View {
+    @Environment(\.theme) private var theme
     let segments: [LatticeSegment]
     /// Row index → frame in the overlay's coordinate space.
     let rowFrames: [Int: CGRect]
@@ -49,9 +50,9 @@ struct LatticeOverlay: View {
                     var growth = Path()
                     growth.move(to: CGPoint(x: x, y: top))
                     growth.addLine(to: CGPoint(x: x, y: top + (bottom - top) * segment.fraction))
-                    context.stroke(growth, with: .color(.growth), style: StrokeStyle(lineWidth: growthWidth, lineCap: .round))
+                    context.stroke(growth, with: .color(theme.growth), style: StrokeStyle(lineWidth: growthWidth, lineCap: .round))
                 }
-                context.stroke(greenBranches, with: .color(.growth), style: StrokeStyle(lineWidth: growthWidth, lineCap: .round))
+                context.stroke(greenBranches, with: .color(theme.growth), style: StrokeStyle(lineWidth: growthWidth, lineCap: .round))
             }
         }
         .allowsHitTesting(false)

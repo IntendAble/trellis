@@ -2,6 +2,7 @@ import SwiftUI
 
 /// One card of the first-start walkthrough (BC-HELP-1), at the top of the list area.
 struct WalkthroughCard: View {
+    @Environment(\.theme) private var theme
     let model: WalkthroughModel
 
     var body: some View {
@@ -10,7 +11,7 @@ struct WalkthroughCard: View {
             VStack(alignment: .leading, spacing: Tokens.space2) {
                 HStack(alignment: .firstTextBaseline, spacing: Tokens.space2) {
                     Image(systemName: step.symbol)
-                        .foregroundStyle(Color.growth)
+                        .foregroundStyle(theme.growth)
                         .frame(width: 18)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
@@ -41,7 +42,7 @@ struct WalkthroughCard: View {
                 }
             }
             .padding(Tokens.space3)
-            .background(Color.growth.opacity(0.08), in: RoundedRectangle(cornerRadius: Tokens.selectionRadius + 2))
+            .background(theme.growth.opacity(0.08), in: RoundedRectangle(cornerRadius: Tokens.selectionRadius + 2))
             .padding(.horizontal, Tokens.space2)
             .padding(.vertical, Tokens.space2)
             .accessibilityElement(children: .contain)
@@ -52,6 +53,7 @@ struct WalkthroughCard: View {
 
 /// Small progress dots; the current step is filled.
 private struct StepDots: View {
+    @Environment(\.theme) private var theme
     let current: Int
     let total: Int
 
@@ -59,7 +61,7 @@ private struct StepDots: View {
         HStack(spacing: 4) {
             ForEach(1...total, id: \.self) { index in
                 Circle()
-                    .fill(index == current ? Color.growth : Color.lattice)
+                    .fill(index == current ? theme.growth : Color.lattice)
                     .frame(width: 5, height: 5)
             }
         }

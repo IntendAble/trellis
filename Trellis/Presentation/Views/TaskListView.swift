@@ -4,6 +4,7 @@ import TrellisDomain
 
 /// The outline: rows, draft row, inline notes, lattice guides, keyboard control.
 struct TaskListView: View {
+    @Environment(\.theme) private var theme
     @Bindable var model: TaskListModel
     let maxHeight: CGFloat
 
@@ -69,7 +70,7 @@ struct TaskListView: View {
                 .overlay(alignment: .topLeading) {
                     if let dropIndicator {
                         Capsule()
-                            .fill(Color.accentColor)
+                            .fill(theme.accent)
                             .frame(width: Tokens.popoverWidth - dropIndicator.x - Tokens.space3, height: 2)
                             .offset(x: dropIndicator.x, y: dropIndicator.y - 1)
                             .allowsHitTesting(false)

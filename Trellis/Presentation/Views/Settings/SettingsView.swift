@@ -9,10 +9,12 @@ struct SettingsView: View {
     var loginItem: LoginItemClient = SystemLoginItem()
     /// Export and import; nil when the task data couldn't be opened.
     var dataTransfer: DataTransferModel?
+    /// The global shortcut (BC-KEY-2); nil in the unit test host.
+    var globalShortcut: GlobalShortcutModel?
 
     var body: some View {
         TabView {
-            GeneralSettingsView(defaults: store?.defaults ?? .standard, loginItem: loginItem)
+            GeneralSettingsView(defaults: store?.defaults ?? .standard, loginItem: loginItem, globalShortcut: globalShortcut)
                 .tabItem { Label("General", systemImage: "gearshape") }
             Group {
                 if let store, store.loadState == .ready {
