@@ -34,7 +34,7 @@ Language renders: `xcodebuild … test -only-testing:TrellisTests/LocalizedRende
 
 ## Manual lifecycle checklist
 
-Results are recorded in [ADR 0005](decisions/0005-menu-bar-lifecycle.md).
+Results are recorded in [ADR 0005](decisions/0005-menu-bar-lifecycle.md) and, since the move to an AppKit status item, [ADR 0010](decisions/0010-appkit-status-item.md).
 
 Run on the latest macOS available, and on macOS 14 when a machine is available.
 

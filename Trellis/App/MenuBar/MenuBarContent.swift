@@ -11,6 +11,7 @@ struct MenuBarContent: View {
     /// Settings → General → Accent colour and Row density, handed to every popover view as `\.theme`.
     @AppStorage private var accentRaw: String
     @AppStorage private var densityRaw: String
+    @Environment(\.closePopover) private var dismissPopover
 
     init(bootstrap: AppBootstrap, listModel: TaskListModel?, dataTransfer: DataTransferModel? = nil,
          walkthrough: WalkthroughModel? = nil) {
@@ -47,9 +48,10 @@ struct MenuBarContent: View {
     }
 
     /// Panels and alerts open after the menu and the popover have closed, so they never sit under the popover.
-    private static func closePopover(then action: @escaping @MainActor () -> Void) {
+    private func closePopover(then action: @escaping @MainActor () -> Void) {
+        let close = dismissPopover
         DispatchQueue.main.async {
-            NSApp.keyWindow?.close()
+            close()
             DispatchQueue.main.async { action() }
         }
     }
@@ -70,11 +72,11 @@ struct MenuBarContent: View {
             Menu {
                 if let dataTransfer, dataTransfer.isAvailable {
                     Menu("Export") {
-                        Button("Backup…") { Self.closePopover { dataTransfer.export(.backup) } }
-                        Button("Markdown…") { Self.closePopover { dataTransfer.export(.markdown) } }
-                        Button("CSV…") { Self.closePopover { dataTransfer.export(.csv) } }
+                        Button("Backup…") { closePopover { dataTransfer.export(.backup) } }
+                        Button("Markdown…") { closePopover { dataTransfer.export(.markdown) } }
+                        Button("CSV…") { closePopover { dataTransfer.export(.csv) } }
                     }
-                    Button("Import backup…") { Self.closePopover { Task { await dataTransfer.importBackup() } } }
+                    Button("Import backup…") { closePopover { Task { await dataTransfer.importBackup() } } }
                     Divider()
                 }
                 if let walkthrough {

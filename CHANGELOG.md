@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Row density: Compact, Standard or Roomy rows.
 - Backups now include the accent colour and row density.
 
+### Changed
+
+- The menu bar item is now an AppKit status item, so the global shortcut and a reminder click open the popover directly. Clicking the icon still opens and closes it.
+
 ## [0.1.0] - 2026-12-11
 
 First release. Everything below is new. Download the disk image for Apple silicon or Intel from the Releases page, or build from source.

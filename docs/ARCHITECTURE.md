@@ -28,7 +28,7 @@ The package boundary is enforced by the compiler: `TrellisDomain` cannot import 
 - `LSUIElement = YES` in `Info.plist`: no Dock icon, not in Cmd+Tab.
 - The popover hosts the SwiftUI root view (~360 pt wide).
 - Settings is a SwiftUI `Settings` scene; opening it explicitly activates the app so the window comes to the front from an accessory app.
-- **Mechanism:** `MenuBarExtra(.window)` — see [ADR 0005](decisions/0005-menu-bar-lifecycle.md) for the checklist results. An AppKit `NSStatusItem` + `NSPopover` fallback remains documented there. Presentation code is the same either way.
+- **Mechanism:** `MenuBarController` owns an AppKit `NSStatusItem` and a transient `NSPopover` hosting `MenuBarContent` — see [ADR 0010](decisions/0010-appkit-status-item.md) (it replaced `MenuBarExtra`, [ADR 0005](decisions/0005-menu-bar-lifecycle.md), so the popover can be opened from code). `TrellisApp` has only the `Settings` scene and creates the controller once the app has finished launching.
 
 ## Layer responsibilities
 
@@ -67,8 +67,8 @@ changes (debounced 0.5 s) it computes `ReminderPlan.requests` (pure, in `Trellis
 pending `due.<taskID>.<minutes>` requests through `NotificationCenterClient` (real: `UNUserNotificationCenter`; tests: a
 fake). Snoozes (`snooze.<taskID>`) are kept while their task is active with the same date. Notification actions reach it
 through `AppDelegate` (the `UNUserNotificationCenterDelegate`), which queues them until the scheduler exists; the
-scheduler queues them again until the store has loaded. Opening the popover from a notification clicks the status item's
-button (`StatusItemOpener`), since `MenuBarExtra` has no API for it. The unit test host never creates the scheduler,
+scheduler queues them again until the store has loaded. Opening the popover from a notification calls
+`MenuBarController.open()`. The unit test host never creates the scheduler,
 because it shares the app's bundle id and would replace the user's real pending reminders.
 
 `DayClock` publishes "now" for day-relative UI (the menu bar count) and refreshes on the same system notifications.

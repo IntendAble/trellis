@@ -189,7 +189,7 @@ Empty: "No hidden tasks. Hide a task from its menu to tuck it away here."
 │                     [Cancel] [Delete]  │  ← Delete is destructive (red); Return confirms, Escape cancels
 ```
 
-Inline rather than a system alert: alerts and dialogs inside a `MenuBarExtra` window can dismiss the popover.
+Inline rather than a system alert: alerts and dialogs shown from the transient popover can dismiss it.
 
 ### Launch failure
 
