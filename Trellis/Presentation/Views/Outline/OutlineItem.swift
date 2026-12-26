@@ -87,3 +87,27 @@ struct OutlineSnapshot {
                                dueEditorID: model.dueEditorID, theme: theme, style: style)
     }
 }
+
+/// How the table gets from one list of rows to the next with insert and remove animations.
+enum OutlineDiff {
+    struct Changes: Equatable {
+        /// Indexes in the old list.
+        let removed: IndexSet
+        /// Indexes in the new list.
+        let inserted: IndexSet
+    }
+
+    /// Rows to remove and insert, or nil when rows that stay changed order (a move or a re-sort: reload instead).
+    static func changes(from old: [String], to new: [String]) -> Changes? {
+        let oldSet = Set(old)
+        let newSet = Set(new)
+        guard oldSet.count == old.count, newSet.count == new.count else { return nil }
+        let keptOld = old.filter(newSet.contains)
+        let keptNew = new.filter(oldSet.contains)
+        guard keptOld == keptNew else { return nil }
+        return Changes(
+            removed: IndexSet(old.indices.filter { !newSet.contains(old[$0]) }),
+            inserted: IndexSet(new.indices.filter { !oldSet.contains(new[$0]) })
+        )
+    }
+}

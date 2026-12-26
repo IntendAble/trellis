@@ -33,6 +33,6 @@ The product owner chose a rewrite on AppKit's table over slimming the SwiftUI ro
 ## Consequences
 
 - Measured offscreen with 215 expanded rows (debug build): a 30-pt scroll step including redraw averages 3.3 ms.
-- Not yet carried over (follow-up): row insert/remove animation (BC-A11Y-1 animation line), the drop line indented to the
-  target level (AppKit draws its own full-width gap), and a dragged row's preview.
+- Row insert/remove animation, the indented drop line and the drag preview were carried over in a follow-up (2026-12-27):
+  the table inserts and removes rows with a fade while the others slide; a move or re-sort reloads at once.
 - `TaskRowView` is still used for the row being renamed; `LatticeOverlay` remains only for render snapshot tests.
