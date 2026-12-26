@@ -27,6 +27,7 @@ The package boundary is enforced by the compiler: `TrellisDomain` cannot import 
 
 - `LSUIElement = YES` in `Info.plist`: no Dock icon, not in Cmd+Tab.
 - The popover hosts the SwiftUI root view (~360 pt wide).
+- The task list inside it is an AppKit `NSTableView` with AppKit rows (`Presentation/Views/Outline/`), wrapped by the SwiftUI `TaskListView`, which keeps keyboard focus and key handling — see [ADR 0011](decisions/0011-appkit-task-list.md). Rows being typed (rename, draft, notes, `#tag` suggestions) stay SwiftUI in hosting views inside the table.
 - Settings is a SwiftUI `Settings` scene; opening it explicitly activates the app so the window comes to the front from an accessory app.
 - **Mechanism:** `MenuBarController` owns an AppKit `NSStatusItem` and a transient `NSPopover` hosting `MenuBarContent` — see [ADR 0010](decisions/0010-appkit-status-item.md) (it replaced `MenuBarExtra`, [ADR 0005](decisions/0005-menu-bar-lifecycle.md), so the popover can be opened from code). `TrellisApp` has only the `Settings` scene and creates the controller once the app has finished launching.
 
