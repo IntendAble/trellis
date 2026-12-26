@@ -29,6 +29,23 @@ final class TaskTreeQueryTests: XCTestCase {
         XCTAssertNil(rows[2].progress)
     }
 
+    func test_visibleRows_progress_matchesProgressOfEveryRow() throws {
+        var tree = TaskTree(tasks: [])
+        let p = try tree.add("P")
+        let c1 = try tree.add("C1", under: p)
+        let c2 = try tree.add("C2", under: p)
+        let g1 = try tree.add("G1", under: c1)
+        try tree.add("G2", under: c1)
+        let h = try tree.add("H", under: c2)
+        try tree.setCompleted(g1, true, now: t1)
+        try tree.setHidden(h, true, now: t1)
+        var query = TaskQuery()
+        query.expanded = [p, c1, c2]
+        let rows = tree.visibleRows(query)
+        XCTAssertEqual(rows.map(\.progress), rows.map { tree.progress(of: $0.id) })
+        XCTAssertEqual(rows[0].progress, TaskProgress(completed: 1, total: 5))  // hidden subtasks still count
+    }
+
     func test_visibleRows_excludesEffectivelyHidden() throws {
         var tree = TaskTree(tasks: [])
         let p = try tree.add("P")
