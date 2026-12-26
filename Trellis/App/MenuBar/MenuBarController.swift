@@ -58,23 +58,55 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     /// The status item's button; internal for tests.
     var button: NSStatusBarButton? { statusItem.button }
 
+    /// Retries left for an open that didn't take (see `open()`); nil when none is pending.
+    private var openRetry: Task<Void, Never>?
+    private static let openRetries = 20
+    private static let openRetryDelay: Duration = .milliseconds(50)
+
     /// Shows the popover with keyboard focus. Does nothing when it is already open.
+    ///
+    /// For a moment after the menu bar places the item (at launch), `NSPopover.show` returns without showing
+    /// anything. A reminder clicked while Trellis isn't running opens the popover in that moment, so a show that
+    /// didn't take is tried again for up to a second. `close()` cancels the retries.
     func open() {
-        guard !popover.isShown, let button = statusItem.button else { return }
+        openRetry?.cancel()
+        openRetry = nil
+        guard !show() else { return }
+        openRetry = Task { @MainActor [weak self] in
+            for _ in 0..<Self.openRetries {
+                try? await Task.sleep(for: Self.openRetryDelay)
+                guard let self, !Task.isCancelled else { return }
+                if self.show() { break }
+            }
+            self?.openRetry = nil
+        }
+    }
+
+    /// One attempt; true when the popover is showing.
+    private func show() -> Bool {
+        guard !popover.isShown else { return true }
+        guard let button = statusItem.button else { return false }
         // An accessory app must be active for the popover to take typing.
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        guard popover.isShown else { return false }
         popover.contentViewController?.view.window?.makeKey()
         button.highlight(true)
+        return true
     }
 
+    /// Whether an open is still being retried. Internal for tests.
+    var isOpenPending: Bool { openRetry != nil }
+
     func close() {
+        openRetry?.cancel()
+        openRetry = nil
         guard popover.isShown else { return }
         popover.close()
     }
 
     func toggle() {
-        if popover.isShown { close() } else { open() }
+        if popover.isShown || openRetry != nil { close() } else { open() }
     }
 
     @objc private func buttonPressed() {
