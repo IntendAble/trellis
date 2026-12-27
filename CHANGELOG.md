@@ -7,12 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Added
 
 - Global shortcut: set a key combination in Settings → General → Open Trellis to open or close the popover from any app. No extra permission needed.
 - Accent colour: System (the Mac's accent, as before), Green, Blue, Purple, Pink, Orange or Graphite for selection, checkboxes and progress in the popover.
 - Row density: Compact, Standard or Roomy rows.
 - Backups now include the accent colour and row density.
+- The new settings are translated into the same 18 languages as the rest of Trellis. As in 0.1.0, the translations are drafts that still need review by native speakers; Settings → About → Help translate Trellis says how to improve them.
 
 ### Changed
 
@@ -67,5 +70,6 @@ First release. Everything below is new. Download the disk image for Apple silico
 - Light on memory: about 14 MB after launch and 26 MB after using the popover; closing Settings releases its memory.
 - Documentation (requirements, behavior contracts, architecture, data model, design system, security, testing, decisions) and GitHub Actions CI (both test suites, warnings as errors). Pushing a version tag tests, builds Apple silicon and Intel disk images and publishes a GitHub Release.
 
-[Unreleased]: https://github.com/IntendAble/trellis/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/IntendAble/trellis/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/IntendAble/trellis/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/IntendAble/trellis/releases/tag/v0.1.0
