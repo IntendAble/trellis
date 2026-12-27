@@ -28,7 +28,7 @@
 
 | Milestone | Scope |
 |---|---|
-| M14 | Global shortcut to open the popover (BC-KEY-2); accent colour and row density settings (BC-SET-1) — **done** |
+| M14 | Global shortcut to open the popover (BC-KEY-2); accent colour and row density settings (BC-SET-1) — **done**; released as v0.2.0 on 2026-12-27 |
 
 ## Future possibilities
 
