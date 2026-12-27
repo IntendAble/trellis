@@ -67,7 +67,7 @@ character that is not a letter or digit). Longest matching name wins. A removed 
 when a tag matched. Partial tag (suggestions/complete) = text after the last word-start `#`, containing no `#`;
 `"#"` alone suggests the first `limit` categories; a partial with a trailing space that isn't a name prefix → none.
 
-- [ ] **Step 1: Write the failing tests** (`work`, `personal`, `side = "Side projects"`, `sideline = "Side"` fixtures)
+- [x] **Step 1: Write the failing tests** (`work`, `personal`, `side = "Side projects"`, `sideline = "Side"` fixtures)
 
 ```swift
 func test_parse_tagAtEnd_setsCategoryAndRemovesTag()      // "Buy milk #work" → ("Buy milk", work)
@@ -83,11 +83,11 @@ func test_suggestions_noPartialTag_isEmpty()              // "Buy milk", "Buy #w
 func test_complete_replacesPartial()                      // complete("Buy #wo", work) == "Buy #Work "
 ```
 
-- [ ] **Step 2: Run** `swift test --package-path Packages/TrellisCore --filter CategoryTagTests` — Expected: build
+- [x] **Step 2: Run** `swift test --package-path Packages/TrellisCore --filter CategoryTagTests` — Expected: build
   fails, `CategoryTag` not found.
-- [ ] **Step 3: Implement `CategoryTag`** per the rules above.
-- [ ] **Step 4: Run** the filter, then the whole core suite with `-Xswiftc -warnings-as-errors` — Expected: all pass.
-- [ ] **Step 5: Commit** `feat(domain): parse #category tags in titles`.
+- [x] **Step 3: Implement `CategoryTag`** per the rules above.
+- [x] **Step 4: Run** the filter, then the whole core suite with `-Xswiftc -warnings-as-errors` — Expected: all pass.
+- [x] **Step 5: Commit** `feat(domain): parse #category tags in titles`.
 
 ### Task 2: Tags on create and rename, suggestions, Tab
 
@@ -113,7 +113,7 @@ step). `TagSuggestionsRow`: horizontal chips (CategoryDot + name, `.callout`), i
 a chip click calls `acceptTagSuggestion`. Ruling recorded: spec says "small list"; a one-line chip strip fits the
 popover width and the list rows better.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```swift
 func test_draftWithTag_getsCategory_overParentAndFilter()   // parent Personal, filter Ideas, "Sub #work" → title "Sub", Work
@@ -124,10 +124,10 @@ func test_tagSuggestions_followDraftText_andAcceptCompletes() // draft "Buy #wo"
 func test_acceptFirstTagSuggestion_noSuggestions_returnsFalse()
 ```
 
-- [ ] **Step 2: Run** `xcodebuild … test -only-testing:TrellisTests/TaskListTagTests` — Expected: build fails (missing API).
-- [ ] **Step 3: Implement** model changes, `TagSuggestionsRow`, Tab handling, list insertion; `xcodegen generate`.
-- [ ] **Step 4: Run** the filtered tests, then the full app suite — Expected: `** TEST SUCCEEDED **`, no warnings.
-- [ ] **Step 5: Commit** `feat(categories): #category in titles with suggestions` (include `Trellis.xcodeproj`).
+- [x] **Step 2: Run** `xcodebuild … test -only-testing:TrellisTests/TaskListTagTests` — Expected: build fails (missing API).
+- [x] **Step 3: Implement** model changes, `TagSuggestionsRow`, Tab handling, list insertion; `xcodegen generate`.
+- [x] **Step 4: Run** the filtered tests, then the full app suite — Expected: `** TEST SUCCEEDED **`, no warnings.
+- [x] **Step 5: Commit** `feat(categories): #category in titles with suggestions` (include `Trellis.xcodeproj`).
 
 ### Task 3: ⌥1…⌥9 and ⌥0
 
@@ -144,7 +144,7 @@ func test_acceptFirstTagSuggestion_noSuggestions_returnsFalse()
 Ruling recorded: spec asked for shortcut hints in the category menus; inline `Picker` items can't carry key
 equivalents, so the hint lives in Settings → Shortcuts and the walkthrough only.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```swift
 func test_key_optionDigit_setsCategoryInSettingsOrder_andSubtasks()  // select parent; .setCategory(1) → ordered[0] on parent+child
@@ -153,10 +153,10 @@ func test_key_optionDigitBeyondCategories_doesNothing()               // 5 defau
 func test_key_optionDigit_ignoredWhileTextFieldFocused_andOnContextOnlyRow()
 ```
 
-- [ ] **Step 2: Run** filtered tests — Expected: build fails (`setCategory` case missing).
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** filtered, then full suite — Expected: pass.
-- [ ] **Step 5: Commit** `feat(categories): ⌥1–⌥9 set a category, ⌥0 clears`.
+- [x] **Step 2: Run** filtered tests — Expected: build fails (`setCategory` case missing).
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** filtered, then full suite — Expected: pass.
+- [x] **Step 5: Commit** `feat(categories): ⌥1–⌥9 set a category, ⌥0 clears`.
 
 ### Task 4: Click the dot
 
@@ -180,14 +180,14 @@ func test_key_optionDigit_ignoredWhileTextFieldFocused_andOnContextOnlyRow()
   `.empty` draws a 7-pt `Circle().strokeBorder(.tertiary, lineWidth: 1)`. Help/accessibility label "Change category"
   (`.dot`) / "Add category" (`.empty`). Hit area = the 14-pt column × row height.
 
-- [ ] **Step 1: Write failing test** `test_categoryButtonState_coversStylesHoverAndContextOnly` — a table over the
+- [x] **Step 1: Write failing test** `test_categoryButtonState_coversStylesHoverAndContextOnly` — a table over the
   rules above (at least: trailingDot+category idle → .dot; trailingDot none idle → .hidden; trailingDot none hovered
   → .empty; checkbox+category idle → .hidden; checkbox+category selected → .dot; leadingBar none hovered → .empty;
   contextOnly trailingDot+category hovered → .staticDot; editing checkbox+category → .hidden).
-- [ ] **Step 2: Run** — Expected: build fails.
-- [ ] **Step 3: Implement**; keep `RenderSnapshotTests` passing.
-- [ ] **Step 4: Run** full suite — Expected: pass.
-- [ ] **Step 5: Commit** `feat(categories): click a row's dot to set its category`.
+- [x] **Step 2: Run** — Expected: build fails.
+- [x] **Step 3: Implement**; keep `RenderSnapshotTests` passing.
+- [x] **Step 4: Run** full suite — Expected: pass.
+- [x] **Step 5: Commit** `feat(categories): click a row's dot to set its category`.
 
 ### Task 5: Docs, walkthrough copy, manual test
 
@@ -199,6 +199,6 @@ type #Work in the title."), `docs/UI_DESIGN_SYSTEM.md` (dot button, empty circle
 `#wo` + Tab, chip click, `C#` untouched), `docs/PRODUCT_REQUIREMENTS.md` FR-CAT-5, `CHANGELOG.md` Added,
 `Localizable.xcstrings` (new strings).
 
-- [ ] **Step 1:** Update docs and copy.
-- [ ] **Step 2: Run** both suites — Expected: pass, no warnings.
-- [ ] **Step 3: Commit** `docs: quick ways to set a category`.
+- [x] **Step 1:** Update docs and copy.
+- [x] **Step 2: Run** both suites — Expected: pass, no warnings.
+- [x] **Step 3: Commit** `docs: quick ways to set a category`.

@@ -57,7 +57,7 @@ Delivery after permission is granted can only be checked by hand (TESTING ML-20)
 - `public enum MenuBarCountMode: String, CaseIterable, Sendable { case dueToday, open, off }`
 - `public enum MenuBarCount { static func value(tree: TaskTree, mode: MenuBarCountMode, now: Date, calendar: Calendar) -> Int? }` (nil only for `.off`)
 
-- [ ] **Step 1: Write failing tests** (`DueDateTests`), calendar = gregorian, TZ `Europe/London` unless noted:
+- [x] **Step 1: Write failing tests** (`DueDateTests`), calendar = gregorian, TZ `Europe/London` unless noted:
   - `test_dayString_roundTrips` (`"2026-12-05"` ↔ `.day(2026,12,5)`), `test_dayFromString_rejectsImpossibleAndMalformed` (`"2026-02-30"`, `"2026-1-5"`, `"x"` → nil)
   - `test_dueStatus_moment` (past instant → overdue; later today → today; tomorrow → upcoming)
   - `test_dueStatus_day_notOverdueUntilDayEnds` (`.day(today)` at 23:59 → today; yesterday → overdue)
@@ -65,10 +65,10 @@ Delivery after permission is granted can only be checked by hand (TESTING ML-20)
   - `test_setDue_setsAndClears_updatesTimestamp`, `test_setDue_doesNotTouchSubtasks`, `test_setDue_invalidDay_throws`, `test_completing_keepsDue`
   - `test_isActive_falseForCompletedOrHiddenAncestor`
   - `test_menuBarCount_dueToday_countsTodayAndOverdueActiveOnly` (completed overdue and task under hidden parent excluded), `test_menuBarCount_open_countsActive`, `test_menuBarCount_off_isNil`, `test_menuBarCount_none_isZero`
-- [ ] **Step 2:** `swift test --package-path Packages/TrellisCore --filter DueDateTests` → Expected: compile failure (types missing).
-- [ ] **Step 3:** Implement. `.day` status compares `calendar.dateComponents([.year,.month,.day], from: now)` lexicographically; `.moment` overdue when `d < now`, today when `calendar.isDate(d, inSameDayAs: now)`.
-- [ ] **Step 4:** Same command → PASS; full `swift test --package-path Packages/TrellisCore` → PASS.
-- [ ] **Step 5:** Commit `feat(domain): due dates, due status and menu bar count`.
+- [x] **Step 2:** `swift test --package-path Packages/TrellisCore --filter DueDateTests` → Expected: compile failure (types missing).
+- [x] **Step 3:** Implement. `.day` status compares `calendar.dateComponents([.year,.month,.day], from: now)` lexicographically; `.moment` overdue when `d < now`, today when `calendar.isDate(d, inSameDayAs: now)`.
+- [x] **Step 4:** Same command → PASS; full `swift test --package-path Packages/TrellisCore` → PASS.
+- [x] **Step 5:** Commit `feat(domain): due dates, due status and menu bar count`.
 
 ### Task 2: Persistence — schema V2 and migration
 
@@ -79,14 +79,14 @@ Delivery after permission is granted can only be checked by hand (TESTING ML-20)
 
 **Interfaces — Produces:** `TaskRecord`/`CategoryRecord` typealiases point at V2. `TrellisSchemaV2.TaskRecord` = V1 fields + `dueDay: String?` + `dueAt: Date?`. Mapping: `.day` → `dueDay`, `.moment` → `dueAt`; reading: `dueAt` wins if both set; unparsable `dueDay` → nil. `TaskRecord.hasInvalidDue: Bool` (both set, or unparsable day) for logging.
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - `MappingTests.test_taskRecord_roundTripsDayAndMoment`, `test_taskRecord_bothSet_keepsMoment`, `test_taskRecord_badDay_readsNil`
   - `MigrationTests.test_v1Store_opensAsV2_keepingAllFields`: build an on-disk store with `ModelContainer(for: Schema(versionedSchema: TrellisSchemaV1.self), configurations: [ModelConfiguration(url:)])`, insert 2 `TrellisSchemaV1.TaskRecord` (one child, one completed with category id, notes, priority) and 1 `CategoryRecord`, save, release; open with `PersistenceStack.makeContainer(storeURL:)`; assert every field equal and `due == nil`.
   - Update `PersistenceStackTests.test_makeContainer_inMemory_succeeds` stays 2 entities.
-- [ ] **Step 2:** `swift test --package-path Packages/TrellisCore --filter "MappingTests|MigrationTests"` → Expected: compile failure.
-- [ ] **Step 3:** Implement V2 by copying V1's two `@Model` classes into `TrellisSchemaV2` (version `2.0.0`) and adding the due fields; V1 must stay byte-for-byte compatible in stored properties.
-- [ ] **Step 4:** Full package suite → PASS. Then app suite (it builds against the typealiases) → `** TEST SUCCEEDED **`.
-- [ ] **Step 5:** Commit `feat(persistence): schema V2 with due dates`.
+- [x] **Step 2:** `swift test --package-path Packages/TrellisCore --filter "MappingTests|MigrationTests"` → Expected: compile failure.
+- [x] **Step 3:** Implement V2 by copying V1's two `@Model` classes into `TrellisSchemaV2` (version `2.0.0`) and adding the due fields; V1 must stay byte-for-byte compatible in stored properties.
+- [x] **Step 4:** Full package suite → PASS. Then app suite (it builds against the typealiases) → `** TEST SUCCEEDED **`.
+- [x] **Step 5:** Commit `feat(persistence): schema V2 with due dates`.
 
 ### Task 3: Domain — reminder plan and due wording
 
@@ -101,16 +101,16 @@ Delivery after permission is granted can only be checked by hand (TESTING ML-20)
 - `public enum ReminderPlan { static let limit = 64; static func dueInstant(_ due: DueDate, rules: ReminderRules, calendar: Calendar) -> Date?; static func requests(tree: TaskTree, rules: ReminderRules, now: Date, calendar: Calendar, reservedSlots: Int = 0) -> [ReminderRequest] }`
 - App: `enum DueText { static func label(_ due: DueDate, now: Date, calendar: Calendar, locale: Locale) -> String; static func sentence(_ due: DueDate, now: Date, calendar: Calendar, locale: Locale) -> String; static func accessibility(_ due: DueDate, status: DueStatus, calendar: Calendar, locale: Locale) -> String }`
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - `test_plan_momentWithOffsets` (due 17:00, offsets atDue + 1h → fire 17:00 and 16:00, ids `due.<id>.0`, `due.<id>.60`)
   - `test_plan_day_usesLocalReminderTime` (`.day` + atDue fires 09:00 in the calendar's zone; changing zone moves the instant)
   - `test_plan_dropsPastFireDates`, `test_plan_skipsInactiveAndUndated`, `test_plan_disabled_isEmpty`, `test_rules_effectiveOffsets_dedupes`
   - `test_plan_capsAtLimit_soonestFirst` (70 tasks → 64 soonest; `reservedSlots: 2` → 62), result sorted by fire date
   - DueText (locale `en_GB`, TZ London, now Thu 2026-12-03 10:00): `test_label_relativeWords` (Today / Tomorrow / Yesterday), `test_label_weekdayWithinSixDays` ("Tuesday"), `test_label_farDate` ("12 Dec"; next year "12 Dec 2027"), `test_label_momentAppendsTime` ("Today 17:00"), `test_sentence_relativeToFireDate` (`sentence(.moment(Fri 17:00), now: Thu 17:00)` = "Due tomorrow at 17:00"; `.day(today)` = "Due today")
-- [ ] **Step 2:** Run `swift test --package-path Packages/TrellisCore --filter ReminderPlanTests` and `xcodebuild … test -only-testing:TrellisTests/DueTextTests` → compile failures.
-- [ ] **Step 3:** Implement. Date pieces via `Date.FormatStyle` with the given locale/calendar/timeZone; relative words from `String(localized:)`.
-- [ ] **Step 4:** Both → PASS.
-- [ ] **Step 5:** Commit `feat(reminders): reminder plan and due wording`.
+- [x] **Step 2:** Run `swift test --package-path Packages/TrellisCore --filter ReminderPlanTests` and `xcodebuild … test -only-testing:TrellisTests/DueTextTests` → compile failures.
+- [x] **Step 3:** Implement. Date pieces via `Date.FormatStyle` with the given locale/calendar/timeZone; relative words from `String(localized:)`.
+- [x] **Step 4:** Both → PASS.
+- [x] **Step 5:** Commit `feat(reminders): reminder plan and due wording`.
 
 ### Task 4: Row label, date popover, ⌘D, context menu
 
@@ -124,17 +124,17 @@ Delivery after permission is granted can only be checked by hand (TESTING ML-20)
 - Produces on `TaskListModel`: `private(set) var dueEditorID: UUID?`, `func openDueEditor(_ id: UUID)`, `func closeDueEditor()`, `func setDue(_ id: UUID, _ due: DueDate?)` (no-op if unchanged, else one undo step), `var onFirstDueDate: (() -> Void)?` (called after a date is set; Task 6 wires permission), `struct DueDraft { var date: Date; var hasTime: Bool; static func initial(for due: DueDate?, now: Date, calendar: Calendar) -> DueDraft; func dueDate(calendar: Calendar) -> DueDate }`.
 - `TaskRowView` gains `dueText: String?`, `dueStatus: DueStatus?`, `isDueEditorOpen: Bool`, `onEditDue: () -> Void`, `onCloseDueEditor: (DueDate??) -> Void` (outer nil = no change), and attaches `.popover(isPresented:)` with `DuePopover` to the label/button slot.
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - `test_setDue_recordsOneUndoStep`, `test_setDue_sameValue_noUndo`, `test_editDueKey_opensEditorForSelection`, `test_editDueKey_noSelection_ignored`, `test_editDueKey_whileTyping_ignored`
   - `test_dueDraft_initial_noDate_today_nextWholeHour` (now 10:20 → today, hasTime false, time 11:00), `test_dueDraft_initial_existingMoment`, `test_dueDraft_toDueDate_dayVsMoment`
   - `RowPresentationTests.test_accessibilityValue_includesDueAndOverdue`
-- [ ] **Step 2:** `xcodebuild … test -only-testing:TrellisTests/TaskListDueTests -only-testing:TrellisTests/RowPresentationTests` → compile failure.
-- [ ] **Step 3:** Implement.
+- [x] **Step 2:** `xcodebuild … test -only-testing:TrellisTests/TaskListDueTests -only-testing:TrellisTests/RowPresentationTests` → compile failure.
+- [x] **Step 3:** Implement.
   - Row: trailing order priority, date label (or hover calendar button when no date, row hovered or selected, not editing, not context-only), notes, ring. Label `.caption.monospacedDigit()`; red when overdue and active, tertiary when completed, else secondary.
   - Popover: Today / Tomorrow / Next week (today + 7) buttons, `DatePicker(.graphical)` date, "Add time" toggle + `DatePicker(.hourAndMinute)`, "Remove date". Applies `setDue` once on dismiss; "Remove date" applies nil and closes.
   - Context menu: "Due date…" after Category. ⌘D via `KeyCommand.editDue`.
-- [ ] **Step 4:** Tests PASS; full app suite → `** TEST SUCCEEDED **`; add `test_capture_dueLabels` (today, overdue, completed, upcoming) and view the PNG.
-- [ ] **Step 5:** Commit `feat(ui): due date label and popover`.
+- [x] **Step 4:** Tests PASS; full app suite → `** TEST SUCCEEDED **`; add `test_capture_dueLabels` (today, overdue, completed, upcoming) and view the PNG.
+- [x] **Step 5:** Commit `feat(ui): due date label and popover`.
 
 ### Task 5: Menu bar count
 
@@ -145,11 +145,11 @@ Delivery after permission is granted can only be checked by hand (TESTING ML-20)
 
 **Interfaces — Produces:** `@MainActor @Observable final class DayClock { private(set) var now: Date; init(now: @escaping () -> Date = Date.init, center: NotificationCenter = .default); func refresh() }` — refreshes on `.NSCalendarDayChanged`, `NSSystemTimeZoneDidChange`, `NSSystemClockDidChange`, and `NSWorkspace.didWakeNotification`. `MenuBarLabel.countText(store:mode:now:calendar:) -> String?` (nil when off, 0, or store not ready).
 
-- [ ] **Step 1: Failing tests:** `test_countText_hiddenWhenZero`, `test_countText_dueTodayDefault` (mode read from defaults, missing → `.dueToday`), `test_countText_off`, `test_dayClock_refreshesOnDayChange` (post `.NSCalendarDayChanged` on an injected center → `now` updated).
-- [ ] **Step 2:** `xcodebuild … -only-testing:TrellisTests/MenuBarLabelTests` → compile failure.
-- [ ] **Step 3:** Implement. Label = icon + `Text(count).monospacedDigit()`; General tab gets a Picker "Menu bar count": Due today and overdue / All open tasks / Off, backed by `@AppStorage(SettingsKeys.menuBarCount, store: store.defaults)`.
-- [ ] **Step 4:** PASS; full app suite green.
-- [ ] **Step 5:** Commit `feat(menubar): due count in the menu bar`.
+- [x] **Step 1: Failing tests:** `test_countText_hiddenWhenZero`, `test_countText_dueTodayDefault` (mode read from defaults, missing → `.dueToday`), `test_countText_off`, `test_dayClock_refreshesOnDayChange` (post `.NSCalendarDayChanged` on an injected center → `now` updated).
+- [x] **Step 2:** `xcodebuild … -only-testing:TrellisTests/MenuBarLabelTests` → compile failure.
+- [x] **Step 3:** Implement. Label = icon + `Text(count).monospacedDigit()`; General tab gets a Picker "Menu bar count": Due today and overdue / All open tasks / Off, backed by `@AppStorage(SettingsKeys.menuBarCount, store: store.defaults)`.
+- [x] **Step 4:** PASS; full app suite green.
+- [x] **Step 5:** Commit `feat(menubar): due count in the menu bar`.
 
 ### Task 6: Reminders — preferences, scheduler, actions, Settings tab, sounds
 
@@ -166,22 +166,22 @@ Delivery after permission is granted can only be checked by hand (TESTING ML-20)
 - `@MainActor final class ReminderScheduler { init(store: TaskStore, center: any NotificationCenterClient, defaults: UserDefaults, calendar: () -> Calendar, now: @escaping () -> Date); func reconcile() async; func handle(action: ReminderAction, taskID: UUID) async; func start() /* observation + system notifications, debounce 0.5 s */; var onOpenTask: ((UUID) -> Void)? }`, `enum ReminderAction { open, markDone, snooze }`
 - Content: title = task title or "A task is due"; body = `DueText.sentence(due, now: fireDate…)` plus "\n" + breadcrumb joined " › " for nested tasks when titles shown; category `TASK_DUE`, actions "Mark done", "Snooze 10 min"; `userInfo` = `taskID`, `sound`, `dueKey` (`dayString` or epoch seconds).
 
-- [ ] **Step 1: Failing tests** (fake center records adds/removes):
+- [x] **Step 1: Failing tests** (fake center records adds/removes):
   - `test_preferences_defaults` (enabled, `[.atDue, nil, nil]`, 09:00, `.standard`, titles on), `test_preferences_roundTrip`
   - `test_reconcile_addsMissing_removesExtra`, `test_reconcile_unchanged_isNoOp`, `test_reconcile_changedTitleOrTime_replaces`, `test_reconcile_soundChange_replacesAll`
   - `test_reconcile_inactiveTask_removesDueAndSnooze` (complete the task; and separately hide its parent), `test_reconcile_dueChanged_dropsSnooze`, `test_reconcile_afterUndo_matchesPlan`, `test_reconcile_removesDeliveredForInactive`
   - `test_reconcile_hiddenTitles_usesGenericTitle_noBreadcrumb`
   - `test_action_markDone_completesOnce` (already completed stays completed), `test_action_snooze_addsSnoozeTenMinutes`, `test_action_beforeLoad_isQueued`, `test_action_deletedTask_isIgnored`, `test_action_open_callsOnOpenTask`
   - `test_firstDueDate_requestsPermissionOnlyWhenNotDetermined`
-- [ ] **Step 2:** `xcodebuild … -only-testing:TrellisTests/ReminderSchedulerTests -only-testing:TrellisTests/NotificationPreferencesTests` → compile failure.
-- [ ] **Step 3:** Implement. Real client uses `UNCalendarNotificationTrigger` with full date components; snooze uses a 600 s interval trigger. Reconcile only touches `due.`/`snooze.` ids. Open action: `TaskListModel.reveal(id)` (select, expand ancestors) then click the status item button found through `NSApp.windows` (`NSStatusBarWindow`); if not found, selection only. Settings → Notifications tab: Reminders toggle, three pickers, date-only time picker, sound picker with a play button (`NSSound`), titles toggle, permission line with "Open System Settings" (`x-apple.systempreferences:com.apple.Notifications-Settings.extension`). Sounds: `scripts/generate-sounds.py` (stdlib `wave`, ≤ 1 s, 44.1 kHz mono) writes the three files.
-- [ ] **Step 4:** PASS; full app suite green.
-- [ ] **Step 5:** Commit `feat(reminders): local reminders with actions and settings`.
+- [x] **Step 2:** `xcodebuild … -only-testing:TrellisTests/ReminderSchedulerTests -only-testing:TrellisTests/NotificationPreferencesTests` → compile failure.
+- [x] **Step 3:** Implement. Real client uses `UNCalendarNotificationTrigger` with full date components; snooze uses a 600 s interval trigger. Reconcile only touches `due.`/`snooze.` ids. Open action: `TaskListModel.reveal(id)` (select, expand ancestors) then click the status item button found through `NSApp.windows` (`NSStatusBarWindow`); if not found, selection only. Settings → Notifications tab: Reminders toggle, three pickers, date-only time picker, sound picker with a play button (`NSSound`), titles toggle, permission line with "Open System Settings" (`x-apple.systempreferences:com.apple.Notifications-Settings.extension`). Sounds: `scripts/generate-sounds.py` (stdlib `wave`, ≤ 1 s, 44.1 kHz mono) writes the three files.
+- [x] **Step 4:** PASS; full app suite green.
+- [x] **Step 5:** Commit `feat(reminders): local reminders with actions and settings`.
 
 ### Task 7: Docs
 
 **Files:** `docs/BEHAVIOR_CONTRACTS.md` (new section Due dates: BC-DUE-1 set/remove, BC-DUE-2 status/overdue, BC-DUE-3 menu bar count, BC-REM-1 reconcile, BC-REM-2 actions, BC-REM-3 permission; BC-KEY-1 gains ⌘D), `docs/UI_DESIGN_SYSTEM.md` (label, popover, Settings tabs, menu bar count), `docs/TESTING.md` (ML-17..ML-22 hand checks incl. delivery, actions, sound, popover open from notification), `docs/DATA_MODEL.md` (if not done in Task 2), `docs/ARCHITECTURE.md` (reminders), `docs/ROADMAP.md` (M6 done), `docs/decisions/0007-local-reminders.md` (spike result), `README.md`, `CHANGELOG.md`.
 
-- [ ] **Step 1:** Write docs; check README claims only what shipped.
-- [ ] **Step 2:** Both suites green.
-- [ ] **Step 3:** Commit `docs: due dates, reminders and menu bar count`.
+- [x] **Step 1:** Write docs; check README claims only what shipped.
+- [x] **Step 2:** Both suites green.
+- [x] **Step 3:** Commit `docs: due dates, reminders and menu bar count`.

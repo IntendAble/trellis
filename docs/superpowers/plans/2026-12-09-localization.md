@@ -52,11 +52,11 @@ drafted translations into it with state `needs_review`.
 - `BackupCodec.decode(_ data: Data, fallbacks: BackupFallbacks = .english)` with
   `BackupFallbacks { untitledTask, category: String }`; remove the domain's `String(localized:)` calls.
 
-- [ ] Step 1: tests — `test_defaults_useGivenNames`, `test_markdown_usesGivenLabels_andLocaleDateTemplate` (de_DE: "6. Dez. 2026"
+- [x] Step 1: tests — `test_defaults_useGivenNames`, `test_markdown_usesGivenLabels_andLocaleDateTemplate` (de_DE: "6. Dez. 2026"
   style, assert it contains "Dez"), `test_decode_usesGivenFallbacks`; existing English tests unchanged.
-- [ ] Step 2: run `swift test --package-path Packages/TrellisCore --filter …` — Expected: compile failure.
-- [ ] Step 3: implement. Step 4: whole core suite green, no warnings.
-- [ ] Step 5: commit `refactor(domain): take localized names and labels from the app`.
+- [x] Step 2: run `swift test --package-path Packages/TrellisCore --filter …` — Expected: compile failure.
+- [x] Step 3: implement. Step 4: whole core suite green, no warnings.
+- [x] Step 5: commit `refactor(domain): take localized names and labels from the app`.
 
 ### Task 2: App language, wiring, English-pinned tests, string audit
 
@@ -73,11 +73,11 @@ Audit: grep for `Text(verbatim:`, `"\(` building English sentences, `+ "`, `NSAl
 `Logger` excluded. Route each user-visible one through `String(localized:comment:)` or `LocalizedStringKey`; add a
 `comment:` where meaning is ambiguous (Hide verb/state, Due, Pin, "N due", Category colour styles, reminder offsets).
 
-- [ ] Step 1: tests — `test_appLanguage_englishValues` (names "Personal"… "Ideas"; labels "pinned"/"hidden"; fallbacks),
+- [x] Step 1: tests — `test_appLanguage_englishValues` (names "Personal"… "Ideas"; labels "pinned"/"hidden"; fallbacks),
   `test_firstLaunchSeeding_usesAppLanguageNames` (fixture seeds through the same path).
-- [ ] Step 2: run — Expected: compile failure. Step 3: implement + audit + `xcodegen generate`.
-- [ ] Step 4: full app suite green, no warnings.
-- [ ] Step 5: commit `feat(i18n): app language for seeded names and exports; localize remaining strings`.
+- [x] Step 2: run — Expected: compile failure. Step 3: implement + audit + `xcodegen generate`.
+- [x] Step 4: full app suite green, no warnings.
+- [x] Step 5: commit `feat(i18n): app language for seeded names and exports; localize remaining strings`.
 
 ### Task 3: Sync script, filled catalog, CI check
 
@@ -90,9 +90,9 @@ then delete entries with `extractionState: stale` (Python, preserving formatting
 `" : "` separators, sorted keys). CI: after "App tests", run the script on that run's DerivedData (pass
 `-derivedDataPath build/ci` to the test step) and `git diff --exit-code Trellis/Resources/Localizable.xcstrings`.
 
-- [ ] Step 1: run the script — Expected: catalog gains every key (≈ several hundred), each with English only.
-- [ ] Step 2: run again — Expected: no diff (idempotent).
-- [ ] Step 3: full suites green. Step 4: commit `build(i18n): sync the string catalog from code; CI keeps it in sync`.
+- [x] Step 1: run the script — Expected: catalog gains every key (≈ several hundred), each with English only.
+- [x] Step 2: run again — Expected: no diff (idempotent).
+- [x] Step 3: full suites green. Step 4: commit `build(i18n): sync the string catalog from code; CI keeps it in sync`.
 
 ### Task 4: Draft translations and completeness tests
 
@@ -106,14 +106,14 @@ zh-Hans+zh-Hant, hi+si+ta), each given `source.json`, the rules from the spec's 
 glyphs, short, sentence case, "Trellis" untranslated, `#` tag examples translate the word), and writing
 `build/i18n/<lang>.json` as `{key: string | {plural category: string}}`. Spot-check two languages by reading samples.
 
-- [ ] Step 1: tests — `test_catalog_everyKeyHasAllLanguages` (18 languages, non-empty), `test_catalog_placeholdersMatchEnglish`
+- [x] Step 1: tests — `test_catalog_everyKeyHasAllLanguages` (18 languages, non-empty), `test_catalog_placeholdersMatchEnglish`
   (same multiset of `%@`, `%lld`, `%d`, positional `%n$…`), `test_catalog_pluralsHaveRequiredCategories`
   (ru/uk/pl: one, few, many, other; ja/ko/zh: other; others: one, other), `test_catalog_knownLanguagesShip`
   (`Bundle.main.localizations` contains all 18). Load the catalog from the source file path (`#filePath` relative) —
   Ruling allowed if the compiled bundle is easier.
-- [ ] Step 2: run — Expected: FAIL (no translations).
-- [ ] Step 3: export, draft, merge. Step 4: tests green; full suite green.
-- [ ] Step 5: commit `feat(i18n): draft translations for 18 languages (needs review)`.
+- [x] Step 2: run — Expected: FAIL (no translations).
+- [x] Step 3: export, draft, merge. Step 4: tests green; full suite green.
+- [x] Step 5: commit `feat(i18n): draft translations for 18 languages (needs review)`.
 
 ### Task 5: About link, guide, issue form, docs
 
@@ -126,8 +126,8 @@ BC-SET-2 link; BC-CAT-1 seeding language; BC-DATA-2 Markdown labels/dates), `doc
 `docs/ARCHITECTURE.md` (Localization section), `docs/TESTING.md` (checks + ML-44), `CHANGELOG.md`.
 Guide content per the spec's "Contributor guide" section, including the per-language status table (all "needs review").
 
-- [ ] Step 1: failing test for the URL constant. Step 2: implement + docs. Step 3: suites green.
-- [ ] Step 4: commit `docs(i18n): translation guide and Help translate link`.
+- [x] Step 1: failing test for the URL constant. Step 2: implement + docs. Step 3: suites green.
+- [x] Step 4: commit `docs(i18n): translation guide and Help translate link`.
 
 ### Task 6: Language renders and layout fixes
 
@@ -135,8 +135,8 @@ Guide content per the spec's "Contributor guide" section, including the per-lang
 `TrellisTests/LocalizedRenderTests.swift` (popover with tasks + filter chips, delete bar, walkthrough card, Settings →
 General, About) writing `<name>-<lang>.png` to the render directory.
 
-- [ ] Step 1: run `xcodebuild … test -only-testing:TrellisTests/LocalizedRenderTests -testLanguage de` (and `ja`, and
+- [x] Step 1: run `xcodebuild … test -only-testing:TrellisTests/LocalizedRenderTests -testLanguage de` (and `ja`, and
   the pseudo-language via `-testLanguage en-XA` if supported, else doubled strings). Expected: PNGs written.
-- [ ] Step 2: inspect each image; fix clipping (lineLimit/minimumScaleFactor/fixedSize or shorter translation) — each fix
+- [x] Step 2: inspect each image; fix clipping (lineLimit/minimumScaleFactor/fixedSize or shorter translation) — each fix
   ledgered.
-- [ ] Step 3: suites green; commit `test(i18n): German and Japanese renders; layout fixes`.
+- [x] Step 3: suites green; commit `test(i18n): German and Japanese renders; layout fixes`.

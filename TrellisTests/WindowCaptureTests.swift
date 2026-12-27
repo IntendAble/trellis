@@ -321,3 +321,37 @@ extension WindowCaptureTests {
         }
     }
 }
+
+extension WindowCaptureTests {
+    /// A four-level branch, fully expanded, before and after its deepest tasks are completed.
+    func test_capture_nestedFourLevels() async throws {
+        let fixture = await StoreFixture()
+        let catalog = fixture.store.catalog.ordered
+        let work = try XCTUnwrap(catalog.first { $0.name == "Work" })
+        let launch = await fixture.add("Launch website")
+        let design = await fixture.add("Design", under: launch)
+        let home = await fixture.add("Home page", under: design)
+        let hero = await fixture.add("Pick hero image", under: home)
+        let headline = await fixture.add("Write headline", under: home)
+        await fixture.add("Pricing page", under: design)
+        await fixture.add("Write copy", under: launch)
+        await fixture.add("Renew passport")
+        fixture.store.mutateTasks { tree, now in
+            try tree.setCategory(launch, work.id, now: now)
+            try tree.setPriority(launch, .high, now: now)
+        }
+        let model = fixture.makeModel()
+        for id in [launch, design, home] {
+            model.setExpanded(id, true)
+        }
+        for (step, completed) in [nil, hero, headline].enumerated() {
+            if let completed {
+                fixture.store.mutateTasks { tree, now in try tree.setCompleted(completed, true, now: now) }
+            }
+            for scheme in [ColorScheme.dark, .light] {
+                let rep = try Self.capture("window-nested-\(step)", MenuBarContent(bootstrap: .ready(fixture.store), listModel: model), scheme: scheme)
+                XCTAssertGreaterThan(rep.pixelsWide, 0)
+            }
+        }
+    }
+}

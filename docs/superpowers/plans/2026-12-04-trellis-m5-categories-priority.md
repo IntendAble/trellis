@@ -69,7 +69,7 @@ TrellisTests/RowPresentationTests.swift
   - `func category(for task: TaskItem) -> Category?` (nil when unassigned or missing)
   - `var categories: [Category]` (= `store.catalog.ordered`)
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```swift
 func test_setPriority_changesOnlyThatTaskAndIsUndoable()      // parent High, child stays None; model.undo() → None
@@ -80,10 +80,10 @@ func test_setPriority_contextOnlyRow_isRefused()              // mirror the comp
 func test_setPriority_sameValue_recordsNoUndoStep()           // store.canUndo unchanged
 ```
 
-- [ ] **Step 2: Run** `xcodebuild … test -only-testing:TrellisTests/TaskListAttributeTests` — expect FAIL (no such methods).
-- [ ] **Step 3: Implement** the four members. A context-only check uses the same rule the checkbox uses (`row.isContextOnly` from `rows`); unchanged values return before calling the store.
-- [ ] **Step 4: Run** the tests — expect PASS; run the full app suite — `** TEST SUCCEEDED **`.
-- [ ] **Step 5: Commit** `feat(ui): priority and category intents`.
+- [x] **Step 2: Run** `xcodebuild … test -only-testing:TrellisTests/TaskListAttributeTests` — expect FAIL (no such methods).
+- [x] **Step 3: Implement** the four members. A context-only check uses the same rule the checkbox uses (`row.isContextOnly` from `rows`); unchanged values return before calling the store.
+- [x] **Step 4: Run** the tests — expect PASS; run the full app suite — `** TEST SUCCEEDED **`.
+- [x] **Step 5: Commit** `feat(ui): priority and category intents`.
 
 ### Task 2: Row indicators (priority mark, Finder-style category dot)
 
@@ -101,7 +101,7 @@ func test_setPriority_sameValue_recordsNoUndoStep()           // store.canUndo u
   - `TaskRowView` gains `var category: Category? = nil`
   - `static func TaskRowView.accessibilityValue(task:progress:category:) -> String`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```swift
 func test_prioritySymbol_matchesDesignSystem() {
@@ -116,10 +116,10 @@ func test_accessibilityValue_includesPriorityAndCategory()
 // "Not completed, High priority, Work" ; with progress: "…, subtasks done: 1 of 3, level 2" kept as today
 ```
 
-- [ ] **Step 2: Run** — FAIL.
-- [ ] **Step 3: Implement.** Dot sits in the title's `HStack` right after the title text (spacing `Tokens.space1 + 2`), hidden for nil category and for context-only rows it stays (dimmed with the row). Priority mark goes first in the trailing group, `.font(.system(size: 11, weight: .semibold))`, `allowsHitTesting(false)`. Use the `frontend-design` skill to check balance at depth 1–4 with a long title (title truncates; dot and mark never do).
-- [ ] **Step 4: Add capture** `test_capture_rowIndicators` (dark and light): rows covering every priority, three categories, a long title, a completed task with a category. Run, copy `window-indicators-*.png` from `$TMPDIR/TrellisRenders/`, inspect: dot right after text, colours distinct in both schemes, nothing overlaps the ring.
-- [ ] **Step 5: Run** full suite — PASS. **Commit** `feat(ui): priority mark and category dot on rows`.
+- [x] **Step 2: Run** — FAIL.
+- [x] **Step 3: Implement.** Dot sits in the title's `HStack` right after the title text (spacing `Tokens.space1 + 2`), hidden for nil category and for context-only rows it stays (dimmed with the row). Priority mark goes first in the trailing group, `.font(.system(size: 11, weight: .semibold))`, `allowsHitTesting(false)`. Use the `frontend-design` skill to check balance at depth 1–4 with a long title (title truncates; dot and mark never do).
+- [x] **Step 4: Add capture** `test_capture_rowIndicators` (dark and light): rows covering every priority, three categories, a long title, a completed task with a category. Run, copy `window-indicators-*.png` from `$TMPDIR/TrellisRenders/`, inspect: dot right after text, colours distinct in both schemes, nothing overlaps the ring.
+- [x] **Step 5: Run** full suite — PASS. **Commit** `feat(ui): priority mark and category dot on rows`.
 
 ### Task 3: Settings → Categories
 
@@ -142,7 +142,7 @@ func test_accessibilityValue_includesPriorityAndCategory()
   - `func delete(_ id: UUID)` — `store.deleteCategory`
   - `static let curatedSymbols: [String]` — 40 SF Symbols available on macOS 14 (include the 5 default symbols and `tag`)
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```swift
 func test_add_twice_namesAreUnique()                    // "New category", "New category 2"
@@ -154,11 +154,11 @@ func test_delete_uncategorizesTasks_andUndoRestores()   // delete Work; tasks' c
 func test_curatedSymbols_allExistOnThisSystem()         // NSImage(systemSymbolName:accessibilityDescription:) != nil
 ```
 
-- [ ] **Step 2: Run** — FAIL.
-- [ ] **Step 3: Implement the model.** Errors map `TaskTreeError.duplicateCategoryName` / `.emptyTitle` to the copy in Global Constraints (keep `TaskStore`'s own banner text unchanged; clear `store.lastError` the model caused so the popover doesn't show a Settings error).
-- [ ] **Step 4: Implement the view** per `UI_DESIGN_SYSTEM.md` §4 "Settings window": `TabView` with a "Categories" tab (`Label("Categories", systemImage: "tag")`; keep the existing General placeholder tab first). `List` rows: colour `Menu` showing a 12 pt dot (items: the 12 colours, each a dot + capitalised name), symbol button opening `SymbolPicker` popover (6-column grid, selected symbol highlighted), `TextField` name committing on submit and focus loss (revert to stored name when `rename` returns false), `.onMove`. Footer `+` / `−` buttons (`−` disabled with no selection). `−` shows `.confirmationDialog` with the exact copy; n = 0 → no message. Error text below the list in `.red` `.callout`. `SettingsView(store:)`; `TrellisApp` passes the store when `.ready`, otherwise the tab shows "Categories are unavailable while your task data can't be opened." Window frame 460 × 360.
-- [ ] **Step 5: Run** tests — PASS; build; open Settings by hand (⌘,) to check the List renders and reorders.
-- [ ] **Step 6: Commit** `feat(settings): manage categories`.
+- [x] **Step 2: Run** — FAIL.
+- [x] **Step 3: Implement the model.** Errors map `TaskTreeError.duplicateCategoryName` / `.emptyTitle` to the copy in Global Constraints (keep `TaskStore`'s own banner text unchanged; clear `store.lastError` the model caused so the popover doesn't show a Settings error).
+- [x] **Step 4: Implement the view** per `UI_DESIGN_SYSTEM.md` §4 "Settings window": `TabView` with a "Categories" tab (`Label("Categories", systemImage: "tag")`; keep the existing General placeholder tab first). `List` rows: colour `Menu` showing a 12 pt dot (items: the 12 colours, each a dot + capitalised name), symbol button opening `SymbolPicker` popover (6-column grid, selected symbol highlighted), `TextField` name committing on submit and focus loss (revert to stored name when `rename` returns false), `.onMove`. Footer `+` / `−` buttons (`−` disabled with no selection). `−` shows `.confirmationDialog` with the exact copy; n = 0 → no message. Error text below the list in `.red` `.callout`. `SettingsView(store:)`; `TrellisApp` passes the store when `.ready`, otherwise the tab shows "Categories are unavailable while your task data can't be opened." Window frame 460 × 360.
+- [x] **Step 5: Run** tests — PASS; build; open Settings by hand (⌘,) to check the List renders and reorders.
+- [x] **Step 6: Commit** `feat(settings): manage categories`.
 
 ### Task 4: Assigning from the context menu and the inline editor
 
@@ -174,11 +174,11 @@ func test_curatedSymbols_allExistOnThisSystem()         // NSImage(systemSymbolN
   - `struct CategoryMenuContent: View { let categories: [Category]; let current: UUID?; let onPick: (UUID?) -> Void }` — "No category" first, then each category as coloured dot + name
   - `struct TaskDetailsBar: View` — "Priority" and "Category" `Menu`s (borderless, `.callout`) using the two contents above; shown under the notes box at `Tokens.titleX(forDepth:)`
 
-- [ ] **Step 1: Spike (≤ 15 min, throwaway):** in the context menu, try a Finder-style row of colour circles: `Picker` with `.pickerStyle(.palette)` over categories, images `Image(systemName: "circle.fill").foregroundStyle(color)` with `.symbolRenderingMode(.palette)`. If the circles render in colour in both light and dark menus, keep the palette row (with "No category" as `circle.slash`) above a "Category ▸" submenu that names them; if menus draw them monochrome, use only the "Category ▸" submenu with names and a coloured dot made as a non-template `NSImage` (drawn once per colour). Record the outcome in `UI_DESIGN_SYSTEM.md` §5 Context menu.
-- [ ] **Step 2: Write failing test** `test_categoryMenuItems_noneFirstThenCatalogOrder()` against a small pure helper `CategoryMenuContent.items(categories:) -> [(id: UUID?, title: String)]`.
-- [ ] **Step 3: Implement.** Context menu order per `UI_DESIGN_SYSTEM.md` §5: Add subtask · Edit · Notes · Priority ▸ · Category ▸ · (Pin/Hide arrive in M7) · Indent · Outdent · Delete…. Notes editor area shows `TaskDetailsBar` beneath the `NotesEditor` for the open task. Menu picks call Task 1 intents and keep the notes editor open.
-- [ ] **Step 4: Run** full suite — PASS; capture with the notes editor area is not possible offscreen (focus); verify by hand.
-- [ ] **Step 5: Commit** `feat(ui): set priority and category from menus`.
+- [x] **Step 1: Spike (≤ 15 min, throwaway):** in the context menu, try a Finder-style row of colour circles: `Picker` with `.pickerStyle(.palette)` over categories, images `Image(systemName: "circle.fill").foregroundStyle(color)` with `.symbolRenderingMode(.palette)`. If the circles render in colour in both light and dark menus, keep the palette row (with "No category" as `circle.slash`) above a "Category ▸" submenu that names them; if menus draw them monochrome, use only the "Category ▸" submenu with names and a coloured dot made as a non-template `NSImage` (drawn once per colour). Record the outcome in `UI_DESIGN_SYSTEM.md` §5 Context menu.
+- [x] **Step 2: Write failing test** `test_categoryMenuItems_noneFirstThenCatalogOrder()` against a small pure helper `CategoryMenuContent.items(categories:) -> [(id: UUID?, title: String)]`.
+- [x] **Step 3: Implement.** Context menu order per `UI_DESIGN_SYSTEM.md` §5: Add subtask · Edit · Notes · Priority ▸ · Category ▸ · (Pin/Hide arrive in M7) · Indent · Outdent · Delete…. Notes editor area shows `TaskDetailsBar` beneath the `NotesEditor` for the open task. Menu picks call Task 1 intents and keep the notes editor open.
+- [x] **Step 4: Run** full suite — PASS; capture with the notes editor area is not possible offscreen (focus); verify by hand.
+- [x] **Step 5: Commit** `feat(ui): set priority and category from menus`.
 
 ### Task 5: Docs, contracts, manual checks
 
@@ -194,7 +194,7 @@ Manual checks to add:
 | ML-15 | ⌘, → Categories: add twice, rename one to "work" (case clash), reorder by drag, change colour and symbol | Second add is "New category 2"; clash shows the error and reverts; order and dot colours update in the popover at once |
 | ML-16 | Delete a category used by 3 tasks (one hidden, one completed) → confirm; open popover; ⌘Z | Dialog says "3 tasks will become uncategorized."; dots disappear; ⌘Z restores category and dots |
 
-- [ ] **Step 1:** Update docs as listed; contracts reference only tests that exist (`grep` each name).
-- [ ] **Step 2:** Run package and app suites — both succeed.
-- [ ] **Step 3: Commit** `docs: categories and priority`.
-- [ ] **Step 4:** Hand the user ML-13…ML-16 to run by hand; fix, then finish the branch with `superpowers:finishing-a-development-branch`.
+- [x] **Step 1:** Update docs as listed; contracts reference only tests that exist (`grep` each name).
+- [x] **Step 2:** Run package and app suites — both succeed.
+- [x] **Step 3: Commit** `docs: categories and priority`.
+- [x] **Step 4:** Hand the user ML-13…ML-16 to run by hand; fix, then finish the branch with `superpowers:finishing-a-development-branch`.
