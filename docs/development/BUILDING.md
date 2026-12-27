@@ -26,13 +26,13 @@ The project uses ad-hoc signing (`CODE_SIGN_IDENTITY = "-"`). No team ID is requ
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on pull requests into `main` and on pushes to `main` (not on `develop`, the default branch, or pull requests into it — see [RELEASING.md](RELEASING.md#branches)), on GitHub's `macos-latest` runner with the newest Xcode installed there. It:
+`.github/workflows/ci.yml` runs only when started by hand (Actions → CI → Run workflow) and as part of every release; no pull request or push starts it (see [RELEASING.md](RELEASING.md#branches)). It runs on GitHub's `macos-latest` runner with the newest Xcode installed there. It:
 
 1. installs XcodeGen and fails if the committed `Trellis.xcodeproj` differs from `xcodegen generate` output;
 2. runs `swift test --package-path Packages/TrellisCore`;
 3. runs the app tests with `CODE_SIGNING_ALLOWED=NO`;
 4. runs the script tests and fails if `scripts/sync-strings.sh` would change the string catalog.
 
-`.github/workflows/release.yml` runs when a `v*` tag is pushed: it checks the version, runs the CI workflow above, builds the Apple silicon and Intel disk images and publishes a GitHub Release. See [RELEASING.md](RELEASING.md).
+`.github/workflows/release.yml` runs when started by hand: it checks the version, runs the CI workflow above, builds the Apple silicon and Intel disk images and, with **Publish** ticked on `main`, tags the commit and publishes a GitHub Release. See [RELEASING.md](RELEASING.md).
 
 The runner's Xcode may be older than a contributor's local Xcode; code must compile with the Swift 6.0 language mode features only.

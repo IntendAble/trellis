@@ -1,12 +1,16 @@
 name: Release
 
-# Pushing a tag vX.Y.Z (or vX.Y.Z-beta.1 for a pre-release) tests, builds Apple silicon and Intel disk images and
-# publishes them as a GitHub Release. Run it by hand (Actions → Release → Run workflow) for a dry run that does
-# everything except publish. How to cut a release: docs/development/RELEASING.md.
+# Started by hand only: Actions → Release → Run workflow. It tests, builds Apple silicon and Intel disk images and,
+# with "Publish" ticked on main, tags the commit vX.Y.Z (MARKETING_VERSION in project.yml; a version with a suffix,
+# such as 0.2.0-beta.1, is a pre-release) and publishes a GitHub Release. Unticked it is a dry run that does everything
+# except tag and publish. How to cut a release: docs/development/RELEASING.md.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Tag and publish the release (main only); leave unticked for a dry run
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,16 +23,22 @@ jobs:
   check:
     name: Check version
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
-      - name: Tag matches project.yml and a dated CHANGELOG section
+      - name: Publishing runs on main only
+        if: inputs.publish && github.ref != 'refs/heads/main'
         run: |
-          tag="$GITHUB_REF_NAME"
-          if [ "$GITHUB_EVENT_NAME" != push ]; then
-            tag="v$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^" ]*\).*/\1/p' project.yml | head -n 1)"
-            echo "Dry run: checking $tag"
-          fi
+          echo "error: publish from main, not $GITHUB_REF_NAME." >&2
+          exit 1
+      - name: Version has a dated CHANGELOG section
+        id: version
+        run: |
+          tag="v$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^" ]*\).*/\1/p' project.yml | head -n 1)"
+          echo "Checking $tag"
           python3 scripts/release_tool.py check-version "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   test:
     name: Test
@@ -65,8 +75,8 @@ jobs:
 
   publish:
     name: Publish release
-    needs: build
-    if: github.event_name == 'push'
+    needs: [check, build]
+    if: inputs.publish
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -81,9 +91,14 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
         run: |
-          python3 scripts/release_tool.py notes "$GITHUB_REF_NAME" > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "error: release $TAG already exists; bump MARKETING_VERSION." >&2
+            exit 1
+          fi
+          python3 scripts/release_tool.py notes "$TAG" > notes.md
           prerelease=""
-          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" dist/* \
-            --title "Trellis ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag $prerelease
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" \
+            --title "Trellis ${TAG#v}" --notes-file notes.md $prerelease
