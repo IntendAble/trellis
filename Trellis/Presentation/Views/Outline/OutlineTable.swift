@@ -31,7 +31,7 @@ struct OutlineTable: NSViewRepresentable {
         table.allowsEmptySelection = true
         table.registerForDraggedTypes([.string])
         table.setDraggingSourceOperationMask(.move, forLocal: true)
-        table.draggingDestinationFeedbackStyle = .gap
+        table.draggingDestinationFeedbackStyle = .none
         table.dataSource = coordinator
         table.delegate = coordinator
         table.coordinator = coordinator
@@ -70,6 +70,37 @@ final class OutlineTableView: NSTableView {
 
     /// The row under the pointer, or -1.
     private var hoveredRow = -1
+
+    /// The accent insertion line while dragging, indented to the level the row would land at.
+    private let dropLine: NSView = {
+        let view = NSView()
+        view.wantsLayer = true
+        view.layer?.cornerRadius = 1
+        view.isHidden = true
+        return view
+    }()
+
+    /// Shows the line at `y` starting at `x`, or hides it (nil).
+    func showDropLine(x: CGFloat, y: CGFloat, color: NSColor) {
+        if dropLine.superview == nil { addSubview(dropLine) }
+        dropLine.layer?.backgroundColor = color.cgColor
+        dropLine.frame = NSRect(x: x, y: y - 1, width: max(bounds.width - x - Tokens.space3, 0), height: 2)
+        dropLine.isHidden = false
+        // Above the row views.
+        addSubview(dropLine, positioned: .above, relativeTo: nil)
+    }
+
+    func hideDropLine() { dropLine.isHidden = true }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        super.draggingExited(sender)
+        hideDropLine()
+    }
+
+    override func draggingEnded(_ sender: NSDraggingInfo) {
+        super.draggingEnded(sender)
+        hideDropLine()
+    }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -200,11 +231,21 @@ final class OutlineCoordinator: NSObject, NSTableViewDataSource, NSTableViewDele
         }
 
         let lookChanged = old.theme != new.theme || old.style != new.style
-        if !lookChanged, old.items.map(\.key) == new.items.map(\.key) {
-            let changed = IndexSet(new.items.indices.filter { new.items[$0] != old.items[$0] })
-            if !changed.isEmpty {
-                table.reloadData(forRowIndexes: changed, columnIndexes: [0])
-                table.noteHeightOfRows(withIndexesChanged: changed)
+        let oldKeys = old.items.map(\.key)
+        let newKeys = new.items.map(\.key)
+        if !lookChanged, let diff = OutlineDiff.changes(from: oldKeys, to: newKeys) {
+            // Rows that stay but show something new.
+            let oldByKey = Dictionary(uniqueKeysWithValues: zip(oldKeys, old.items))
+            let changed = IndexSet(new.items.indices.filter { index in
+                oldByKey[newKeys[index]].map { $0 != new.items[index] } ?? false
+            })
+            if diff.removed.isEmpty, diff.inserted.isEmpty {
+                if !changed.isEmpty {
+                    table.reloadData(forRowIndexes: changed, columnIndexes: [0])
+                    table.noteHeightOfRows(withIndexesChanged: changed)
+                }
+            } else {
+                animateRows(diff, changed: changed, in: table)
             }
         } else {
             table.reloadData()
@@ -228,6 +269,27 @@ final class OutlineCoordinator: NSObject, NSTableViewDataSource, NSTableViewDele
         if new.dueEditorID != duePopoverID {
             // After the reload, so the row's due button exists to point at.
             DispatchQueue.main.async { [weak self] in self?.syncDuePopover() }
+        }
+    }
+
+    /// Rows fade in and out while the rows around them slide (0.2 s); with Reduce Motion they change at once (BC-A11Y-1).
+    private func animateRows(_ diff: OutlineDiff.Changes, changed: IndexSet, in table: NSTableView) {
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let animation: NSTableView.AnimationOptions = reduceMotion ? [] : .effectFade
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = reduceMotion ? 0 : 0.2
+            context.allowsImplicitAnimation = !reduceMotion
+            table.beginUpdates()
+            table.removeRows(at: diff.removed, withAnimation: animation)
+            table.insertRows(at: diff.inserted, withAnimation: animation)
+            table.endUpdates()
+        } completionHandler: { [weak table] in
+            // The lattice is drawn at the rows' final places; redraw it once they've slid there.
+            MainActor.assumeIsolated { table?.needsDisplay = true }
+        }
+        if !changed.isEmpty {
+            table.reloadData(forRowIndexes: changed, columnIndexes: [0])
+            table.noteHeightOfRows(withIndexesChanged: changed)
         }
     }
 
@@ -485,21 +547,66 @@ final class OutlineCoordinator: NSObject, NSTableViewDataSource, NSTableViewDele
     }
 
     func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession,
+                   willBeginAt screenPoint: NSPoint, forRowIndexes rowIndexes: IndexSet) {
+        guard let row = rowIndexes.first, case .task(let cellModel) = items[row] else { return }
+        // The task's title in a small rounded label, like the SwiftUI preview it replaces.
+        let image = Self.dragImage(title: cellModel.row.task.title)
+        session.enumerateDraggingItems(options: [], for: tableView, classes: [NSString.self, NSPasteboardItem.self],
+                                       searchOptions: [:]) { item, _, _ in
+            let origin = NSPoint(x: item.draggingFrame.minX + Tokens.titleX(forDepth: cellModel.row.depth) - Tokens.space2,
+                                 y: item.draggingFrame.midY - image.size.height / 2)
+            item.setDraggingFrame(NSRect(origin: origin, size: image.size), contents: image)
+        }
+    }
+
+    func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession,
                    endedAt screenPoint: NSPoint, operation: NSDragOperation) {
         draggingID = nil
+        self.table?.hideDropLine()
     }
 
     func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int,
                    proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
         tableView.setDropRow(row, dropOperation: .above)
-        return dropTarget(info, row: row) == nil ? [] : .move
+        guard let target = dropTarget(info, row: row), let table else {
+            self.table?.hideDropLine()
+            return []
+        }
+        let depth = target.parentID.map { model.store.tree.depth(of: $0) + 1 } ?? 1
+        let x = Tokens.rowLeading + Tokens.inset(forDepth: depth) + Tokens.disclosureWidth
+        let y = row < table.numberOfRows ? table.rect(ofRow: row).minY
+                                         : (row > 0 ? table.rect(ofRow: row - 1).maxY : 0)
+        table.showDropLine(x: x, y: y, color: NSColor(snapshot.theme.accent))
+        return .move
     }
 
     func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int,
                    dropOperation: NSTableView.DropOperation) -> Bool {
+        table?.hideDropLine()
         guard let id = draggingID, let target = dropTarget(info, row: row) else { return false }
         model.move(id, to: target)
         return true
+    }
+
+    private static func dragImage(title: String) -> NSImage {
+        let text = NSAttributedString(string: title, attributes: [
+            .font: NSFont.systemFont(ofSize: NSFont.systemFontSize),
+            .foregroundColor: NSColor.labelColor,
+        ])
+        let textSize = text.size()
+        let width = min(ceil(textSize.width), 260) + Tokens.space2 * 2
+        let size = NSSize(width: width, height: ceil(textSize.height) + Tokens.space1 * 2)
+        return NSImage(size: size, flipped: false) { rect in
+            NSColor.windowBackgroundColor.withAlphaComponent(0.92).setFill()
+            NSBezierPath(roundedRect: rect, xRadius: Tokens.selectionRadius, yRadius: Tokens.selectionRadius).fill()
+            NSColor.separatorColor.setStroke()
+            NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: Tokens.selectionRadius,
+                         yRadius: Tokens.selectionRadius).stroke()
+            let textRect = NSRect(x: Tokens.space2, y: Tokens.space1, width: rect.width - Tokens.space2 * 2,
+                                  height: ceil(textSize.height))
+            text.draw(with: textRect, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+            return true
+        }
     }
 
     private func dropTarget(_ info: NSDraggingInfo, row: Int) -> DropTarget? {

@@ -69,6 +69,28 @@ final class MenuBarControllerTests: XCTestCase {
         XCTAssertTrue(controller.isOpen, "a later click is a new click")
     }
 
+    /// A reminder clicked while Trellis isn't running opens the popover right after the item appears, when a show can
+    /// silently fail; `open()` retries until it takes.
+    func test_open_rightAfterItemAppears_opensEventually() async {
+        let controller = MenuBarController(content: Text(verbatim: "Popover"), store: nil, clock: DayClock(), defaults: .standard)
+        addTeardownBlock { @MainActor in controller.remove() }
+        await waitUntil { (controller.button?.window?.frame.height ?? 0) > 0 }
+        controller.open()
+        await waitUntil { controller.isOpen }
+        XCTAssertFalse(controller.isOpenPending)
+        controller.close()
+        XCTAssertFalse(controller.isOpen)
+    }
+
+    func test_close_cancelsPendingOpen() async {
+        let controller = await makeController()
+        controller.open()
+        controller.close()
+        XCTAssertFalse(controller.isOpenPending)
+        try? await Task.sleep(for: .milliseconds(150))
+        XCTAssertFalse(controller.isOpen, "a cancelled retry doesn't open the popover later")
+    }
+
     func test_open_whenAlreadyOpen_staysOpen() async {
         let controller = await makeController()
         controller.open()

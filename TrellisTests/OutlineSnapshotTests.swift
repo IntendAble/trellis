@@ -66,3 +66,26 @@ final class OutlineSnapshotTests: XCTestCase {
         XCTAssertEqual(cells.first?.row.id, a)
     }
 }
+
+final class OutlineDiffTests: XCTestCase {
+    func test_changes_expandAndCollapse_insertAndRemoveOnlyThoseRows() {
+        XCTAssertEqual(OutlineDiff.changes(from: ["p", "q"], to: ["p", "c1", "c2", "q"]),
+                       .init(removed: [], inserted: [1, 2]))
+        XCTAssertEqual(OutlineDiff.changes(from: ["p", "c1", "c2", "q"], to: ["p", "q"]),
+                       .init(removed: [1, 2], inserted: []))
+    }
+
+    func test_changes_removeAndInsertTogether_useOldAndNewIndexes() {
+        XCTAssertEqual(OutlineDiff.changes(from: ["a", "b", "c"], to: ["a", "c", "d"]),
+                       .init(removed: [1], inserted: [2]))
+    }
+
+    func test_changes_rowsThatStayChangeOrder_returnsNil() {
+        XCTAssertNil(OutlineDiff.changes(from: ["a", "b", "c"], to: ["b", "a", "c"]))
+        XCTAssertNil(OutlineDiff.changes(from: ["a", "a"], to: ["a"]))
+    }
+
+    func test_changes_sameRows_isEmpty() {
+        XCTAssertEqual(OutlineDiff.changes(from: ["a", "b"], to: ["a", "b"]), .init(removed: [], inserted: []))
+    }
+}
