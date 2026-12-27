@@ -85,7 +85,7 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   5. Return nil if `!canMove(id, toParent: parent)`.
   The returned index uses `move(_:toParent:at:now:)` semantics (after removal).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_drop_betweenRoots_reordersAtRoot()            // rows [A,B,C], move C to gap 1 depth 1 → (nil, 1)
   func test_drop_belowRowAtDeeperDepth_becomesFirstChild() // rows [A,B,C], move C to gap 2 at depth 2 → (B, 0)
@@ -96,10 +96,10 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   func test_drop_belowCollapsedParent_cannotNestInside()   // prev collapsed with children → max depth = prev.depth
   func test_drop_resultAppliesWithMove()                   // result fed to move(...) succeeds and yields expected order
   ```
-- [ ] **Step 2: Run** `swift test --package-path Packages/TrellisCore --filter TaskTreeDropTests` → fails (missing API).
-- [ ] **Step 3: Implement** `dropTarget` per the algorithm.
-- [ ] **Step 4: Run** full package suite → pass.
-- [ ] **Step 5: Commit** — `feat(domain): resolve drag-and-drop targets in the outline`
+- [x] **Step 2: Run** `swift test --package-path Packages/TrellisCore --filter TaskTreeDropTests` → fails (missing API).
+- [x] **Step 3: Implement** `dropTarget` per the algorithm.
+- [x] **Step 4: Run** full package suite → pass.
+- [x] **Step 5: Commit** — `feat(domain): resolve drag-and-drop targets in the outline`
 
 ### Task 2: Expansion persistence and TaskListModel core
 
@@ -131,7 +131,7 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   ```
   Expansion is saved on every change, pruned to ids present in `store.tree` at save time.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_expansionStore_roundTripsAndIgnoresGarbage()      // save {a,b}; write ["x"] raw → load ignores "x"
   func test_expansion_referencingDeletedTasks_isPrunedOnSave() // load {deleted, live}; toggle live child → saved set == {live, ...} without deleted
@@ -139,10 +139,10 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   func test_expansion_persistsAcrossModels()                   // model A expands p; new model B on same defaults has p expanded
   func test_moveSelection_downUpAndClamps()                    // nil → first; down past end stays last; up past start stays first
   ```
-- [ ] **Step 2: Run** `xcodebuild … test -only-testing:TrellisTests/ExpansionStoreTests -only-testing:TrellisTests/TaskListModelTests` → fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(ui): add task list model with selection and persisted expansion`
+- [x] **Step 2: Run** `xcodebuild … test -only-testing:TrellisTests/ExpansionStoreTests -only-testing:TrellisTests/TaskListModelTests` → fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(ui): add task list model with selection and persisted expansion`
 
 ### Task 3: Drafts, renaming and notes
 
@@ -171,7 +171,7 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   ```
   Created tasks are added to `query.alwaysVisible` (BC-CREATE-2); `alwaysVisible` clears when the popover closes (`popoverDidClose()` — add it here, called by the view in Task 7).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_rootDraft_commitCreatesTaskAndStartsNextDraft()
   func test_subtaskDraft_expandsParentAndCreatesChild()
@@ -182,8 +182,8 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   func test_commitTitle_renamesAndEndsEditing()
   func test_commitNotes_unchanged_isNoOp()                    // store.canUndo unchanged
   ```
-- [ ] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(ui): add task drafts, inline renaming and notes`
+- [x] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(ui): add task drafts, inline renaming and notes`
 
 ### Task 4: Structure, completion, delete and key commands
 
@@ -210,7 +210,7 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   ```
   Rules: after a delete, selection → next visible row, else previous, else nil. `left` on an expanded row collapses; on a collapsed/leaf child selects its parent. `right` expands. `escape` cancels pending delete → cancels draft → cancels title edit; otherwise returns false (lets the popover close, ML-4). `returnKey` on a selected row begins title editing; while `pendingDelete` is set, `returnKey` confirms and `escape` cancels.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_toggleCompleted_onlyThatTask()
   func test_indentOutdent_forwardToTreeAndKeepSelection()
@@ -225,8 +225,8 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   func test_key_escape_cancelsInOrder_thenReturnsFalse()
   func test_key_return_confirmsPendingDelete()
   ```
-- [ ] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(ui): add structure, completion, delete confirmation and key commands`
+- [x] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(ui): add structure, completion, delete confirmation and key commands`
 
 ### Task 5: Lattice geometry
 
@@ -242,14 +242,14 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   ```
   One segment per expanded parent row with visible descendants: from its row to the index of its last visible descendant; `fraction = progress?.fraction ?? 0`; `isContext = row.isContextOnly` (drawn without growth, UI_DESIGN_SYSTEM §3).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_segments_onlyForExpandedParentsWithVisibleChildren()
   func test_segment_spansToLastVisibleDescendant()   // P[A[A1], B] all expanded → P: 0..3, A: 1..2
   func test_segment_fractionMatchesProgress()
   ```
-- [ ] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(ui): compute lattice guide segments`
+- [x] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(ui): compute lattice guide segments`
 
 ### Task 6: Design tokens and components
 
@@ -274,11 +274,11 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   Row anatomy and states per UI_DESIGN_SYSTEM §5 (disclosure triangle or spacer, checkbox, title, progress ring when collapsed parent; completed = strikethrough + secondary; selected = accent highlight radius 6; leading inset `(depth − 1) × indent`). Accessibility label = title; value = completion + "N of M subtasks done" for parents. Animations respect Reduce Motion.
   **Ruling built into this plan:** delete confirmation is an inline bar replacing the footer, not a system alert — alerts/dialogs inside a `MenuBarExtra` window risk dismissing the popover. Update UI_DESIGN_SYSTEM §4 "Delete confirmation" accordingly in Task 9.
 
-- [ ] **Step 1: Invoke the `frontend-design` skill**; re-read UI_DESIGN_SYSTEM §2–§5.
-- [ ] **Step 2: Write render test** — `test_render_componentsInLightAndDark` uses `ImageRenderer` (scale 2) to render a fixed sample list (4 rows: expanded parent with completed child, collapsed parent with ring, selected row, draft row), the empty state, the delete bar and the error banner, each in light and dark (`.environment(\.colorScheme, …)`), writes PNGs to `FileManager.default.temporaryDirectory/TrellisRenders/`, and asserts each image is non-nil with width ≥ 360 pt. Run → fails (types missing).
-- [ ] **Step 3: Implement** tokens, color asset, components.
-- [ ] **Step 4: Run** render test → pass. **Open the PNGs and critique** against UI_DESIGN_SYSTEM (spacing, hierarchy, contrast in both modes, one memorable element); fix what reads generic; re-render.
-- [ ] **Step 5: Commit** — `feat(ui): add design tokens and task list components`
+- [x] **Step 1: Invoke the `frontend-design` skill**; re-read UI_DESIGN_SYSTEM §2–§5.
+- [x] **Step 2: Write render test** — `test_render_componentsInLightAndDark` uses `ImageRenderer` (scale 2) to render a fixed sample list (4 rows: expanded parent with completed child, collapsed parent with ring, selected row, draft row), the empty state, the delete bar and the error banner, each in light and dark (`.environment(\.colorScheme, …)`), writes PNGs to `FileManager.default.temporaryDirectory/TrellisRenders/`, and asserts each image is non-nil with width ≥ 360 pt. Run → fails (types missing).
+- [x] **Step 3: Implement** tokens, color asset, components.
+- [x] **Step 4: Run** render test → pass. **Open the PNGs and critique** against UI_DESIGN_SYSTEM (spacing, hierarchy, contrast in both modes, one memorable element); fix what reads generic; re-render.
+- [x] **Step 5: Commit** — `feat(ui): add design tokens and task list components`
 
 ### Task 7: Task list screen, popover integration, safe quit
 
@@ -296,11 +296,11 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
   - `AppDelegate`: holds `weak var store: TaskStore?` (set from `TrellisApp` on `.ready`); `applicationShouldTerminate` returns `.terminateLater` when a store exists, awaits `store.persistenceIdle()`, then `NSApp.reply(toApplicationShouldTerminate: true)`.
   - `TrellisApp` creates one `TaskListModel` for the ready store (owned by the app, so state survives popover close — ML-6).
 
-- [ ] **Step 1: Write failing test** `test_terminate_waitsForPendingWrites` — `AppDelegate` with a store whose `InMemoryRepository` apply is delayed via a new `applyDelay` hook; call the termination helper `AppDelegate.finishPendingWrites(then:)`; assert the completion runs only after the repository contains the write.
-- [ ] **Step 2: Run** → fail. **Step 3: Implement** `TaskListView`, `MenuBarContent`, `AppDelegate`, `TrellisApp` changes; add the full-popover renders (empty and populated, light and dark) to the render test.
-- [ ] **Step 4: Run** full app suite → pass; open the popover renders and critique.
-- [ ] **Step 5: Manual check** — build, launch, run ML-1…ML-8 again (ML-6 now with a selected row and scrolled list) plus new **ML-9** (keyboard only: ⌘N type "A" Return type "B" Return Escape; select B, Tab → B under A; Space completes B; A's ring/guide shows 1 of 1; ⌘Z undoes), **ML-10** (delete a parent → bar appears with count; Cancel keeps; Delete removes; ⌘Z restores), **ML-11** (Quit Trellis from the header menu exits; relaunch shows the same tasks). Ask the human partner to run any check automation can't perform, and record results in `docs/TESTING.md`.
-- [ ] **Step 6: Commit** — `feat(ui): ship the task list popover with keyboard control and safe quit`
+- [x] **Step 1: Write failing test** `test_terminate_waitsForPendingWrites` — `AppDelegate` with a store whose `InMemoryRepository` apply is delayed via a new `applyDelay` hook; call the termination helper `AppDelegate.finishPendingWrites(then:)`; assert the completion runs only after the repository contains the write.
+- [x] **Step 2: Run** → fail. **Step 3: Implement** `TaskListView`, `MenuBarContent`, `AppDelegate`, `TrellisApp` changes; add the full-popover renders (empty and populated, light and dark) to the render test.
+- [x] **Step 4: Run** full app suite → pass; open the popover renders and critique.
+- [x] **Step 5: Manual check** — build, launch, run ML-1…ML-8 again (ML-6 now with a selected row and scrolled list) plus new **ML-9** (keyboard only: ⌘N type "A" Return type "B" Return Escape; select B, Tab → B under A; Space completes B; A's ring/guide shows 1 of 1; ⌘Z undoes), **ML-10** (delete a parent → bar appears with count; Cancel keeps; Delete removes; ⌘Z restores), **ML-11** (Quit Trellis from the header menu exits; relaunch shows the same tasks). Ask the human partner to run any check automation can't perform, and record results in `docs/TESTING.md`.
+- [x] **Step 6: Commit** — `feat(ui): ship the task list popover with keyboard control and safe quit`
 
 ### Task 8: Drag and drop
 
@@ -311,23 +311,23 @@ TrellisTests/RenderSnapshotTests.swift  TrellisTests/TerminationTests.swift
 - Consumes: Task 1 `dropTarget`, Task 4 `move(_:to:)`.
 - Produces: rows `.draggable(row.id.uuidString)` only when `query.allowsStructuralEdits`; list-level `.dropDestination(for: String.self)` with `isTargeted` + location tracking: gap index from the pointer's y against row frames, `proposedDepth = 1 + Int((x − leadingInset) / Tokens.indent)`; an accent insertion line drawn at the resolved depth while `dropTarget` is non-nil, nothing when nil; on drop calls `model.move`.
 
-- [ ] **Step 1: Implement** (logic is covered by Task 1 tests; this task is wiring).
-- [ ] **Step 2: Run** full suite → pass.
-- [ ] **Step 3: Manual check ML-12** — drag a root between two others (reorders); drag right under a row (nests); drag a parent onto its own child (no line, nothing happens); drag a 3-level branch under a level-2 row (no line). Record in `docs/TESTING.md`.
-- [ ] **Step 4: Commit** — `feat(ui): reorder and nest tasks by drag and drop`
+- [x] **Step 1: Implement** (logic is covered by Task 1 tests; this task is wiring).
+- [x] **Step 2: Run** full suite → pass.
+- [x] **Step 3: Manual check ML-12** — drag a root between two others (reorders); drag right under a row (nests); drag a parent onto its own child (no line, nothing happens); drag a 3-level branch under a level-2 row (no line). Record in `docs/TESTING.md`.
+- [x] **Step 4: Commit** — `feat(ui): reorder and nest tasks by drag and drop`
 
 ### Task 9: Docs for M4
 
 **Files:**
 - Modify: `README.md`, `CHANGELOG.md`, `docs/BEHAVIOR_CONTRACTS.md`, `docs/UI_DESIGN_SYSTEM.md`, `docs/TESTING.md`, `docs/ROADMAP.md`
 
-- [ ] **Step 1: Update**
+- [x] **Step 1: Update**
   - README Features table: mark Implemented — "Menu bar popover, no Dock icon", "Tasks with nested subtasks (up to 4 levels)", "Independent completion with parent progress", "Undo and redo", "Keyboard shortcuts" (note: search shortcut arrives with search). Everything else stays Planned. Status line unchanged (pre-alpha).
   - CHANGELOG Unreleased: user-visible list features, safe quit.
   - BEHAVIOR_CONTRACTS: replace "UI plan" markers that M4 covers with the test names from Tasks 2–4/7 or "Manual: ML-9…ML-12"; add BC-DEL-2 inline confirmation wording; BC-APP-1 quit waits for pending writes (`test_terminate_waitsForPendingWrites`).
   - UI_DESIGN_SYSTEM §4: delete confirmation is an inline bar (reason: dialogs in a menu bar window can dismiss it).
   - TESTING: add ML-9…ML-12 and the render test note (PNG output location).
   - ROADMAP: M4 done.
-- [ ] **Step 2: Verify** contract test names exist: `for t in $(grep -o "test_[a-zA-Z0-9_]*" docs/BEHAVIOR_CONTRACTS.md | sort -u); do grep -rq "func $t" Packages TrellisTests || echo "missing $t"; done` → no output.
-- [ ] **Step 3: Full verification** — `xcodegen generate && git diff --exit-code Trellis.xcodeproj && swift test --package-path Packages/TrellisCore && xcodebuild -project Trellis.xcodeproj -scheme Trellis -destination 'platform=macOS' test` → all green, zero warnings.
-- [ ] **Step 4: Commit** — `docs: update docs for the core UI milestone`
+- [x] **Step 2: Verify** contract test names exist: `for t in $(grep -o "test_[a-zA-Z0-9_]*" docs/BEHAVIOR_CONTRACTS.md | sort -u); do grep -rq "func $t" Packages TrellisTests || echo "missing $t"; done` → no output.
+- [x] **Step 3: Full verification** — `xcodegen generate && git diff --exit-code Trellis.xcodeproj && swift test --package-path Packages/TrellisCore && xcodebuild -project Trellis.xcodeproj -scheme Trellis -destination 'platform=macOS' test` → all green, zero warnings.
+- [x] **Step 4: Commit** — `docs: update docs for the core UI milestone`

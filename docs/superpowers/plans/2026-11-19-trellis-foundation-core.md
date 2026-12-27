@@ -103,7 +103,7 @@ Mapping note for `ARCHITECTURE.md`: the brief's suggested `Domain/`, `Infrastruc
 **Interfaces:**
 - Produces: README sections that later plans update (Status, Features table with Implemented/Planned column).
 
-- [ ] **Step 1: Write the files**
+- [x] **Step 1: Write the files**
   - `.gitignore`: Xcode/Swift (`.build/`, `DerivedData/`, `xcuserdata/`, `*.xcuserstate`, `.swiftpm/`, `.DS_Store`). Do **not** ignore `Trellis.xcodeproj`.
   - `.editorconfig`: UTF-8, LF, final newline, 4-space indent for `*.swift`, 2-space for `*.yml`/`*.yaml`/`*.json`, trim trailing whitespace except `*.md`.
   - `LICENSE`: MIT text with the Global Constraints copyright line.
@@ -115,11 +115,11 @@ Mapping note for `ARCHITECTURE.md`: the brief's suggested `Domain/`, `Infrastruc
   - Issue templates (GitHub issue forms): bug (macOS version, Trellis version/commit, steps, expected, actual), feature (problem, proposal, "is this in MVP scope?" checkbox pointing to `docs/ROADMAP.md`); `config.yml` disables blank issues.
   - PR template: summary, linked issue, checklist (tests added/updated, `BEHAVIOR_CONTRACTS.md` updated if behavior changed, docs updated, no new dependencies or justified).
 
-- [ ] **Step 2: Verify**
+- [x] **Step 2: Verify**
   Run: `grep -c "Planned" README.md && grep -n "Implemented" README.md`
   Expected: count ≥ 8; no row marked Implemented.
 
-- [ ] **Step 3: Commit** — `docs: add open-source repository files`
+- [x] **Step 3: Commit** — `docs: add open-source repository files`
 
 ### Task 2: Product and technical documents + CLAUDE.md
 
@@ -130,7 +130,7 @@ Mapping note for `ARCHITECTURE.md`: the brief's suggested `Domain/`, `Infrastruc
 - Consumes: spec §1–§16.
 - Produces: `docs/DATA_MODEL.md` is the schema reference Task 14 implements; `docs/TESTING.md` lists the manual lifecycle checklist Task 6 executes.
 
-- [ ] **Step 1: Write the documents** — content comes from the spec; each document restates, never contradicts:
+- [x] **Step 1: Write the documents** — content comes from the spec; each document restates, never contradicts:
   - PRD: functional requirements numbered `FR-<area>-<n>` (areas: TASK, HIER, DONE, PROG, CAT, PRI, PIN, HIDE, FIND, KEY, SET, APP); non-functional `NFR-<n>` (popover opens < 100 ms with 1,000 tasks, no network access, data local, accessibility labels, dark mode, macOS 14+). Out-of-scope list from spec §2.
   - ARCHITECTURE: spec §6 incl. the store mutation pipeline as amended by Task 16 (failure → reload from repository), lifecycle with the MenuBarExtra/NSPopover decision marked "pending ADR 0005".
   - DATA_MODEL: spec §7 verbatim plus a field table (name, type, SwiftData storage, default, constraint) for `TaskRecord` and `CategoryRecord`, migration policy ("every schema change = new `VersionedSchema` + migration stage + migration test; lightweight only when no data transform").
@@ -141,12 +141,12 @@ Mapping note for `ARCHITECTURE.md`: the brief's suggested `Domain/`, `Infrastruc
   - development/: SETUP (Xcode 16+, `brew install xcodegen`, `xcodegen generate`), BUILDING (commands, signing note), DEBUGGING (Console.app filter `subsystem:app.trellis`, store location `~/Library/Application Support/Trellis/Trellis.store`, resetting local data manually by quitting and moving the folder aside — never automatic).
   - CLAUDE.md: everything brief §13 lists for it, plus: "read `docs/BEHAVIOR_CONTRACTS.md` before changing behavior", "use the project `frontend-design` skill for UI work", the build/test commands, Global Constraints of this plan.
 
-- [ ] **Step 2: Verify cross-document consistency**
+- [x] **Step 2: Verify cross-document consistency**
   Run: `grep -rn -i "protect" docs/*.md CLAUDE.md README.md | grep -v -i "deferred\|out of scope\|roadmap\|0006\|future"`
   Expected: no output (protected tasks never appear as an MVP feature).
   Run: `grep -rn "maxDepth\|four levels\|4 levels" docs | head` and confirm each says 4.
 
-- [ ] **Step 3: Commit** — `docs: add product, architecture, data model, testing, roadmap and ADRs`
+- [x] **Step 3: Commit** — `docs: add product, architecture, data model, testing, roadmap and ADRs`
 
 ### Task 3: Behavior contracts
 
@@ -156,31 +156,31 @@ Mapping note for `ARCHITECTURE.md`: the brief's suggested `Domain/`, `Infrastruc
 **Interfaces:**
 - Produces: contract IDs `BC-<AREA>-<n>` and the test names listed under each; Tasks 8–17 implement tests with exactly these names.
 
-- [ ] **Step 1: Write the contracts** — one section per area: Creation, Editing, Hierarchy, Deletion & Undo, Completion, Progress, Completed display, Categories, Priority, Pinning, Hiding, Search, Filtering, Sorting, Persistence & Repair, Launch failure. Each contract has: Preconditions, Expected behavior, Edge cases, Failure behavior, Persistence, Tests (test names from Tasks 8–18 of this plan; UI-only behaviors reference a manual check or "M4+ plan"). Rules come from spec §5, §7.3–§7.4, §8, §9 plus the Review Focus items and the amendment in Task 16. Header states: "This document is the source of truth. Changing a contract requires a PR note explaining why."
+- [x] **Step 1: Write the contracts** — one section per area: Creation, Editing, Hierarchy, Deletion & Undo, Completion, Progress, Completed display, Categories, Priority, Pinning, Hiding, Search, Filtering, Sorting, Persistence & Repair, Launch failure. Each contract has: Preconditions, Expected behavior, Edge cases, Failure behavior, Persistence, Tests (test names from Tasks 8–18 of this plan; UI-only behaviors reference a manual check or "M4+ plan"). Rules come from spec §5, §7.3–§7.4, §8, §9 plus the Review Focus items and the amendment in Task 16. Header states: "This document is the source of truth. Changing a contract requires a PR note explaining why."
 
-- [ ] **Step 2: Verify every test name in this plan appears in the contracts**
+- [x] **Step 2: Verify every test name in this plan appears in the contracts**
   Run: `grep -o "test_[a-zA-Z0-9_]*" docs/superpowers/plans/2026-11-19-trellis-foundation-core.md | sort -u > /tmp/plan.txt; grep -o "test_[a-zA-Z0-9_]*" docs/BEHAVIOR_CONTRACTS.md | sort -u > /tmp/bc.txt; comm -23 /tmp/plan.txt /tmp/bc.txt`
   Expected: no output.
 
-- [ ] **Step 3: Commit** — `docs: draft behavior contracts`
+- [x] **Step 3: Commit** — `docs: draft behavior contracts`
 
 ### Task 4: UI design system
 
 **Files:**
 - Create: `docs/UI_DESIGN_SYSTEM.md`
 
-- [ ] **Step 1: Invoke the `frontend-design` skill** (project skill at `.agents/skills/frontend-design`). Apply its two-pass process translated to native macOS, as spec §10 directs.
+- [x] **Step 1: Invoke the `frontend-design` skill** (project skill at `.agents/skills/frontend-design`). Apply its two-pass process translated to native macOS, as spec §10 directs.
 
-- [ ] **Step 2: Write the document** containing:
+- [x] **Step 2: Write the document** containing:
   - Token plan: semantic color roles mapped to system colors (`labelColor`, `secondaryLabelColor`, `separatorColor`, accent) plus the 12 `CategoryColor` tokens (gray, red, orange, yellow, green, mint, teal, blue, indigo, purple, pink, brown → SwiftUI system colors) and priority treatment (Low/Medium/High/Urgent); type roles on SF Pro text styles; 4-pt base spacing grid with named steps; row height; indentation step per level; corner radii by hierarchy (not one radius everywhere).
   - Layout: ASCII wireframes of the 360-pt popover (default, empty, hidden area, search results, inline editor, delete confirmation) and Settings tabs.
   - The "one memorable element" choice and the review of the plan against generic defaults (what was revised and why).
   - Component specs for every component in brief §12 except protected-task authentication: anatomy, states (default/hover/selected/editing/completed/context-only/disabled), keyboard behavior, accessibility label.
   - Motion (expand/collapse, completion; respects Reduce Motion), copy rules (sentence case, action names consistent across flows, error and empty-state wording), dark mode rules, menu bar glyph brief.
 
-- [ ] **Step 3: Verify** — `grep -n "Protected\|Touch ID" docs/UI_DESIGN_SYSTEM.md` → no output; every component in brief §12 (minus protected) has a heading.
+- [x] **Step 3: Verify** — `grep -n "Protected\|Touch ID" docs/UI_DESIGN_SYSTEM.md` → no output; every component in brief §12 (minus protected) has a heading.
 
-- [ ] **Step 4: Commit** — `docs: add UI design system`
+- [x] **Step 4: Commit** — `docs: add UI design system`
 
 ---
 
@@ -194,14 +194,14 @@ Mapping note for `ARCHITECTURE.md`: the brief's suggested `Domain/`, `Infrastruc
 **Interfaces:**
 - Produces: package products `TrellisDomain`, `TrellisPersistence` (persistence depends on domain); app target `Trellis`; hosted unit test target `TrellisTests` with `@testable import Trellis`.
 
-- [ ] **Step 1: Install XcodeGen** — `brew install xcodegen`; `xcodegen --version` prints a version.
-- [ ] **Step 2: Write `Package.swift`** — tools 6.0, `platforms: [.macOS(.v14)]`, targets `TrellisDomain`, `TrellisPersistence` (dep TrellisDomain), test targets for each; `swiftLanguageModes: [.v6]`.
-- [ ] **Step 3: Write `project.yml`** — project `Trellis`; `options.deploymentTarget.macOS: "14.0"`, `bundleIdPrefix: app.trellis`; settings `SWIFT_VERSION: 6.0`, `CODE_SIGN_IDENTITY: "-"`, `ENABLE_HARDENED_RUNTIME: NO`, `MARKETING_VERSION: 0.1.0`, `CURRENT_PROJECT_VERSION: 1`; local package `TrellisCore` at `Packages/TrellisCore`; target `Trellis` (application, sources `Trellis`, info plist `Trellis/Info.plist` with `LSUIElement: true`, `CFBundleDisplayName: Trellis`, `LSMinimumSystemVersion: 14.0`), deps both package products; target `TrellisTests` (bundle.unit-test, host `Trellis`); scheme `Trellis` testing `TrellisTests`.
-- [ ] **Step 4: Minimal app** — `TrellisApp` with a `MenuBarExtra("Trellis", systemImage: "list.bullet.indent") { Text("Trellis") }`; smoke tests assert `true` in each test target.
-- [ ] **Step 5: Generate and run both test commands**
+- [x] **Step 1: Install XcodeGen** — `brew install xcodegen`; `xcodegen --version` prints a version.
+- [x] **Step 2: Write `Package.swift`** — tools 6.0, `platforms: [.macOS(.v14)]`, targets `TrellisDomain`, `TrellisPersistence` (dep TrellisDomain), test targets for each; `swiftLanguageModes: [.v6]`.
+- [x] **Step 3: Write `project.yml`** — project `Trellis`; `options.deploymentTarget.macOS: "14.0"`, `bundleIdPrefix: app.trellis`; settings `SWIFT_VERSION: 6.0`, `CODE_SIGN_IDENTITY: "-"`, `ENABLE_HARDENED_RUNTIME: NO`, `MARKETING_VERSION: 0.1.0`, `CURRENT_PROJECT_VERSION: 1`; local package `TrellisCore` at `Packages/TrellisCore`; target `Trellis` (application, sources `Trellis`, info plist `Trellis/Info.plist` with `LSUIElement: true`, `CFBundleDisplayName: Trellis`, `LSMinimumSystemVersion: 14.0`), deps both package products; target `TrellisTests` (bundle.unit-test, host `Trellis`); scheme `Trellis` testing `TrellisTests`.
+- [x] **Step 4: Minimal app** — `TrellisApp` with a `MenuBarExtra("Trellis", systemImage: "list.bullet.indent") { Text("Trellis") }`; smoke tests assert `true` in each test target.
+- [x] **Step 5: Generate and run both test commands**
   Run: `xcodegen generate && swift test --package-path Packages/TrellisCore && xcodebuild -project Trellis.xcodeproj -scheme Trellis -destination 'platform=macOS' test`
   Expected: `swift test` reports 2 tests passed; xcodebuild ends with `** TEST SUCCEEDED **`. If `swift test` cannot expand SwiftData macros later (Task 14), the documented fallback is `xcodebuild -scheme TrellisCore-Package test` run inside `Packages/TrellisCore`; record whichever works in BUILDING.md and CI.
-- [ ] **Step 6: Commit** — `build: add XcodeGen project, TrellisCore package and test targets`
+- [x] **Step 6: Commit** — `build: add XcodeGen project, TrellisCore package and test targets`
 
 ### Task 6: Menu bar lifecycle spike + ADR 0005
 
@@ -212,13 +212,13 @@ Mapping note for `ARCHITECTURE.md`: the brief's suggested `Domain/`, `Infrastruc
 **Interfaces:**
 - Produces: `TrellisApp` scenes (`MenuBarExtra` or AppKit status item) hosting `MenuBarContent()`; `AppDelegate.showSettings()` that activates the app and opens Settings; `Settings { SettingsView() }`.
 
-- [ ] **Step 1: Build primary variant** — `MenuBarExtra { MenuBarContent() } label: { Image("MenuBarIcon") }.menuBarExtraStyle(.window)`; `MenuBarContent` is a 360-pt-wide placeholder with a header, a focused `TextField("Search", …)`, a list of 30 static rows, and a gear button using `SettingsLink` (macOS 14) that also calls `NSApp.activate()`; Cmd+N / Cmd+F / Cmd+Z wired to `.keyboardShortcut` buttons that print via `Logger`.
-- [ ] **Step 2: Run the manual checklist ML-1…ML-8** (from `docs/TESTING.md`) on this Mac; record pass/fail per item.
-- [ ] **Step 3: If any of ML-2, ML-3, ML-4, ML-5, ML-7 fails** — implement the fallback: `AppDelegate` owns `NSStatusItem` + `NSPopover(behavior: .transient)` hosting `MenuBarContent` via `NSHostingController`; `TrellisApp` keeps only the `Settings` scene and `@NSApplicationDelegateAdaptor`; re-run the checklist.
-- [ ] **Step 4: Write ADR 0005** — variant chosen, checklist results for both variants tried, macOS version tested, known limitations (note macOS 14 not tested locally if no such machine; CI only builds).
-- [ ] **Step 5: Update `docs/ARCHITECTURE.md` lifecycle section and `docs/TESTING.md`** to reference ADR 0005.
-- [ ] **Step 6: Run `xcodebuild ... test`** — `** TEST SUCCEEDED **`.
-- [ ] **Step 7: Commit** — `feat: add menu bar lifecycle shell (ADR 0005)`
+- [x] **Step 1: Build primary variant** — `MenuBarExtra { MenuBarContent() } label: { Image("MenuBarIcon") }.menuBarExtraStyle(.window)`; `MenuBarContent` is a 360-pt-wide placeholder with a header, a focused `TextField("Search", …)`, a list of 30 static rows, and a gear button using `SettingsLink` (macOS 14) that also calls `NSApp.activate()`; Cmd+N / Cmd+F / Cmd+Z wired to `.keyboardShortcut` buttons that print via `Logger`.
+- [x] **Step 2: Run the manual checklist ML-1…ML-8** (from `docs/TESTING.md`) on this Mac; record pass/fail per item.
+- [x] **Step 3: If any of ML-2, ML-3, ML-4, ML-5, ML-7 fails** — implement the fallback: `AppDelegate` owns `NSStatusItem` + `NSPopover(behavior: .transient)` hosting `MenuBarContent` via `NSHostingController`; `TrellisApp` keeps only the `Settings` scene and `@NSApplicationDelegateAdaptor`; re-run the checklist.
+- [x] **Step 4: Write ADR 0005** — variant chosen, checklist results for both variants tried, macOS version tested, known limitations (note macOS 14 not tested locally if no such machine; CI only builds).
+- [x] **Step 5: Update `docs/ARCHITECTURE.md` lifecycle section and `docs/TESTING.md`** to reference ADR 0005.
+- [x] **Step 6: Run `xcodebuild ... test`** — `** TEST SUCCEEDED **`.
+- [x] **Step 7: Commit** — `feat: add menu bar lifecycle shell (ADR 0005)`
 
 ### Task 7: CI workflow
 
@@ -226,9 +226,9 @@ Mapping note for `ARCHITECTURE.md`: the brief's suggested `Domain/`, `Infrastruc
 - Create: `.github/workflows/ci.yml`
 - Modify: `docs/development/BUILDING.md` (CI section), `README.md` (CI badge placeholder path `actions/workflows/ci.yml`)
 
-- [ ] **Step 1: Write the workflow** — triggers `push` to `main`, `pull_request`; job `test` on `macos-latest`; steps: checkout, `sudo xcode-select -s` newest `/Applications/Xcode_*.app` (sorted by version), `brew install xcodegen`, `xcodegen generate`, `git diff --exit-code Trellis.xcodeproj` (fails if committed project is stale), package tests (command from Task 5 Step 5), `xcodebuild ... test CODE_SIGNING_ALLOWED=NO`.
-- [ ] **Step 2: Validate locally** — `ruby -ryaml -e 'YAML.load_file(".github/workflows/ci.yml")'` exits 0. (Remote run happens when the user pushes; do not push.)
-- [ ] **Step 3: Commit** — `ci: build and test on GitHub Actions`
+- [x] **Step 1: Write the workflow** — triggers `push` to `main`, `pull_request`; job `test` on `macos-latest`; steps: checkout, `sudo xcode-select -s` newest `/Applications/Xcode_*.app` (sorted by version), `brew install xcodegen`, `xcodegen generate`, `git diff --exit-code Trellis.xcodeproj` (fails if committed project is stale), package tests (command from Task 5 Step 5), `xcodebuild ... test CODE_SIGNING_ALLOWED=NO`.
+- [x] **Step 2: Validate locally** — `ruby -ryaml -e 'YAML.load_file(".github/workflows/ci.yml")'` exits 0. (Remote run happens when the user pushes; do not push.)
+- [x] **Step 3: Commit** — `ci: build and test on GitHub Actions`
 
 ---
 
@@ -255,7 +255,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   - `struct TaskTree: Sendable, Equatable` with `static let maxDepth = 4`, `init(tasks: [TaskItem])` (trusted input), `var allTasks: [TaskItem]`, `func task(_ id: UUID) -> TaskItem?`, `func children(of parentID: UUID?) -> [TaskItem]` (sorted by `sortIndex`), `func depth(of id: UUID) -> Int`, `func subtreeHeight(of id: UUID) -> Int` (leaf = 1), `func ancestors(of id: UUID) -> [TaskItem]` (root first), `func descendants(of id: UUID) -> [TaskItem]` (depth-first, ordered), `func canAddChild(to id: UUID) -> Bool`, `mutating func create(title: String, parentID: UUID?, categoryID: UUID? = nil, id: UUID = UUID(), now: Date) throws -> TaskItem`, `mutating func rename(_ id: UUID, to title: String, now: Date) throws`, `mutating func setNotes(_ id: UUID, _ notes: String, now: Date) throws`.
   - Internals: dictionary by id + children-by-parent index rebuilt on mutation (builder's choice how).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_normalize_multilineAndPaddedTitle_collapsesWhitespace() {
       XCTAssertEqual(TitleNormalizer.normalize("  Buy\n\n milk \t now "), "Buy milk now")
@@ -271,10 +271,10 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_rename_toWhitespace_throwsAndKeepsTitle()
   func test_setNotes_storesNotesAndBumpsUpdatedAt()
   ```
-- [ ] **Step 2: Run** — `--filter TrellisDomainTests.TaskTreeCoreTests` → fails (types missing).
-- [ ] **Step 3: Implement** the Interfaces above.
-- [ ] **Step 4: Run** `TaskTreeCoreTests` and `TitleNormalizerTests` → all pass.
-- [ ] **Step 5: Commit** — `feat(domain): add task models and tree creation/editing`
+- [x] **Step 2: Run** — `--filter TrellisDomainTests.TaskTreeCoreTests` → fails (types missing).
+- [x] **Step 3: Implement** the Interfaces above.
+- [x] **Step 4: Run** `TaskTreeCoreTests` and `TitleNormalizerTests` → all pass.
+- [x] **Step 5: Commit** — `feat(domain): add task models and tree creation/editing`
 
 ### Task 9: Hierarchy changes
 
@@ -288,7 +288,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   - `move`: `index` is the position in the destination sibling list **after** removal from the source; valid range `0...count`; else `.invalidIndex`. Rejects `.cycle` if destination is the task or one of its descendants; `.maxDepthExceeded` if `(destination == nil ? 0 : depth(destination)) + subtreeHeight(id) > 4`. Renumbers source and destination siblings contiguously. Only the moved task's `updatedAt` changes.
   - `indent` = move to last child of previous sibling (`.noPreviousSibling`); `outdent` = move to index (parent's index + 1) in grandparent list (`.alreadyRoot`).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_move_betweenParents_preservesIdentityAndFields()  // all fields except parentID/sortIndex/updatedAt equal
   func test_move_renumbersSourceAndDestinationContiguously()  // sortIndex == 0..<n on both sides
@@ -303,10 +303,10 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_outdent_becomesNextSiblingOfParent()               // [P[A,B,C],Q] outdent B → [P[A,C],B,Q]
   func test_outdent_root_throwsAlreadyRoot()
   ```
-- [ ] **Step 2: Run** `--filter TrellisDomainTests.TaskTreeHierarchyTests` → fails.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** → pass, and full domain suite still passes.
-- [ ] **Step 5: Commit** — `feat(domain): add move, indent and outdent with depth and cycle rules`
+- [x] **Step 2: Run** `--filter TrellisDomainTests.TaskTreeHierarchyTests` → fails.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** → pass, and full domain suite still passes.
+- [x] **Step 5: Commit** — `feat(domain): add move, indent and outdent with depth and cycle rules`
 
 ### Task 10: Delete/restore, completion, progress
 
@@ -323,7 +323,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   - `mutating func setCompleted(_ id: UUID, _ completed: Bool, now: Date) throws` — sets `completedAt` to `now` or nil; touches no other task.
   - `func progress(of id: UUID) -> TaskProgress?` — spec §8 Progress (all descendants, hidden included, nil if childless).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_deleteSubtree_removesAllDescendantsAndRenumbersSiblings()
   func test_deleteThenRestore_returnsIdenticalTree()                  // XCTAssertEqual(treeAfterRestore, originalTree)
@@ -339,10 +339,10 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_progress_includesHiddenDescendants()
   func test_progress_recalculatesAfterMove()      // move completed child out → total and completed drop
   ```
-- [ ] **Step 2: Run** `--filter TrellisDomainTests.TaskTreeLifecycleTests` → fails.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(domain): add subtree delete/restore, completion and progress`
+- [x] **Step 2: Run** `--filter TrellisDomainTests.TaskTreeLifecycleTests` → fails.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(domain): add subtree delete/restore, completion and progress`
 
 ### Task 11: Priority, categories, pinning, hiding
 
@@ -355,7 +355,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   - On `TaskTree`: `setPriority(_:_:now:)`, `setCategory(_ id: UUID, _ categoryID: UUID?, now: Date) throws`, `mutating func clearCategory(_ categoryID: UUID, now: Date) -> [UUID]` (returns affected task ids, including hidden/completed), `setPinned(_ id: UUID, _ pinned: Bool, now: Date) throws` (pinning an already pinned task keeps the original `pinnedAt`), `setHidden(_ id: UUID, _ hidden: Bool, now: Date) throws` (same rule for `hiddenAt`), `func isEffectivelyHidden(_ id: UUID) -> Bool`, `func pinnedTasks() -> [TaskItem]` (pinned, not effectively hidden, by `pinnedAt` ascending), `func hiddenRoots() -> [TaskItem]` (own `hiddenAt != nil`, by `hiddenAt` descending), `func breadcrumb(for id: UUID) -> [String]` (ancestor titles, root first).
   - `struct CategoryCatalog: Sendable, Equatable` — `init(categories: [Category])`, `var ordered: [Category]`, `mutating func add(name: String, symbolName: String, color: CategoryColor, id: UUID = UUID(), now: Date) throws -> Category` (appends; name via `TitleNormalizer`; case-insensitive duplicate → `.duplicateCategoryName`), `rename(_:to:now:)`, `setSymbol(_:_:now:)`, `setColor(_:_:now:)`, `move(_ id: UUID, to index: Int, now: Date) throws`, `mutating func remove(_ id: UUID) throws -> Category`, `static func defaults(now: Date) -> [Category]` — Personal/`person`/blue, Work/`briefcase`/indigo, Projects/`folder`/orange, Learning/`book`/green, Ideas/`lightbulb`/yellow, sortIndex 0–4.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_setPriority_changesOnlyThatTask()
   func test_parentAndChild_canHaveDifferentCategories()
@@ -371,10 +371,10 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_catalog_renameAndReorder_renumbersSortIndex()
   func test_catalog_defaults_matchSpec()                              // names, symbols, colors, order
   ```
-- [ ] **Step 2: Run** both filters → fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(domain): add priority, categories, pinning and hiding`
+- [x] **Step 2: Run** both filters → fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(domain): add priority, categories, pinning and hiding`
 
 ### Task 12: Visible rows, filtering, sorting, search
 
@@ -420,7 +420,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   - Sorting is per sibling group: priority descending, created newest first, updated newest first, alphabetical `localizedStandardCompare` ascending; ties by `sortIndex`.
   - Search: trimmed text empty → `[]`; match = case- and diacritic-insensitive substring (`range(of:options: [.caseInsensitive, .diacriticInsensitive])`) on title, notes, or the task's category name; excludes effectively hidden unless `inHiddenArea`, in which case only effectively hidden tasks; results in tree (depth-first) order.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_visibleRows_collapsedParentHidesChildren()
   func test_visibleRows_expandedParentShowsChildrenWithDepth()
@@ -445,10 +445,10 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_search_inHiddenArea_returnsOnlyHidden()
   func test_search_resultsCarryBreadcrumb()
   ```
-- [ ] **Step 2: Run** `--filter TrellisDomainTests.TaskTreeQueryTests` → fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(domain): add visible rows, filters, sorting and search`
+- [x] **Step 2: Run** `--filter TrellisDomainTests.TaskTreeQueryTests` → fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(domain): add visible rows, filters, sorting and search`
 
 ### Task 13: Load-time repair and change sets
 
@@ -463,7 +463,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   - `public struct TaskChangeSet: Equatable, Sendable { var upserts: [TaskItem]; var deletions: Set<UUID>; var isEmpty: Bool; static func between(_ old: TaskTree, _ new: TaskTree) -> TaskChangeSet }` (upserts = new-or-changed by value equality, sorted by id for determinism)
   - `public struct CategoryChangeSet: Equatable, Sendable { var upserts: [Category]; var deletions: Set<UUID>; var isEmpty: Bool; static func between(_ old: [Category], _ new: [Category]) -> CategoryChangeSet }`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_repair_validInput_reportIsEmptyAndTreeEqual()
   func test_repair_missingParent_becomesRoot()
@@ -477,8 +477,8 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_changeSet_identicalTrees_isEmpty()
   func test_categoryChangeSet_detectsRemoval()
   ```
-- [ ] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run full domain suite** → pass.
-- [ ] **Step 5: Commit** — `feat(domain): add load-time repair and change sets`
+- [x] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run full domain suite** → pass.
+- [x] **Step 5: Commit** — `feat(domain): add load-time repair and change sets`
 
 ---
 
@@ -510,7 +510,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   - `enum TrellisMigrationPlan: SchemaMigrationPlan` — schemas `[TrellisSchemaV1.self]`, stages `[]`.
   - `public enum PersistenceStack { public static var defaultStoreURL: URL; public static func makeContainer(storeURL: URL?) throws -> ModelContainer }` — `nil` = in-memory; creates the parent directory if missing; never deletes or overwrites an existing file on failure.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_taskRecord_roundTripsEveryField()
   func test_categoryRecord_roundTripsEveryField()
@@ -519,9 +519,9 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_makeContainer_onDiskTempURL_createsStore()
   func test_defaultStoreURL_isApplicationSupportTrellis()   // path ends with "Trellis/Trellis.store"
   ```
-- [ ] **Step 2: Run** `swift test --package-path Packages/TrellisCore --filter TrellisPersistenceTests` → fail. (If macro expansion fails under `swift test`, switch to the Task 5 fallback command now and update BUILDING.md + CI.)
-- [ ] **Step 3: Implement.** **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(persistence): add SwiftData schema V1 and container factory`
+- [x] **Step 2: Run** `swift test --package-path Packages/TrellisCore --filter TrellisPersistenceTests` → fail. (If macro expansion fails under `swift test`, switch to the Task 5 fallback command now and update BUILDING.md + CI.)
+- [x] **Step 3: Implement.** **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(persistence): add SwiftData schema V1 and container factory`
 
 ### Task 15: SwiftData repository
 
@@ -533,7 +533,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
 - Consumes: Task 14 protocols, records, `PersistenceStack`.
 - Produces: `@ModelActor public actor SwiftDataStore: TaskRepository, CategoryRepository` (init via the macro's `init(modelContainer:)`). Each `apply`/`deleteCategory` performs all inserts/updates/deletes then a single `modelContext.save()`; on error calls `modelContext.rollback()` and rethrows.
 
-- [ ] **Step 1: Write failing tests** (each uses a temp-directory on-disk store unless named otherwise)
+- [x] **Step 1: Write failing tests** (each uses a temp-directory on-disk store unless named otherwise)
   ```swift
   func test_applyThenFetch_returnsSameTasks()
   func test_applyUpdate_changesExistingRecordNotDuplicate()
@@ -543,8 +543,8 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_deleteCategory_clearsAssignmentsAtomically()
   func test_categories_applyAndFetch_preserveOrder()
   ```
-- [ ] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(persistence): add SwiftData repository`
+- [x] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(persistence): add SwiftData repository`
 
 ### Task 16: TaskStore — load, seed, mutate, persist, recover
 
@@ -578,7 +578,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   - Mutations: run `edit` on copies with `now()`; a thrown `TaskTreeError` sets `lastError` and changes nothing; otherwise assign new state immediately and enqueue the change set. Writes are serialized (each write awaits the previous one).
   - **Write failure (amends spec §6.2 "roll back"):** re-fetch from the repositories and rebuild state (repository is the source of truth — correct even when later mutations were already applied in memory), set `lastError`, clear undo/redo (Task 17). Record this amendment in `ARCHITECTURE.md` and `BEHAVIOR_CONTRACTS.md`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_load_firstLaunch_seedsDefaultCategoriesOnce()     // second store on same defaults+repo after user deleted all categories → not reseeded
   func test_load_repairsAndPersistsCorruptData()              // repo seeded with orphan → after load repo orphan has parentID nil
@@ -589,9 +589,9 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_rapidMutations_persistInOrder()                    // 20 creates without awaiting → repo has 20 with contiguous sortIndex
   func test_deleteCategory_clearsTasksInOneRepositoryCall()
   ```
-- [ ] **Step 2: Run** `xcodebuild ... test -only-testing:TrellisTests/TaskStoreTests` → fail.
-- [ ] **Step 3: Implement.** **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(store): add TaskStore with persistence pipeline and recovery`
+- [x] **Step 2: Run** `xcodebuild ... test -only-testing:TrellisTests/TaskStoreTests` → fail.
+- [x] **Step 3: Implement.** **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(store): add TaskStore with persistence pipeline and recovery`
 
 ### Task 17: Undo/redo
 
@@ -618,7 +618,7 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   ```
   Every successful `mutateTasks`/`mutateCategories`/`deleteCategory` records the pre-mutation snapshot; failed domain edits record nothing. History lives in the store, so it survives popover close and dies with the process (spec §8 Undo).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_history_undoRedoRoundTrip()
   func test_history_recordClearsRedo()
@@ -628,8 +628,8 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   func test_store_failedDomainEdit_recordsNoHistory()
   func test_store_persistFailure_clearsHistory()
   ```
-- [ ] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
-- [ ] **Step 5: Commit** — `feat(store): add snapshot undo and redo`
+- [x] **Step 2: Run** → fail. **Step 3: Implement.** **Step 4: Run** → pass.
+- [x] **Step 5: Commit** — `feat(store): add snapshot undo and redo`
 
 ### Task 18: Composition root and launch failure state
 
@@ -651,15 +651,15 @@ Run domain tests with `swift test --package-path Packages/TrellisCore --filter T
   - `MenuBarContent` receives the bootstrap; `.ready` → calls `store.load()` once (on first appearance) and shows a temporary root-task count line ("3 tasks") until M4 replaces it; `.failed` → `StoreErrorView`: message "Trellis couldn't open your task data.", the file path, buttons "Show in Finder" (`NSWorkspace.shared.activateFileViewerSelecting`) and "Quit Trellis". No reset/delete button.
   - Store is passed through the SwiftUI environment (`.environment(store)`); no singletons.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   ```swift
   func test_bootstrap_validTempURL_isReady()
   func test_bootstrap_corruptStoreFile_failsAndLeavesFileUntouched()  // write 1 KB random bytes to URL; .failed; file bytes identical afterwards
   ```
-- [ ] **Step 2: Run** `-only-testing:TrellisTests/AppBootstrapTests` → fail. **Step 3: Implement.** **Step 4: Run** → pass.
-- [ ] **Step 5: Manual check** — run the app: popover shows "0 tasks" on a fresh store; Settings still opens (ML-5); quit and relaunch → still works; ML checklist items 1–4 still pass.
-- [ ] **Step 6: Full verification**
+- [x] **Step 2: Run** `-only-testing:TrellisTests/AppBootstrapTests` → fail. **Step 3: Implement.** **Step 4: Run** → pass.
+- [x] **Step 5: Manual check** — run the app: popover shows "0 tasks" on a fresh store; Settings still opens (ML-5); quit and relaunch → still works; ML checklist items 1–4 still pass.
+- [x] **Step 6: Full verification**
   Run: `xcodegen generate && git diff --exit-code Trellis.xcodeproj && swift test --package-path Packages/TrellisCore && xcodebuild -project Trellis.xcodeproj -scheme Trellis -destination 'platform=macOS' test`
   Expected: no project diff; all package tests pass; `** TEST SUCCEEDED **`; zero compiler warnings in the build log (`grep -c "warning:"` → 0).
-- [ ] **Step 7: Update `CHANGELOG.md`** (Unreleased: domain, persistence, store, menu bar shell — internal, no user features yet) and confirm `BEHAVIOR_CONTRACTS.md` test names all exist in code: `for t in $(grep -o "test_[a-zA-Z0-9_]*" docs/BEHAVIOR_CONTRACTS.md | sort -u); do grep -rq "func $t" Packages TrellisTests || echo "missing $t"; done` → only names explicitly marked "M4+ plan" or manual.
-- [ ] **Step 8: Commit** — `feat(app): wire composition root and launch failure state`
+- [x] **Step 7: Update `CHANGELOG.md`** (Unreleased: domain, persistence, store, menu bar shell — internal, no user features yet) and confirm `BEHAVIOR_CONTRACTS.md` test names all exist in code: `for t in $(grep -o "test_[a-zA-Z0-9_]*" docs/BEHAVIOR_CONTRACTS.md | sort -u); do grep -rq "func $t" Packages TrellisTests || echo "missing $t"; done` → only names explicitly marked "M4+ plan" or manual.
+- [x] **Step 8: Commit** — `feat(app): wire composition root and launch failure state`
