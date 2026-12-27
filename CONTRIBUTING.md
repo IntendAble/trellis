@@ -25,16 +25,19 @@ Thanks for your interest in Trellis. This guide covers how to propose changes.
    ```
 5. Update documentation alongside code: behavior contracts, data model, README feature status, CHANGELOG (`Unreleased`).
 6. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `build:`, `ci:`, `chore:`). Keep commits focused; do not mix unrelated changes.
-7. Open a pull request into `develop` using the template. CI doesn't run there, so step 4 is yours to run; it runs when `develop` goes to `main`.
+7. Open a pull request into `develop` using the template. CI doesn't run on its own, so step 4 is yours to run (or Actions → CI → Run workflow on your branch).
 
 ### Branches
 
-| Branch | Holds | CI |
-|---|---|---|
-| `develop` (default) | Finished work waiting for the next release; feature and fix branches merge here | None |
-| `main` | Released or about-to-be-released code; changes only by pull request from `develop` (or a hotfix branch) | On the pull request and on the merge |
-| `feature/…`, `fix/…`, `docs/…`, `chore/…` | One change each, branched from `develop` | None |
-| `hotfix/…` | An urgent fix to a release, branched from `main`, merged to `main` and then into `develop` | On the pull request to `main` |
+| Branch | Holds |
+|---|---|
+| `develop` (default) | Finished work waiting for the next release; feature and fix branches merge here |
+| `main` | Released or about-to-be-released code; changes only by pull request from `develop` (or a hotfix branch) |
+| `feature/…`, `fix/…`, `docs/…`, `chore/…` | One change each, branched from `develop` |
+| `hotfix/…` | An urgent fix to a release, branched from `main`, merged to `main` and then into `develop` |
+
+CI runs on no branch by itself: start it by hand (Actions → CI → Run workflow). The Release workflow runs it before
+every build.
 
 Releases are tags on `main` (see below).
 

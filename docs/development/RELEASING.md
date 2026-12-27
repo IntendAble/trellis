@@ -17,7 +17,7 @@ Where the numbers live:
 |---|---|---|
 | Version shown to people (`CFBundleShortVersionString`) | `MARKETING_VERSION` in `project.yml` | You, in the release commit |
 | Build number (`CFBundleVersion`) | `CURRENT_PROJECT_VERSION` | The release build: the commit count (`git rev-list --count HEAD`), so it always grows |
-| Tag | `vX.Y.Z` on `main` | You, after the release commit |
+| Tag | `vX.Y.Z` on `main` | The Release workflow, when you run it with **Publish** |
 | Notes | `## [X.Y.Z] - YYYY-MM-DD` in `CHANGELOG.md` | You, in the release commit |
 
 A store schema change (`TrellisSchemaV3`…) is at least a MINOR release, and the notes say older versions can't open the
@@ -25,8 +25,9 @@ migrated data.
 
 ## Branches
 
-Work lands on `develop` (the default branch) through pull requests, with no CI. A release goes to `main` through a pull
-request from `develop`; CI runs on that pull request and again on the merge commit. Tags are cut on `main` only.
+Work lands on `develop` (the default branch) through pull requests. A release goes to `main` through a pull request
+from `develop`. No pull request or push starts CI: run it by hand (Actions → CI → Run workflow, on any branch) when you
+want it, and the Release workflow always runs it before building. Tags are cut on `main` only.
 Urgent fixes to a release branch from `main` as `hotfix/…`, go to `main` by pull request, then `main` is merged into
 `develop`.
 
@@ -39,28 +40,31 @@ Urgent fixes to a release branch from `main` as `hotfix/…`, go to `main` by pu
    - README status line, if it names a version.
    - `git commit -m "chore(release): vX.Y.Z"`.
 2. Check it locally: `python3 scripts/release_tool.py check-version vX.Y.Z` prints nothing and exits 0.
-3. Open a pull request from `develop` to `main` titled "Release vX.Y.Z". CI runs; merge it (merge commit) when green.
-   Optional: Actions → Release → Run workflow on `main` for a dry run of the builds.
-4. Tag the merge commit on `main` and push the tag:
-   `git checkout main && git pull && git tag -a vX.Y.Z -m "Trellis X.Y.Z" && git push origin vX.Y.Z`.
-5. Watch **Actions → Release**. It:
-   1. checks the tag matches `MARKETING_VERSION` and that the CHANGELOG has a dated section for it;
+3. Run the tests locally (see [BUILDING.md](BUILDING.md)), or Actions → CI → Run workflow on `develop`. Open a pull
+   request from `develop` to `main` titled "Release vX.Y.Z" and merge it (merge commit).
+   Optional: Actions → Release → Run workflow on `main`, **Publish** unticked, for a dry run of the builds.
+4. Actions → Release → Run workflow, branch `main`, tick **Publish**. It:
+   1. checks `MARKETING_VERSION` and that the CHANGELOG has a dated section for it, and refuses a branch other than
+      `main` or a version already released;
    2. runs the whole CI workflow (package, app and script tests, string catalog check);
    3. builds `Trellis-X.Y.Z-apple-silicon.dmg` (arm64) and `Trellis-X.Y.Z-intel.dmg` (x86_64) with
       `scripts/build-release.sh`, each with a `.sha256` file;
-   4. creates the GitHub Release from the CHANGELOG section plus install help, with the four files attached.
+   4. tags the commit `vX.Y.Z` and creates the GitHub Release from the CHANGELOG section plus install help, with the
+      four files attached.
+5. `git fetch --tags` to get the new tag.
 6. Bring `develop` level with `main`: `git checkout develop && git merge main && git push`.
 7. Download one disk image, open it on a Mac and check the version in Settings → About.
 
-Dry run without releasing: Actions → Release → Run workflow (on `main`). It checks the version in `project.yml`, tests
-and builds both disk images (downloadable from the run as artifacts) but doesn't publish.
+Dry run without releasing: Actions → Release → Run workflow with **Publish** unticked (any branch). It checks the
+version in `project.yml`, tests and builds both disk images (downloadable from the run as artifacts) but doesn't tag or
+publish.
 
 Building a disk image locally: `scripts/build-release.sh arm64` (or `x86_64`); output in `build/release/`.
 
 ## If a release goes wrong
 
-- **The workflow failed before Publish:** nothing was released. Fix through a `hotfix/…` pull request to `main`, then move the tag:
-  `git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`, and tag again.
+- **The workflow failed before Publish:** nothing was tagged or released. Fix through a `hotfix/…` pull request to
+  `main`, then run the Release workflow again.
 - **A bad build was published:** don't replace files under an existing tag; people may have downloaded them. Fix and
   release the next PATCH version. Mark the bad release as a pre-release or edit its notes to point to the fix.
 
