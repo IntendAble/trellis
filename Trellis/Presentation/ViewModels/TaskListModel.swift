@@ -109,9 +109,24 @@ final class TaskListModel {
         return query
     }
 
+    /// The outline's rows. Views and intents read this many times per update (and SwiftUI re-runs bodies while
+    /// scrolling and animating), so the last result is kept until the tree or the query changes.
     var rows: [VisibleRow] {
-        store.tree.visibleRows(query)
+        let tree = store.tree
+        let query = query
+        if let cached = rowsCache, cached.query == query, cached.tree == tree { return cached.rows }
+        let rows = tree.visibleRows(query)
+        rowsCache = RowsCache(tree: tree, query: query, rows: rows)
+        return rows
     }
+
+    private struct RowsCache {
+        let tree: TaskTree
+        let query: TaskQuery
+        let rows: [VisibleRow]
+    }
+
+    @ObservationIgnored private var rowsCache: RowsCache?
 
     /// Where keyboard focus belongs. `TaskListView` is the only place that applies it.
     enum FocusTarget: Hashable {

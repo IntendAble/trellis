@@ -15,6 +15,28 @@ extension TaskTree {
             return result
         }
 
+        // Subtree counts, memoized so progress for every row costs O(n) in total, not O(n × depth).
+        var counts: [UUID: (completed: Int, total: Int)] = [:]
+        func subtreeCounts(_ id: UUID) -> (completed: Int, total: Int) {
+            if let cached = counts[id] { return cached }
+            var completed = 0
+            var total = 0
+            for childID in childIDs[id] ?? [] {
+                guard let child = tasksByID[childID] else { continue }
+                let below = subtreeCounts(childID)
+                completed += below.completed + (child.isCompleted ? 1 : 0)
+                total += below.total + 1
+            }
+            counts[id] = (completed, total)
+            return (completed, total)
+        }
+
+        // Same result as `progress(of:)`.
+        func progress(_ id: UUID) -> TaskProgress? {
+            let below = subtreeCounts(id)
+            return below.total == 0 ? nil : TaskProgress(completed: below.completed, total: below.total)
+        }
+
         var rows: [VisibleRow] = []
         func emit(_ parentID: UUID?, depth: Int) {
             let siblings = children(of: parentID).filter { isRelevant($0.id) }
@@ -27,7 +49,7 @@ extension TaskTree {
                     hasChildren: hasChildren,
                     isExpanded: isExpanded,
                     isContextOnly: !matches(task, query),
-                    progress: progress(of: task.id)
+                    progress: progress(task.id)
                 ))
                 if isExpanded { emit(task.id, depth: depth + 1) }
             }

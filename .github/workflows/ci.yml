@@ -1,16 +1,13 @@
 name: CI
 
-# Branches (docs/development/RELEASING.md): work lands on develop with no CI. Tests run when develop (or a hotfix)
-# goes to main — on the pull request and on the merged commit — and before every release build.
+# Runs only by hand (Actions → CI → Run workflow) and before every release build; no pull request or push starts it
+# (docs/development/RELEASING.md#branches).
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+  workflow_dispatch:
   workflow_call: # the release workflow runs these tests before building
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }} # a release run calls this workflow; keep it apart from push CI
+  group: ci-${{ github.workflow }}-${{ github.ref }} # a release run calls this workflow; keep it apart from a manual CI run
   cancel-in-progress: true
 
 jobs:

@@ -354,7 +354,7 @@ Terms:
 
 ### BC-A11Y-1 Motion, contrast and VoiceOver
 
-- **Behavior:** rows fade in and out while the rows around them slide (0.2 s) when branches expand or collapse, tasks are added, deleted, hidden, restored or filtered, and when a completed row leaves in Hide mode; with Reduce Motion the list changes without animation. With Increase Contrast the hierarchy guides use the label colour at 50% and the growth line is 2 pt. Every row offers its context-menu commands as VoiceOver actions — Edit, Notes, Due date, Pin/Unpin, Hide, Add subtask, Indent, Outdent, Delete — listing only those enabled in its menu (context-only rows: no Due date, Pin or Hide). Priority and Category stay in the menu and the details bar under the notes box (open with Notes).
+- **Behavior:** rows fade in and out while the rows around them slide (0.2 s) when branches expand or collapse, tasks are added, deleted, hidden, restored or filtered, and when a completed row leaves in Hide mode; with Reduce Motion the list changes without animation. A re-sort or move that changes the order of rows that stay redraws the list at once. With Increase Contrast the hierarchy guides use the label colour at 50% and the growth line is 2 pt. Every row offers its context-menu commands as VoiceOver actions — Edit, Notes, Due date, Pin/Unpin, Hide, Add subtask, Indent, Outdent, Delete — listing only those enabled in its menu (context-only rows: no Due date, Pin or Hide). Priority and Category stay in the menu and the details bar under the notes box (open with Notes).
 - **Tests:** Manual: ML-34, ML-35, ML-36.
 
 ### BC-SET-1 General settings

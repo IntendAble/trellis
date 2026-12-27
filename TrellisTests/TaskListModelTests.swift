@@ -28,6 +28,23 @@ final class TaskListModelTests: XCTestCase {
         XCTAssertEqual(model.rows.map(\.id), [p])
     }
 
+    func test_rows_reusedUntilTreeOrQueryChanges_thenRecomputed() async throws {
+        let fixture = await StoreFixture()
+        let p = await fixture.add("P")
+        let c = await fixture.add("C", under: p)
+        let model = fixture.makeModel()
+        model.toggleExpanded(p)
+        XCTAssertEqual(model.rows.map(\.id), [p, c])
+        XCTAssertEqual(model.rows.map(\.progress), [TaskProgress(completed: 0, total: 1), nil])
+
+        model.toggleCompleted(c)                                 // tree changed
+        XCTAssertEqual(model.rows[0].progress, TaskProgress(completed: 1, total: 1))
+        let d = await fixture.add("D")                           // tree changed outside the model
+        XCTAssertEqual(model.rows.map(\.id), [p, c, d])
+        model.setExpanded(p, false)                              // query changed
+        XCTAssertEqual(model.rows.map(\.id), [p, d])
+    }
+
     func test_expansion_persistsAcrossModels() async throws {
         let fixture = await StoreFixture()
         let p = await fixture.add("P")

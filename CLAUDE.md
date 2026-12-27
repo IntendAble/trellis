@@ -46,7 +46,7 @@ scripts/build-release.sh arm64|x86_64              # release disk image in build
 ```
 Success = no failures / `** TEST SUCCEEDED **`. Never mask exit codes.
 
-Releases: SemVer, `MARKETING_VERSION` in `project.yml`, dated CHANGELOG section, tag `vX.Y.Z` → `.github/workflows/release.yml` publishes Apple silicon and Intel disk images (ad-hoc signed, not notarized). Steps: `docs/development/RELEASING.md`. Tags and pushes need the maintainer's approval.
+Releases: SemVer, `MARKETING_VERSION` in `project.yml`, dated CHANGELOG section; `.github/workflows/release.yml`, started by hand on `main` with Publish, tags `vX.Y.Z` and publishes Apple silicon and Intel disk images (ad-hoc signed, not notarized). Steps: `docs/development/RELEASING.md`. Tags and pushes need the maintainer's approval.
 
 ## Conventions
 
@@ -58,7 +58,7 @@ Releases: SemVer, `MARKETING_VERSION` in `project.yml`, dated CHANGELOG section,
 - Logger subsystem `app.trellis`; never log titles, notes or category names.
 - 4-space indent; zero compiler warnings.
 - Use the project skill `frontend-design` (`.agents/skills/frontend-design`) for UI and visual design work; native macOS constraints win over web-oriented advice.
-- Conventional Commits; small focused commits; feature branches off `develop` (the default) with pull requests into `develop`; `develop` → `main` by pull request (CI runs there, not on `develop`); `main` stays releasable; hotfixes from `main`.
+- Conventional Commits; small focused commits; feature branches off `develop` (the default) with pull requests into `develop`; `develop` → `main` by pull request; CI and Release run only when started by hand (no automatic runs); `main` stays releasable; hotfixes from `main`.
 
 ## Documentation requirements
 

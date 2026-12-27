@@ -6,13 +6,20 @@ import TrellisDomain
 
 @MainActor
 final class MenuBarControllerTests: XCTestCase {
-    /// Waits until the menu bar has placed the item: its window has no height before that.
+    /// Waits until the item can show its popover. Having a window with a height is not enough: for a moment after
+    /// the menu bar places a new item, `NSPopover.show` returns without showing anything, and nothing on the item
+    /// tells that moment apart. Tests that opened then made every open in the test fail (CI flake, Dec 2026).
     private func makeController(store: TaskStore? = nil, defaults: UserDefaults = .standard) async -> MenuBarController {
         let clock = DayClock(now: { store?.currentDate() ?? Date() })
         let controller = MenuBarController(content: Text(verbatim: "Popover"), store: store, clock: clock,
                                            defaults: defaults)
         addTeardownBlock { @MainActor in controller.remove() }
-        await waitUntil { (controller.button?.window?.frame.height ?? 0) > 0 }
+        await waitUntil {
+            guard (controller.button?.window?.frame.height ?? 0) > 0 else { return false }
+            controller.open()
+            defer { controller.close() }
+            return controller.isOpen
+        }
         return controller
     }
 
@@ -40,6 +47,7 @@ final class MenuBarControllerTests: XCTestCase {
     func test_iconClick_thatClosedPopoverByFocusLoss_doesNotReopen() async {
         let controller = await makeController()
         controller.open()
+        XCTAssertTrue(controller.isOpen)
         controller.closeForFocusLoss(mouseDownInMenuBar: true, at: 100)
         XCTAssertFalse(controller.isOpen)
         controller.iconPressed(at: 100.05)
@@ -59,6 +67,28 @@ final class MenuBarControllerTests: XCTestCase {
         controller.closeForFocusLoss(mouseDownInMenuBar: true, at: 200)
         controller.iconPressed(at: 201)
         XCTAssertTrue(controller.isOpen, "a later click is a new click")
+    }
+
+    /// A reminder clicked while Trellis isn't running opens the popover right after the item appears, when a show can
+    /// silently fail; `open()` retries until it takes.
+    func test_open_rightAfterItemAppears_opensEventually() async {
+        let controller = MenuBarController(content: Text(verbatim: "Popover"), store: nil, clock: DayClock(), defaults: .standard)
+        addTeardownBlock { @MainActor in controller.remove() }
+        await waitUntil { (controller.button?.window?.frame.height ?? 0) > 0 }
+        controller.open()
+        await waitUntil { controller.isOpen }
+        XCTAssertFalse(controller.isOpenPending)
+        controller.close()
+        XCTAssertFalse(controller.isOpen)
+    }
+
+    func test_close_cancelsPendingOpen() async {
+        let controller = await makeController()
+        controller.open()
+        controller.close()
+        XCTAssertFalse(controller.isOpenPending)
+        try? await Task.sleep(for: .milliseconds(150))
+        XCTAssertFalse(controller.isOpen, "a cancelled retry doesn't open the popover later")
     }
 
     func test_open_whenAlreadyOpen_staysOpen() async {

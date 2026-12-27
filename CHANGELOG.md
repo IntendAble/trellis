@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The menu bar item is now an AppKit status item, so the global shortcut and a reminder click open the popover directly. Clicking the icon still opens and closes it.
 
+### Fixed
+
+- Scrolling a long list and expanding a task with many subtasks no longer stall: the list is now an AppKit table whose rows are reused while scrolling (ADR 0011).
+- A menu bar test that failed now and then on CI now waits until the popover can really open.
+- Clicking a reminder while Trellis isn't running now opens the popover: right after launch, opening it could silently do nothing.
+
 ## [0.1.0] - 2026-12-11
 
 First release. Everything below is new. Download the disk image for Apple silicon or Intel from the Releases page, or build from source.
